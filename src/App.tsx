@@ -1,0 +1,141 @@
+import { useEffect, useState } from 'react';
+import { BodyMap } from './components/BodyMap/BodyMap';
+import { DetailPanel } from './components/DetailPanel';
+import { ExplorerSidebar } from './components/ExplorerSidebar';
+import { Header } from './components/Header';
+import { SimulationLab } from './components/SimulationLab';
+import { ALL_ORGANS, ORGAN_MAP } from './data/anatomyData';
+import type { BodyRegion, KnowledgeLevel, LayerKey, ThemeMode } from './types/anatomy';
+
+const STORAGE_KEYS = {
+  level: 'koerperatlas_level',
+  theme: 'koerperatlas_theme',
+  discovered: 'koerperatlas_discovered',
+  quizzes: 'koerperatlas_quizzes'
+};
+
+function loadJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function App() {
+  const [level, setLevel] = useState<KnowledgeLevel>(() =>
+    loadJson<KnowledgeLevel>(STORAGE_KEYS.level, 'matura')
+  );
+  const [theme, setTheme] = useState<ThemeMode>(() =>
+    loadJson<ThemeMode>(STORAGE_KEYS.theme, 'dark')
+  );
+  const [selectedOrganId, setSelectedOrganId] = useState<string>('herz');
+  const [activeRegion, setActiveRegion] = useState<BodyRegion>('ganzkoerper');
+  const [labOpen, setLabOpen] = useState<boolean>(false);
+  const [discoveredIds, setDiscoveredIds] = useState<string[]>(() =>
+    loadJson<string[]>(STORAGE_KEYS.discovered, ['herz'])
+  );
+  const [solvedQuizKeys, setSolvedQuizKeys] = useState<string[]>(() =>
+    loadJson<string[]>(STORAGE_KEYS.quizzes, [])
+  );
+  const [activeLayers, setActiveLayers] = useState<Record<LayerKey, boolean>>({
+    silhouette: true,
+    skeleton: true,
+    muscles: false,
+    organs: true,
+    vessels: true,
+    nerves: true,
+    lymphEndocrine: true
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    window.localStorage.setItem(STORAGE_KEYS.theme, JSON.stringify(theme));
+  }, [theme]);
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEYS.level, JSON.stringify(level));
+  }, [level]);
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEYS.discovered, JSON.stringify(discoveredIds));
+  }, [discoveredIds]);
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEYS.quizzes, JSON.stringify(solvedQuizKeys));
+  }, [solvedQuizKeys]);
+
+  const handleSelectOrgan = (id: string) => {
+    if (!ORGAN_MAP[id]) return;
+    setSelectedOrganId(id);
+    setLabOpen(false);
+    setDiscoveredIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  };
+
+  const handleToggleLayer = (key: LayerKey) => {
+    setActiveLayers((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handleQuizSolved = (quizKey: string) => {
+    setSolvedQuizKeys((prev) => (prev.includes(quizKey) ? prev : [...prev, quizKey]));
+  };
+
+  const selectedOrgan = ORGAN_MAP[selectedOrganId] ?? ALL_ORGANS[0];
+
+  return (
+    <div className="app-shell">
+      <Header
+        level={level}
+        onLevelChange={setLevel}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        organs={ALL_ORGANS}
+        onSelectOrgan={handleSelectOrgan}
+        discoveredCount={discoveredIds.length}
+        solvedQuizCount={solvedQuizKeys.length}
+        labOpen={labOpen}
+        onToggleLab={() => setLabOpen((v) => !v)}
+      />
+
+      {labOpen ? (
+        <SimulationLab level={level} theme={theme} onJumpToOrgan={handleSelectOrgan} />
+      ) : (
+        <main className="workspace-grid">
+          <ExplorerSidebar
+            organs={ALL_ORGANS}
+            selectedOrganId={selectedOrgan.id}
+            onSelectOrgan={handleSelectOrgan}
+            level={level}
+            theme={theme}
+            discoveredIds={discoveredIds}
+          />
+
+          <BodyMap
+            organs={ALL_ORGANS}
+            selectedOrganId={selectedOrgan.id}
+            onSelectOrgan={handleSelectOrgan}
+            level={level}
+            theme={theme}
+            activeRegion={activeRegion}
+            onRegionChange={setActiveRegion}
+            discoveredIds={discoveredIds}
+            activeLayers={activeLayers}
+            onToggleLayer={handleToggleLayer}
+          />
+
+          <DetailPanel
+            organ={selectedOrgan}
+            level={level}
+            theme={theme}
+            onSelectOrgan={handleSelectOrgan}
+            solvedQuizKeys={solvedQuizKeys}
+            onQuizSolved={handleQuizSolved}
+          />
+        </main>
+      )}
+    </div>
+  );
+}
+
+export default App;
