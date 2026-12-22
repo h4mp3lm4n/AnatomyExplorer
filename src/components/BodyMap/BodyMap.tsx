@@ -1,7 +1,13 @@
-import React, { useMemo, useState } from 'react';
-import { Check, Layers, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
-import { LAYER_META, REGION_META, SYSTEM_MAP } from '../../data/systemsMeta';
-import type { BodyRegion, KnowledgeLevel, LayerKey, OrganData, ThemeMode } from '../../types/anatomy';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Layers, RotateCcw, Scissors, ZoomIn, ZoomOut } from 'lucide-react';
+import { CUTAWAY_DEPTH_LABELS, LAYER_META, REGION_META, SYSTEM_MAP } from '../../data/systemsMeta';
+import type { BiologicalSex, BodyRegion, KnowledgeLevel, LayerKey, OrganData, ThemeMode } from '../../types/anatomy';
+import { AtlasDefs } from './layers/AtlasDefs';
+import { BodySilhouetteAndFatLayer, getBodyOutlinePath } from './layers/BodySilhouetteAndFatLayer';
+import { MuscularLayer } from './layers/MuscularLayer';
+import { OrgansLayer } from './layers/OrgansLayer';
+import { SkeletalLayer } from './layers/SkeletalLayer';
+import { VesselsNervesLymphLayer } from './layers/VesselsNervesLymphLayer';
 
 interface BodyMapProps {
   organs: OrganData[];
@@ -9,11 +15,14 @@ interface BodyMapProps {
   onSelectOrgan: (id: string) => void;
   level: KnowledgeLevel;
   theme: ThemeMode;
+  sex: BiologicalSex;
   activeRegion: BodyRegion;
   onRegionChange: (region: BodyRegion) => void;
   discoveredIds: string[];
   activeLayers: Record<LayerKey, boolean>;
   onToggleLayer: (key: LayerKey) => void;
+  cutawayDepth: number;
+  onCutawayDepthChange: (depth: number) => void;
 }
 
 const REGION_KEYS: BodyRegion[] = [
@@ -25,9 +34,24 @@ const REGION_KEYS: BodyRegion[] = [
   'beine-fuesse'
 ];
 
-function parseViewBox(vb: string): [number, number, number, number] {
+type VB = [number, number, number, number];
+
+function parseViewBox(vb: string): VB {
   const parts = vb.split(' ').map(Number);
   return [parts[0], parts[1], parts[2], parts[3]];
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function lerpVB(a: VB, b: VB, t: number): VB {
+  return [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t,
+    a[3] + (b[3] - a[3]) * t
+  ];
 }
 
 export const BodyMap: React.FC<BodyMapProps> = ({
@@ -36,26 +60,128 @@ export const BodyMap: React.FC<BodyMapProps> = ({
   onSelectOrgan,
   level,
   theme,
+  sex,
   activeRegion,
   onRegionChange,
   discoveredIds,
   activeLayers,
-  onToggleLayer
+  onToggleLayer,
+  cutawayDepth,
+  onCutawayDepthChange
 }) => {
   const [zoom, setZoom] = useState<number>(1);
   const [hoveredOrgan, setHoveredOrgan] = useState<OrganData | null>(null);
+  const [cutawayEnabled, setCutawayEnabled] = useState<boolean>(true);
+  const [cutProgress, setCutProgress] = useState<number>(1); // 0 -> 1 peel animation
 
-  const computedViewBox = useMemo(() => {
+  const selectedOrgan = useMemo(
+    () => organs.find((o) => o.id === selectedOrganId) ?? organs[0],
+    [organs, selectedOrganId]
+  );
+
+  // Target viewBox
+  const targetVB: VB = useMemo(() => {
     const [bx, by, bw, bh] = parseViewBox(REGION_META[activeRegion].viewBox);
     const zw = bw / zoom;
     const zh = bh / zoom;
-    const zx = bx + (bw - zw) / 2;
-    const zy = by + (bh - zh) / 2;
-    return `${zx.toFixed(1)} ${zy.toFixed(1)} ${zw.toFixed(1)} ${zh.toFixed(1)}`;
-  }, [activeRegion, zoom]);
+    let zx = bx + (bw - zw) / 2;
+    let zy = by + (bh - zh) / 2;
+    // Slight nudge toward selected organ when zoomed in on a region
+    if (activeRegion !== 'ganzkoerper' && selectedOrgan.region === activeRegion) {
+      const targetCx = selectedOrgan.hotspot.x;
+      const targetCy = selectedOrgan.hotspot.y;
+      zx = bx + (bw - zw) * 0.5 + (targetCx - (bx + bw / 2)) * 0.25;
+      zy = by + (bh - zh) * 0.5 + (targetCy - (by + bh / 2)) * 0.25;
+    }
+    return [zx, zy, zw, zh];
+  }, [activeRegion, zoom, selectedOrgan]);
 
+  // Smooth 2-stage cinematic camera transition (Zoom Out -> Move -> Zoom In)
+  const [displayVB, setDisplayVB] = useState<VB>(targetVB);
+  const currentVBRef = useRef<VB>(targetVB);
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    const from = currentVBRef.current;
+    const to = targetVB;
+    const dist = Math.hypot(
+      from[0] + from[2] / 2 - (to[0] + to[2] / 2),
+      from[1] + from[3] / 2 - (to[1] + to[3] / 2)
+    );
+    const sizeDiff = Math.abs(from[2] - to[2]);
+    if (dist < 1 && sizeDiff < 1) return;
+
+    cancelAnimationFrame(rafRef.current);
+
+    // If moving between two zoomed-in regions far apart, do a cinematic zoom-out pullback first
+    const bothZoomed = from[2] < 360 && to[2] < 360;
+    const shouldPullback = bothZoomed && dist > 95;
+
+    const overviewVB: VB = [
+      Math.min(from[0], to[0]) - 50,
+      Math.min(from[1], to[1]) - 50,
+      Math.max(360, Math.abs(from[0] - to[0]) + Math.max(from[2], to[2]) + 100),
+      Math.max(480, Math.abs(from[1] - to[1]) + Math.max(from[3], to[3]) + 100)
+    ];
+
+    const startTime = performance.now();
+    const totalMs = shouldPullback ? 740 : 480;
+
+    const animate = (now: number) => {
+      const elapsed = now - startTime;
+      const p = Math.max(0, Math.min(1, elapsed / totalMs));
+      let next: VB;
+      if (shouldPullback) {
+        if (p < 0.38) {
+          next = lerpVB(from, overviewVB, easeInOutCubic(p / 0.38));
+        } else {
+          next = lerpVB(overviewVB, to, easeInOutCubic((p - 0.38) / 0.62));
+        }
+      } else {
+        next = lerpVB(from, to, easeInOutCubic(p));
+      }
+      currentVBRef.current = next;
+      setDisplayVB(next);
+      if (p < 1) {
+        rafRef.current = requestAnimationFrame(animate);
+      }
+    };
+    rafRef.current = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [targetVB]);
+
+  // Animate surgical cutaway peel-through whenever focused organ or cutawayDepth changes
+  useEffect(() => {
+    setCutProgress(0);
+    const start = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const p = Math.max(0, Math.min(1, (now - start) / 420));
+      setCutProgress(easeInOutCubic(p));
+      if (p < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [selectedOrganId, cutawayDepth, cutawayEnabled]);
+
+  const effectiveDepth = cutawayDepth === 0 ? selectedOrgan.cutawayDepth ?? 5 : cutawayDepth;
+  const cx = selectedOrgan.hotspot.x;
+  const cy = selectedOrgan.hotspot.y;
+  const regionRadius =
+    selectedOrgan.region === 'kopf-hals'
+      ? 44
+      : selectedOrgan.region === 'arme-haende'
+      ? 46
+      : activeRegion === 'ganzkoerper'
+      ? 64
+      : 70;
+  const cutR = cutawayEnabled ? Math.max(0, regionRadius * cutProgress) : 0;
+  const bodyClipPath = useMemo(() => getBodyOutlinePath(sex), [sex]);
+
+  // Determine which hotspots are shown
   const visibleOrgans = useMemo(() => {
     return organs.filter((organ) => {
+      if (organ.sexSpecific && organ.sexSpecific !== sex && organ.id !== selectedOrganId) return false;
       const sys = SYSTEM_MAP[organ.systemId];
       if (!activeLayers[sys.layerKey] && organ.id !== selectedOrganId) return false;
       if (activeRegion !== 'ganzkoerper' && organ.region !== activeRegion && organ.id !== selectedOrganId) {
@@ -63,12 +189,14 @@ export const BodyMap: React.FC<BodyMapProps> = ({
       }
       return true;
     });
-  }, [organs, activeLayers, activeRegion, selectedOrganId]);
+  }, [organs, activeLayers, activeRegion, selectedOrganId, sex]);
 
   const handleRegionClick = (r: BodyRegion) => {
     onRegionChange(r);
     setZoom(1);
   };
+
+  const viewBoxStr = `${displayVB[0].toFixed(1)} ${displayVB[1].toFixed(1)} ${displayVB[2].toFixed(1)} ${displayVB[3].toFixed(1)}`;
 
   return (
     <section className="map-stage" aria-label="Interaktiver Ganzkörper-Atlas">
@@ -88,10 +216,20 @@ export const BodyMap: React.FC<BodyMapProps> = ({
 
         <div className="zoom-controls">
           <button
+            type="button"
+            className={`pill-btn ${cutawayEnabled ? 'active' : ''}`}
+            title="Anatomisches Schnittfenster beim Fokus öffnen"
+            onClick={() => setCutawayEnabled((v) => !v)}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginRight: 4 }}
+          >
+            <Scissors size={13} />
+            Schnitt
+          </button>
+          <button
             className="zoom-btn"
             type="button"
             title="Hineinzoomen"
-            onClick={() => setZoom((z) => Math.min(2.6, Number((z + 0.35).toFixed(2))))}
+            onClick={() => setZoom((z) => Math.min(2.8, Number((z + 0.4).toFixed(2))))}
           >
             <ZoomIn size={15} />
           </button>
@@ -99,7 +237,7 @@ export const BodyMap: React.FC<BodyMapProps> = ({
             className="zoom-btn"
             type="button"
             title="Herauszoomen"
-            onClick={() => setZoom((z) => Math.max(1, Number((z - 0.35).toFixed(2))))}
+            onClick={() => setZoom((z) => Math.max(1, Number((z - 0.4).toFixed(2))))}
           >
             <ZoomOut size={15} />
           </button>
@@ -110,6 +248,7 @@ export const BodyMap: React.FC<BodyMapProps> = ({
             onClick={() => {
               onRegionChange('ganzkoerper');
               setZoom(1);
+              onCutawayDepthChange(0);
             }}
           >
             <RotateCcw size={14} />
@@ -117,302 +256,117 @@ export const BodyMap: React.FC<BodyMapProps> = ({
         </div>
       </div>
 
+      {/* Cutaway Depth Bar */}
+      <div className="cutaway-bar">
+        <span className="cutaway-label">
+          <Scissors size={13} />
+          Schichten-Schnitt ({sex === 'female' ? 'Frau' : 'Mann'}):
+        </span>
+        <div className="cutaway-steps">
+          {CUTAWAY_DEPTH_LABELS.map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              className={`cutaway-step-btn ${cutawayDepth === idx ? 'active' : ''}`}
+              onClick={() => onCutawayDepthChange(idx)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="map-canvas-wrap">
         <svg
           className="body-svg"
-          viewBox={computedViewBox}
+          viewBox={viewBoxStr}
           role="img"
-          aria-label="Anatomisches Ganzkörpermodell von Kopf bis Fuß"
+          aria-label={`Realistisches anatomisches Ganzkörpermodell (${sex === 'female' ? 'Frau' : 'Mann'})`}
           preserveAspectRatio="xMidYMid meet"
         >
+          <AtlasDefs theme={theme} />
+
+          {/* Dynamic Cutaway Masks & Body Silhouette ClipPath */}
           <defs>
-            <radialGradient id="organGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={theme === 'dark' ? '#38bdf8' : '#0284c7'} stopOpacity="0.18" />
-              <stop offset="100%" stopColor={theme === 'dark' ? '#38bdf8' : '#0284c7'} stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="lungGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#5eead4" stopOpacity="0.62" />
-              <stop offset="100%" stopColor="#0d9488" stopOpacity="0.45" />
-            </linearGradient>
-            <linearGradient id="liverGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#b45309" stopOpacity="0.78" />
-              <stop offset="100%" stopColor="#7c2d12" stopOpacity="0.78" />
-            </linearGradient>
-            <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#f87171" stopOpacity="0.92" />
-              <stop offset="100%" stopColor="#b91c1c" stopOpacity="0.95" />
-            </linearGradient>
-            <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="2.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
+            <clipPath id="bodySilhouetteClip">
+              <path d={bodyClipPath} />
+            </clipPath>
+            <mask id="cutSkinMask">
+              <rect x="0" y="0" width="420" height="920" fill="white" />
+              {cutawayEnabled && effectiveDepth >= 2 && cutR > 0 && <circle cx={cx} cy={cy} r={cutR * 1.12} fill="black" />}
+            </mask>
+            <mask id="cutFatMask">
+              <rect x="0" y="0" width="420" height="920" fill="white" />
+              {cutawayEnabled && effectiveDepth >= 3 && cutR > 0 && <circle cx={cx} cy={cy} r={cutR * 0.99} fill="black" />}
+            </mask>
+            <mask id="cutMuscleMask">
+              <rect x="0" y="0" width="420" height="920" fill="white" />
+              {cutawayEnabled && effectiveDepth >= 4 && cutR > 0 && <circle cx={cx} cy={cy} r={cutR * 0.87} fill="black" />}
+            </mask>
+            <mask id="cutSkeletonMask">
+              <rect x="0" y="0" width="420" height="920" fill="white" />
+              {cutawayEnabled && effectiveDepth >= 5 && cutR > 0 && <circle cx={cx} cy={cy} r={cutR * 0.74} fill="black" />}
+            </mask>
           </defs>
 
-          {/* Subtle anatomical aura behind torso */}
-          <ellipse cx="180" cy="310" rx="120" ry="260" fill="url(#organGlow)" />
+          <ellipse cx="210" cy="390" rx="150" ry="340" fill="url(#atlasAura)" />
 
-          {/* LAYER 1: Body Silhouette & Skin */}
-          {activeLayers.silhouette && (
-            <g opacity="1">
-              {/* Head & Neck */}
-              <path
-                d="M180 12 C152 12 138 34 139 60 C140 83 151 98 160 105 C163 114 162 128 159 138 L138 148 C113 158 95 170 86 196 L64 268 L48 342 L34 385 C31 395 38 403 44 397 L52 380 L47 410 C46 417 53 419 56 411 L61 389 L59 418 C59 425 66 426 68 418 L70 390 L71 414 C72 421 79 421 80 413 L79 384 L85 376 C90 368 85 352 79 343 L92 280 L114 226 L122 282 C125 316 122 355 117 390 C112 420 116 446 122 475 L128 548 L124 636 L126 694 L118 725 C115 735 123 744 138 744 C154 744 159 737 159 726 L158 692 L166 592 L173 488 C176 476 184 476 187 488 L194 592 L202 692 L201 726 C201 737 206 744 222 744 C237 744 245 735 242 725 L234 694 L236 636 L232 548 L238 475 C244 446 248 420 243 390 C238 355 235 316 238 282 L246 226 L268 280 L281 343 C275 352 270 368 275 376 L281 384 L280 413 C281 421 288 421 289 414 L290 390 L292 418 C294 426 301 425 301 418 L299 389 L304 411 C307 419 314 417 313 410 L308 380 L316 397 C322 403 329 395 326 385 L312 342 L296 268 L274 196 C265 170 247 158 222 148 L201 138 C198 128 197 114 200 105 C209 98 220 83 221 60 C222 34 208 12 180 12 Z"
-                fill="var(--body-fill)"
-                stroke="var(--body-stroke)"
-                strokeWidth="1.6"
-              />
-              {/* Subtle Ears */}
-              <ellipse cx="139" cy="63" rx="4.5" ry="11" fill="var(--body-fill)" stroke="var(--body-stroke)" strokeWidth="1.2" />
-              <ellipse cx="221" cy="63" rx="4.5" ry="11" fill="var(--body-fill)" stroke="var(--body-stroke)" strokeWidth="1.2" />
-            </g>
-          )}
+          {/* Depth 5: Deepest Core — Organs, Vessels, Nerves, Lymph/Endocrine */}
+          {activeLayers.organs && <OrgansLayer sex={sex} />}
+          {activeLayers.vessels && <VesselsNervesLymphLayer sex={sex} mode="vessels" />}
+          {activeLayers.nerves && <VesselsNervesLymphLayer sex={sex} mode="nerves" />}
+          {activeLayers.lymphEndocrine && <VesselsNervesLymphLayer sex={sex} mode="lymphEndocrine" />}
 
-          {/* LAYER 2: Muscles */}
-          {activeLayers.muscles && (
-            <g fill="var(--muscle-fill)" stroke="var(--muscle-stroke)" strokeWidth="0.9">
-              {/* Pectorals */}
-              <path d="M132 178 Q158 172 178 186 Q178 214 146 218 Q128 212 132 178 Z" />
-              <path d="M228 178 Q202 172 182 186 Q182 214 214 218 Q232 212 228 178 Z" />
-              {/* Abs */}
-              <rect x="160" y="232" width="18" height="24" rx="6" />
-              <rect x="182" y="232" width="18" height="24" rx="6" />
-              <rect x="160" y="260" width="18" height="24" rx="6" />
-              <rect x="182" y="260" width="18" height="24" rx="6" />
-              <rect x="161" y="288" width="17" height="24" rx="6" />
-              <rect x="182" y="288" width="17" height="24" rx="6" />
-              {/* Deltoids & Biceps */}
-              <ellipse cx="107" cy="186" rx="16" ry="22" transform="rotate(14 107 186)" />
-              <ellipse cx="253" cy="186" rx="16" ry="22" transform="rotate(-14 253 186)" />
-              <ellipse cx="90" cy="248" rx="11" ry="30" transform="rotate(16 90 248)" />
-              <ellipse cx="270" cy="248" rx="11" ry="30" transform="rotate(-16 270 248)" />
-              {/* Forearms */}
-              <ellipse cx="70" cy="316" rx="9" ry="28" transform="rotate(16 70 316)" />
-              <ellipse cx="290" cy="316" rx="9" ry="28" transform="rotate(-16 290 316)" />
-              {/* Quads */}
-              <ellipse cx="148" cy="518" rx="19" ry="52" transform="rotate(3 148 518)" />
-              <ellipse cx="212" cy="518" rx="19" ry="52" transform="rotate(-3 212 518)" />
-              {/* Calves */}
-              <ellipse cx="143" cy="638" rx="13" ry="38" />
-              <ellipse cx="217" cy="638" rx="13" ry="38" />
-            </g>
-          )}
-
-          {/* LAYER 3: Skeleton */}
+          {/* Depth 4: Skeleton (cut away when focusing depth 5) */}
           {activeLayers.skeleton && (
-            <g fill="var(--bone-fill)" stroke="var(--bone-stroke)" strokeWidth="1" opacity="0.88">
-              {/* Skull */}
-              <ellipse cx="180" cy="56" rx="28" ry="34" />
-              <path d="M161 76 Q180 99 199 76 L195 92 Q180 100 165 92 Z" />
-              {/* Spine */}
-              {[110, 124, 138, 152, 166, 180, 194, 208, 222, 236, 250, 266, 282, 298, 314, 330, 346, 362, 378].map(
-                (yy, i) => (
-                  <rect key={i} x="174" y={yy} width="12" height="9" rx="3" />
-                )
+            <g mask={cutawayEnabled && effectiveDepth >= 5 ? 'url(#cutSkeletonMask)' : undefined} opacity={activeLayers.organs ? 0.92 : 1}>
+              <SkeletalLayer sex={sex} />
+            </g>
+          )}
+
+          {/* Depth 3: Skeletal Musculature (clipped cleanly inside body outline) */}
+          {activeLayers.muscles && (
+            <g clipPath="url(#bodySilhouetteClip)">
+              <g mask={cutawayEnabled && effectiveDepth >= 4 ? 'url(#cutMuscleMask)' : undefined}>
+                <MuscularLayer sex={sex} />
+              </g>
+            </g>
+          )}
+
+          {/* Depth 2: Subcutaneous Fat Tissue (clipped cleanly inside body outline) */}
+          {activeLayers.fat && (
+            <g clipPath="url(#bodySilhouetteClip)">
+              <g mask={cutawayEnabled && effectiveDepth >= 3 ? 'url(#cutFatMask)' : undefined} opacity="0.9">
+                <BodySilhouetteAndFatLayer sex={sex} mode="fat" />
+              </g>
+            </g>
+          )}
+
+          {/* Depth 1: Skin & Surface Contour (cut away when focusing depth >= 2) */}
+          {activeLayers.skin && (
+            <g
+              mask={cutawayEnabled && effectiveDepth >= 2 ? 'url(#cutSkinMask)' : undefined}
+              opacity={activeLayers.muscles || activeLayers.skeleton || activeLayers.organs ? 0.62 : 0.95}
+            >
+              <BodySilhouetteAndFatLayer sex={sex} mode="skin" />
+            </g>
+          )}
+
+          {/* Concentric Cutaway Tissue Rims (visualizes peeling through Skin -> Fat -> Muscle -> Bone) */}
+          {cutawayEnabled && effectiveDepth >= 2 && cutR > 6 && (
+            <g clipPath="url(#bodySilhouetteClip)" pointerEvents="none" opacity={cutProgress}>
+              {activeLayers.skin && effectiveDepth >= 2 && (
+                <circle cx={cx} cy={cy} r={cutR * 1.12} fill="none" stroke="#d9ab8c" strokeWidth="5.5" opacity="0.92" />
               )}
-              {/* Clavicles */}
-              <path d="M174 157 Q142 149 114 162" fill="none" strokeWidth="5.5" strokeLinecap="round" />
-              <path d="M186 157 Q218 149 246 162" fill="none" strokeWidth="5.5" strokeLinecap="round" />
-              {/* Sternum */}
-              <path d="M174 162 L186 162 L184 226 L180 236 L176 226 Z" />
-              {/* Ribcage */}
-              {[176, 191, 206, 221, 236, 251, 266, 281].map((ry, idx) => {
-                const spread = idx < 5 ? 42 + idx * 3 : 54 - (idx - 4) * 5;
-                return (
-                  <g key={idx} fill="none" strokeWidth="4.2" strokeLinecap="round">
-                    <path d={`M174 ${ry} Q${180 - spread} ${ry - 2} ${180 - spread * 0.72} ${ry + 16}`} />
-                    <path d={`M186 ${ry} Q${180 + spread} ${ry - 2} ${180 + spread * 0.72} ${ry + 16}`} />
-                  </g>
-                );
-              })}
-              {/* Pelvis */}
-              <path d="M132 394 Q158 378 180 398 Q202 378 228 394 Q236 428 214 446 Q192 454 180 434 Q168 454 146 446 Q124 428 132 394 Z" />
-              <ellipse cx="155" cy="422" rx="10" ry="12" fill="var(--bg-panel)" stroke="var(--bone-stroke)" />
-              <ellipse cx="205" cy="422" rx="10" ry="12" fill="var(--bg-panel)" stroke="var(--bone-stroke)" />
-              {/* Arms */}
-              <line x1="108" y1="170" x2="86" y2="274" strokeWidth="7.5" strokeLinecap="round" />
-              <line x1="84" y1="278" x2="62" y2="365" strokeWidth="5.5" strokeLinecap="round" />
-              <line x1="88" y1="280" x2="72" y2="366" strokeWidth="4" strokeLinecap="round" />
-              <line x1="252" y1="170" x2="274" y2="274" strokeWidth="7.5" strokeLinecap="round" />
-              <line x1="276" y1="278" x2="298" y2="365" strokeWidth="5.5" strokeLinecap="round" />
-              <line x1="272" y1="280" x2="288" y2="366" strokeWidth="4" strokeLinecap="round" />
-              {/* Femurs */}
-              <line x1="146" y1="436" x2="152" y2="556" strokeWidth="11" strokeLinecap="round" />
-              <line x1="214" y1="436" x2="208" y2="556" strokeWidth="11" strokeLinecap="round" />
-              {/* Patellas */}
-              <circle cx="152" cy="564" r="7" />
-              <circle cx="208" cy="564" r="7" />
-              {/* Tibia & Fibula */}
-              <line x1="150" y1="574" x2="144" y2="698" strokeWidth="8.5" strokeLinecap="round" />
-              <line x1="140" y1="582" x2="136" y2="694" strokeWidth="3.2" strokeLinecap="round" />
-              <line x1="210" y1="574" x2="216" y2="698" strokeWidth="8.5" strokeLinecap="round" />
-              <line x1="220" y1="582" x2="224" y2="694" strokeWidth="3.2" strokeLinecap="round" />
-              {/* Feet */}
-              <path d="M132 706 L156 706 L152 732 L124 732 Z" />
-              <path d="M204 706 L228 706 L236 732 L208 732 Z" />
-            </g>
-          )}
-
-          {/* LAYER 4: Circulatory Vessels */}
-          {activeLayers.vessels && (
-            <g fill="none" strokeLinecap="round" opacity="0.88">
-              {/* Arteries (Red) */}
-              <g stroke="#ef4444" strokeWidth="2.8">
-                <path d="M180 202 Q180 180 173 178 Q166 184 173 206 L173 398" />
-                <path d="M173 182 L166 72" strokeWidth="2" />
-                <path d="M173 182 L114 190 L86 286 L64 388" strokeWidth="1.9" />
-                <path d="M173 182 L246 190 L274 286 L296 388" strokeWidth="1.9" />
-                <path d="M173 398 L152 448 L154 570 L146 710" strokeWidth="2.1" />
-                <path d="M173 398 L206 448 L204 570 L214 710" strokeWidth="2.1" />
-              </g>
-              {/* Veins (Blue) */}
-              <g stroke="#3b82f6" strokeWidth="2.5">
-                <path d="M186 206 L186 402" />
-                <path d="M186 182 L194 74" strokeWidth="1.8" />
-                <path d="M186 182 L106 200 L80 294 L59 384" strokeWidth="1.6" />
-                <path d="M186 182 L254 200 L280 294 L301 384" strokeWidth="1.6" />
-                <path d="M186 402 L144 452 L146 572 L139 710" strokeWidth="1.9" />
-                <path d="M186 402 L214 452 L212 572 L222 710" strokeWidth="1.9" />
-              </g>
-            </g>
-          )}
-
-          {/* LAYER 5: Internal Organs */}
-          {activeLayers.organs && (
-            <g>
-              {/* Brain */}
-              <path
-                d="M153 48 C153 28 172 22 180 28 C188 22 207 28 207 48 C207 62 197 70 180 68 C163 70 153 62 153 48 Z"
-                fill="#f472b6"
-                fillOpacity="0.62"
-                stroke="#ec4899"
-                strokeWidth="1.2"
-              />
-              {/* Trachea */}
-              <rect x="175" y="138" width="10" height="44" rx="4" fill="#99f6e4" fillOpacity="0.7" stroke="#0d9488" strokeWidth="1" />
-              {/* Lungs */}
-              <path
-                d="M172 174 C150 176 136 202 136 236 C136 254 152 258 170 250 Z"
-                fill="url(#lungGrad)"
-                stroke="#14b8a6"
-                strokeWidth="1.2"
-              />
-              <path
-                d="M188 174 C210 176 224 202 224 236 C224 254 208 258 190 250 Z"
-                fill="url(#lungGrad)"
-                stroke="#14b8a6"
-                strokeWidth="1.2"
-              />
-              {/* Heart */}
-              <path
-                d="M180 206 C173 196 164 205 170 219 C176 231 186 240 194 242 C202 238 206 222 199 209 C194 201 184 199 180 206 Z"
-                fill="url(#heartGrad)"
-                stroke="#fca5a5"
-                strokeWidth="1.1"
-              />
-              {/* Diaphragm */}
-              <path
-                d="M135 262 Q158 248 180 260 Q202 248 225 262"
-                fill="none"
-                stroke="#fb7185"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-              />
-              {/* Esophagus */}
-              <line x1="180" y1="120" x2="184" y2="284" stroke="#fdba74" strokeWidth="4" strokeOpacity="0.7" />
-              {/* Liver */}
-              <path
-                d="M138 272 Q165 266 184 276 Q180 296 146 310 Q135 294 138 272 Z"
-                fill="url(#liverGrad)"
-                stroke="#d97706"
-                strokeWidth="1.1"
-              />
-              {/* Gallbladder */}
-              <ellipse cx="161" cy="312" rx="5" ry="7.5" fill="#84cc16" fillOpacity="0.88" stroke="#4d7c0f" strokeWidth="0.9" />
-              {/* Stomach */}
-              <path
-                d="M182 280 C206 276 218 294 210 314 C202 326 182 324 176 310 C188 308 190 292 182 280 Z"
-                fill="#fb923c"
-                fillOpacity="0.78"
-                stroke="#ea580c"
-                strokeWidth="1.2"
-              />
-              {/* Spleen */}
-              <ellipse cx="216" cy="296" rx="7" ry="12" fill="#9333ea" fillOpacity="0.65" stroke="#c084fc" strokeWidth="1" />
-              {/* Pancreas */}
-              <path
-                d="M168 320 Q188 313 206 319 Q204 328 186 327 Q168 329 168 320 Z"
-                fill="#fde047"
-                fillOpacity="0.72"
-                stroke="#ca8a04"
-                strokeWidth="0.9"
-              />
-              {/* Kidneys */}
-              <ellipse cx="156" cy="332" rx="9" ry="14" fill="#3b82f6" fillOpacity="0.65" stroke="#60a5fa" strokeWidth="1" />
-              <ellipse cx="204" cy="328" rx="9" ry="14" fill="#3b82f6" fillOpacity="0.65" stroke="#60a5fa" strokeWidth="1" />
-              {/* Large Intestine Frame */}
-              <path
-                d="M148 394 L148 346 Q148 334 162 336 Q180 340 198 336 Q212 334 212 346 L212 386 Q212 396 196 398 L180 412"
-                fill="none"
-                stroke="#f59e0b"
-                strokeWidth="12"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeOpacity="0.62"
-              />
-              {/* Small Intestine coils */}
-              <path
-                d="M159 350 Q180 345 201 350 Q180 360 159 364 Q180 374 201 372 Q180 384 159 384 Q180 394 198 389"
-                fill="none"
-                stroke="#fdba74"
-                strokeWidth="6.5"
-                strokeLinecap="round"
-                strokeOpacity="0.78"
-              />
-              {/* Ureters & Bladder */}
-              <path d="M156 346 Q162 390 172 418" fill="none" stroke="#93c5fd" strokeWidth="2" />
-              <path d="M204 342 Q198 388 188 418" fill="none" stroke="#93c5fd" strokeWidth="2" />
-              <ellipse cx="180" cy="422" rx="13" ry="10" fill="#60a5fa" fillOpacity="0.75" stroke="#2563eb" strokeWidth="1.2" />
-            </g>
-          )}
-
-          {/* LAYER 6: Nervous System */}
-          {activeLayers.nerves && (
-            <g fill="none" stroke="#facc15" strokeLinecap="round" opacity="0.82">
-              <line x1="180" y1="68" x2="180" y2="348" strokeWidth="3.4" />
-              <path d="M180 162 L114 192 L82 288 L60 392" strokeWidth="1.6" />
-              <path d="M180 162 L246 192 L278 288 L300 392" strokeWidth="1.6" />
-              <path d="M180 346 L154 446 L146 575 L140 708" strokeWidth="1.8" />
-              <path d="M180 346 L206 446 L214 575 L220 708" strokeWidth="1.8" />
-              {[198, 224, 250, 276, 302, 328].map((ny, i) => (
-                <g key={i} strokeWidth="1">
-                  <path d={`M180 ${ny} L138 ${ny + 12}`} />
-                  <path d={`M180 ${ny} L222 ${ny + 12}`} />
-                </g>
-              ))}
-            </g>
-          )}
-
-          {/* LAYER 7: Lymphatic & Endocrine */}
-          {activeLayers.lymphEndocrine && (
-            <g>
-              {/* Thyroid */}
-              <path d="M170 144 Q180 152 190 144 Q193 153 185 154 Q180 149 175 154 Q167 153 170 144 Z" fill="#c084fc" stroke="#a855f7" strokeWidth="1" />
-              {/* Thymus */}
-              <ellipse cx="180" cy="179" rx="7" ry="10" fill="#34d399" fillOpacity="0.72" stroke="#059669" strokeWidth="1" />
-              {/* Lymph Nodes Clusters */}
-              {[
-                [162, 140], [198, 140], [124, 196], [236, 196], [160, 412], [200, 412]
-              ].map(([lx, ly], idx) => (
-                <circle key={idx} cx={lx} cy={ly} r="3.8" fill="#34d399" stroke="#ecfdf5" strokeWidth="0.9" />
-              ))}
-              {/* Pituitary glow */}
-              <circle cx="180" cy="63" r="3.8" fill="#c084fc" filter="url(#softGlow)" />
-              {/* Adrenals */}
-              <polygon points="148,318 164,318 156,308" fill="#c084fc" />
-              <polygon points="196,314 212,314 204,304" fill="#c084fc" />
+              {(activeLayers.fat || effectiveDepth >= 3) && effectiveDepth >= 3 && (
+                <circle cx={cx} cy={cy} r={cutR * 0.99} fill="none" stroke="#f59e0b" strokeWidth="5" opacity="0.88" />
+              )}
+              {(activeLayers.muscles || effectiveDepth >= 4) && effectiveDepth >= 4 && (
+                <circle cx={cx} cy={cy} r={cutR * 0.87} fill="none" stroke="#b91c1c" strokeWidth="4.5" opacity="0.86" />
+              )}
+              {(activeLayers.skeleton || effectiveDepth >= 5) && effectiveDepth >= 5 && (
+                <circle cx={cx} cy={cy} r={cutR * 0.74} fill="none" stroke="#e2e8f0" strokeWidth="2.8" strokeDasharray="5 3" opacity="0.85" />
+              )}
             </g>
           )}
 
@@ -422,7 +376,7 @@ export const BodyMap: React.FC<BodyMapProps> = ({
             const color = theme === 'dark' ? sys.color : sys.colorLight;
             const isSelected = organ.id === selectedOrganId;
             const isDiscovered = discoveredIds.includes(organ.id);
-            const r = isSelected ? 7.5 : activeRegion === 'ganzkoerper' ? 5.2 : 4.2;
+            const r = isSelected ? 8.2 : activeRegion === 'ganzkoerper' ? 5.6 : 4.8;
 
             return (
               <g
@@ -445,30 +399,23 @@ export const BodyMap: React.FC<BodyMapProps> = ({
                   <circle
                     cx={organ.hotspot.x}
                     cy={organ.hotspot.y}
-                    r={r + 4}
+                    r={r + 5}
                     fill="none"
                     stroke={color}
-                    strokeWidth="2.2"
+                    strokeWidth="2.4"
                     className="hotspot-pulse"
                   />
                 )}
-                <circle
-                  cx={organ.hotspot.x}
-                  cy={organ.hotspot.y}
-                  r={r + 4}
-                  fill="transparent"
-                />
+                <circle cx={organ.hotspot.x} cy={organ.hotspot.y} r={r + 5} fill="transparent" />
                 <circle
                   cx={organ.hotspot.x}
                   cy={organ.hotspot.y}
                   r={r}
                   fill={isSelected ? color : theme === 'dark' ? '#0f172a' : '#ffffff'}
                   stroke={color}
-                  strokeWidth={isSelected ? 2.5 : 2}
+                  strokeWidth={isSelected ? 2.6 : 2.1}
                 />
-                {isDiscovered && !isSelected && (
-                  <circle cx={organ.hotspot.x} cy={organ.hotspot.y} r="1.9" fill={color} />
-                )}
+                {isDiscovered && !isSelected && <circle cx={organ.hotspot.x} cy={organ.hotspot.y} r="2.1" fill={color} />}
               </g>
             );
           })}
@@ -486,17 +433,15 @@ export const BodyMap: React.FC<BodyMapProps> = ({
               }}
             />
             <strong>{hoveredOrgan.name}</strong>
-            <span>
-              {level === 'grundschule' ? hoveredOrgan.everydayName : hoveredOrgan.latinName}
-            </span>
+            <span>{level === 'grundschule' ? hoveredOrgan.everydayName : hoveredOrgan.latinName}</span>
           </div>
         )}
       </div>
 
-      {/* Layer Bar */}
-      <div className="layer-bar" role="group" aria-label="Anatomische Ebenen">
+      {/* 8-Layer Bar */}
+      <div className="layer-bar" role="group" aria-label="Anatomische Schichten">
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.73rem', color: 'var(--text-muted)', marginRight: 4 }}>
-          <Layers size={14} /> Ebenen:
+          <Layers size={14} /> Schichten:
         </span>
         {LAYER_META.map((layer) => {
           const isOn = activeLayers[layer.key];

@@ -4,6 +4,7 @@ import {
   BookOpen,
   CheckCircle2,
   HelpCircle,
+  Layers,
   Lightbulb,
   Network,
   PlayCircle,
@@ -12,6 +13,7 @@ import {
 import { ORGAN_MAP } from '../data/anatomyData';
 import { LEVEL_LABELS, REGION_META, SYSTEM_MAP } from '../data/systemsMeta';
 import type { KnowledgeLevel, OrganData, ThemeMode } from '../types/anatomy';
+import { PlateRenderer } from './AnatomyPlates/PlateRegistry';
 import { AnimationRenderer } from './Animations/AnimationRegistry';
 
 interface DetailPanelProps {
@@ -23,7 +25,7 @@ interface DetailPanelProps {
   onQuizSolved: (key: string) => void;
 }
 
-type TabKey = 'explain' | 'animation' | 'processes' | 'quiz';
+type TabKey = 'explain' | 'plate' | 'animation' | 'processes' | 'quiz';
 
 export const DetailPanel: React.FC<DetailPanelProps> = ({
   organ,
@@ -40,10 +42,10 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
   const systemColor = theme === 'dark' ? system.color : system.colorLight;
   const content = organ.levels[level];
   const animId = organ.animationId ?? system.defaultAnimationId;
+  const plateId = organ.plateId ?? system.defaultPlateId;
   const quizKey = `${organ.id}:${level}`;
   const isQuizSolved = solvedQuizKeys.includes(quizKey);
 
-  // Reset answer selection when organ or level changes
   useEffect(() => {
     setSelectedAnswer(null);
   }, [organ.id, level]);
@@ -94,39 +96,25 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
         </div>
       </div>
 
-      {/* Tabs */}
-      <nav className="detail-tabs" role="tablist">
-        <button
-          type="button"
-          className={`tab-btn ${tab === 'explain' ? 'active' : ''}`}
-          onClick={() => setTab('explain')}
-        >
-          <BookOpen size={14} /> Erklärung
+      {/* 5 Tabs */}
+      <nav className="detail-tabs detail-tabs-5" role="tablist">
+        <button type="button" className={`tab-btn ${tab === 'explain' ? 'active' : ''}`} onClick={() => setTab('explain')}>
+          <BookOpen size={13} /> Text
         </button>
-        <button
-          type="button"
-          className={`tab-btn ${tab === 'animation' ? 'active' : ''}`}
-          onClick={() => setTab('animation')}
-        >
-          <PlayCircle size={14} /> Animation
+        <button type="button" className={`tab-btn ${tab === 'plate' ? 'active' : ''}`} onClick={() => setTab('plate')}>
+          <Layers size={13} /> Schnitt
         </button>
-        <button
-          type="button"
-          className={`tab-btn ${tab === 'processes' ? 'active' : ''}`}
-          onClick={() => setTab('processes')}
-        >
-          <Network size={14} /> Vorgänge
+        <button type="button" className={`tab-btn ${tab === 'animation' ? 'active' : ''}`} onClick={() => setTab('animation')}>
+          <PlayCircle size={13} /> Funktion
         </button>
-        <button
-          type="button"
-          className={`tab-btn ${tab === 'quiz' ? 'active' : ''}`}
-          onClick={() => setTab('quiz')}
-        >
-          <HelpCircle size={14} /> Quiz
+        <button type="button" className={`tab-btn ${tab === 'processes' ? 'active' : ''}`} onClick={() => setTab('processes')}>
+          <Network size={13} /> Ablauf
+        </button>
+        <button type="button" className={`tab-btn ${tab === 'quiz' ? 'active' : ''}`} onClick={() => setTab('quiz')}>
+          <HelpCircle size={13} /> Quiz
         </button>
       </nav>
 
-      {/* Body */}
       <div className="detail-body">
         {tab === 'explain' && (
           <>
@@ -156,18 +144,34 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
               </ul>
             </div>
 
-            <button
-              type="button"
-              className="sim-btn primary"
-              style={{ justifyContent: 'center', padding: '10px 14px' }}
-              onClick={() => setTab('animation')}
-            >
-              <PlayCircle size={16} /> Interaktive Animation starten
-            </button>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <button
+                type="button"
+                className="sim-btn primary"
+                style={{ justifyContent: 'center', padding: '10px 10px' }}
+                onClick={() => setTab('plate')}
+              >
+                <Layers size={15} /> Schnitt & Explosion
+              </button>
+              <button
+                type="button"
+                className="sim-btn"
+                style={{ justifyContent: 'center', padding: '10px 10px' }}
+                onClick={() => setTab('animation')}
+              >
+                <PlayCircle size={15} /> Funktions-Simulation
+              </button>
+            </div>
           </>
         )}
 
-        {tab === 'animation' && <AnimationRenderer animationId={animId} level={level} />}
+        {tab === 'plate' && (
+          <PlateRenderer plateId={plateId} level={level} organId={organ.id} />
+        )}
+
+        {tab === 'animation' && (
+          <AnimationRenderer animationId={animId} level={level} />
+        )}
 
         {tab === 'processes' && (
           <>
@@ -266,17 +270,11 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
                 }`}
               >
                 <strong>
-                  {selectedAnswer === content.quiz.correctIndex
-                    ? 'Richtig beantwortet! '
-                    : 'Fast! '}
+                  {selectedAnswer === content.quiz.correctIndex ? 'Richtig beantwortet! ' : 'Fast! '}
                 </strong>
                 {content.quiz.explanation}
                 <div style={{ marginTop: 10 }}>
-                  <button
-                    type="button"
-                    className="sim-btn"
-                    onClick={() => setSelectedAnswer(null)}
-                  >
+                  <button type="button" className="sim-btn" onClick={() => setSelectedAnswer(null)}>
                     Nochmal versuchen
                   </button>
                 </div>

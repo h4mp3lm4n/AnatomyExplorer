@@ -2,6 +2,8 @@ export type KnowledgeLevel = 'grundschule' | 'matura' | 'uni';
 
 export type ThemeMode = 'dark' | 'light';
 
+export type BiologicalSex = 'male' | 'female';
+
 export type BodyRegion =
   | 'ganzkoerper'
   | 'kopf-hals'
@@ -35,10 +37,23 @@ export type AnimationId =
   | 'skin'
   | 'immune';
 
+export type PlateId =
+  | 'brain'
+  | 'eye'
+  | 'ear'
+  | 'heart'
+  | 'lungs'
+  | 'digestion'
+  | 'kidney'
+  | 'musculoskeletal'
+  | 'skin'
+  | 'endocrineImmune';
+
 export type LayerKey =
-  | 'silhouette'
-  | 'skeleton'
+  | 'skin'
+  | 'fat'
   | 'muscles'
+  | 'skeleton'
   | 'organs'
   | 'vessels'
   | 'nerves'
@@ -87,6 +102,10 @@ export interface OrganData {
   region: Exclude<BodyRegion, 'ganzkoerper'>;
   hotspot: { x: number; y: number };
   animationId?: AnimationId;
+  plateId?: PlateId;
+  /** 1=Haut, 2=Fett, 3=Muskeln, 4=Skelett, 5=Tiefe Organe/Gefäße/Nerven */
+  cutawayDepth?: number;
+  sexSpecific?: BiologicalSex;
   metrics: OrganMetric[];
   relatedIds: string[];
   levels: Record<KnowledgeLevel, LevelContent>;
@@ -101,6 +120,7 @@ export interface BodySystemMeta {
   icon: string;
   shortDescription: Record<KnowledgeLevel, string>;
   defaultAnimationId: AnimationId;
+  defaultPlateId: PlateId;
   layerKey: LayerKey;
 }
 

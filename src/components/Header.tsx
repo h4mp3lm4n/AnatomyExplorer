@@ -11,11 +11,13 @@ import {
   X
 } from 'lucide-react';
 import { LEVEL_LABELS, SYSTEM_MAP } from '../data/systemsMeta';
-import type { KnowledgeLevel, OrganData, ThemeMode } from '../types/anatomy';
+import type { BiologicalSex, KnowledgeLevel, OrganData, ThemeMode } from '../types/anatomy';
 
 interface HeaderProps {
   level: KnowledgeLevel;
   onLevelChange: (level: KnowledgeLevel) => void;
+  sex: BiologicalSex;
+  onSexChange: (sex: BiologicalSex) => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
   organs: OrganData[];
@@ -31,6 +33,8 @@ const LEVELS: KnowledgeLevel[] = ['grundschule', 'matura', 'uni'];
 export const Header: React.FC<HeaderProps> = ({
   level,
   onLevelChange,
+  sex,
+  onSexChange,
   theme,
   onToggleTheme,
   organs,
@@ -91,6 +95,26 @@ export const Header: React.FC<HeaderProps> = ({
             <span>{LEVEL_LABELS[lv].short}</span>
           </button>
         ))}
+      </div>
+
+      {/* Biological Sex Switcher */}
+      <div className="sex-switch" role="group" aria-label="Anatomisches Modell wählen">
+        <button
+          type="button"
+          className={`sex-btn ${sex === 'male' ? 'active' : ''}`}
+          onClick={() => onSexChange('male')}
+          title="Männliches Anatomiemodell"
+        >
+          ♂ Mann
+        </button>
+        <button
+          type="button"
+          className={`sex-btn ${sex === 'female' ? 'active' : ''}`}
+          onClick={() => onSexChange('female')}
+          title="Weibliches Anatomiemodell"
+        >
+          ♀ Frau
+        </button>
       </div>
 
       {/* Search */}

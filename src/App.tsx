@@ -5,10 +5,11 @@ import { ExplorerSidebar } from './components/ExplorerSidebar';
 import { Header } from './components/Header';
 import { SimulationLab } from './components/SimulationLab';
 import { ALL_ORGANS, ORGAN_MAP } from './data/anatomyData';
-import type { BodyRegion, KnowledgeLevel, LayerKey, ThemeMode } from './types/anatomy';
+import type { BiologicalSex, BodyRegion, KnowledgeLevel, LayerKey, ThemeMode } from './types/anatomy';
 
 const STORAGE_KEYS = {
   level: 'koerperatlas_level',
+  sex: 'koerperatlas_sex',
   theme: 'koerperatlas_theme',
   discovered: 'koerperatlas_discovered',
   quizzes: 'koerperatlas_quizzes'
@@ -27,11 +28,15 @@ export function App() {
   const [level, setLevel] = useState<KnowledgeLevel>(() =>
     loadJson<KnowledgeLevel>(STORAGE_KEYS.level, 'matura')
   );
+  const [sex, setSex] = useState<BiologicalSex>(() =>
+    loadJson<BiologicalSex>(STORAGE_KEYS.sex, 'male')
+  );
   const [theme, setTheme] = useState<ThemeMode>(() =>
     loadJson<ThemeMode>(STORAGE_KEYS.theme, 'dark')
   );
   const [selectedOrganId, setSelectedOrganId] = useState<string>('herz');
   const [activeRegion, setActiveRegion] = useState<BodyRegion>('ganzkoerper');
+  const [cutawayDepth, setCutawayDepth] = useState<number>(0); // 0 = auto (organ depth)
   const [labOpen, setLabOpen] = useState<boolean>(false);
   const [discoveredIds, setDiscoveredIds] = useState<string[]>(() =>
     loadJson<string[]>(STORAGE_KEYS.discovered, ['herz'])
@@ -40,9 +45,10 @@ export function App() {
     loadJson<string[]>(STORAGE_KEYS.quizzes, [])
   );
   const [activeLayers, setActiveLayers] = useState<Record<LayerKey, boolean>>({
-    silhouette: true,
+    skin: true,
+    fat: false,
+    muscles: true,
     skeleton: true,
-    muscles: false,
     organs: true,
     vessels: true,
     nerves: true,
@@ -59,6 +65,10 @@ export function App() {
   }, [level]);
 
   useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEYS.sex, JSON.stringify(sex));
+  }, [sex]);
+
+  useEffect(() => {
     window.localStorage.setItem(STORAGE_KEYS.discovered, JSON.stringify(discoveredIds));
   }, [discoveredIds]);
 
@@ -67,9 +77,19 @@ export function App() {
   }, [solvedQuizKeys]);
 
   const handleSelectOrgan = (id: string) => {
-    if (!ORGAN_MAP[id]) return;
+    const organ = ORGAN_MAP[id];
+    if (!organ) return;
     setSelectedOrganId(id);
     setLabOpen(false);
+    // Switch sex model cleanly if user picks a sex-specific reproductive organ
+    if (organ.sexSpecific && organ.sexSpecific !== sex) {
+      setSex(organ.sexSpecific);
+    }
+    // Trigger smooth cinematic zoom-out -> move -> zoom-in into the target organ's region
+    if (activeRegion !== 'ganzkoerper' && activeRegion !== organ.region) {
+      setActiveRegion(organ.region);
+    }
+    setCutawayDepth(0);
     setDiscoveredIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
   };
 
@@ -88,6 +108,8 @@ export function App() {
       <Header
         level={level}
         onLevelChange={setLevel}
+        sex={sex}
+        onSexChange={setSex}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         organs={ALL_ORGANS}
@@ -107,6 +129,7 @@ export function App() {
             selectedOrganId={selectedOrgan.id}
             onSelectOrgan={handleSelectOrgan}
             level={level}
+            sex={sex}
             theme={theme}
             discoveredIds={discoveredIds}
           />
@@ -117,11 +140,14 @@ export function App() {
             onSelectOrgan={handleSelectOrgan}
             level={level}
             theme={theme}
+            sex={sex}
             activeRegion={activeRegion}
             onRegionChange={setActiveRegion}
             discoveredIds={discoveredIds}
             activeLayers={activeLayers}
             onToggleLayer={handleToggleLayer}
+            cutawayDepth={cutawayDepth}
+            onCutawayDepthChange={setCutawayDepth}
           />
 
           <DetailPanel

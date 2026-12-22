@@ -19,22 +19,32 @@ export const LEVEL_LABELS: Record<KnowledgeLevel, { name: string; short: string;
 };
 
 export const REGION_META: Record<BodyRegion, { name: string; viewBox: string }> = {
-  ganzkoerper: { name: 'Ganzkörper', viewBox: '0 0 360 760' },
-  'kopf-hals': { name: 'Kopf & Hals', viewBox: '90 10 180 185' },
-  brustkorb: { name: 'Brustkorb', viewBox: '85 155 190 190' },
-  'bauch-becken': { name: 'Bauch & Becken', viewBox: '85 270 190 195' },
-  'arme-haende': { name: 'Arme & Hände', viewBox: '5 160 350 280' },
-  'beine-fuesse': { name: 'Beine & Füße', viewBox: '70 400 220 355' }
+  ganzkoerper: { name: 'Ganzkörper', viewBox: '0 0 420 920' },
+  'kopf-hals': { name: 'Kopf & Hals', viewBox: '105 8 210 215' },
+  brustkorb: { name: 'Brustkorb', viewBox: '95 175 230 225' },
+  'bauch-becken': { name: 'Bauch & Becken', viewBox: '95 315 230 245' },
+  'arme-haende': { name: 'Arme & Hände', viewBox: '10 185 400 340' },
+  'beine-fuesse': { name: 'Beine & Füße', viewBox: '85 480 250 435' }
 };
 
-export const LAYER_META: { key: LayerKey; label: string; color: string }[] = [
-  { key: 'silhouette', label: 'Körper & Haut', color: '#94a3b8' },
-  { key: 'skeleton', label: 'Skelett', color: '#e2e8f0' },
-  { key: 'muscles', label: 'Muskeln', color: '#f43f5e' },
-  { key: 'organs', label: 'Organe', color: '#fb923c' },
-  { key: 'vessels', label: 'Kreislauf', color: '#ef4444' },
-  { key: 'nerves', label: 'Nerven', color: '#facc15' },
-  { key: 'lymphEndocrine', label: 'Immun & Hormone', color: '#a855f7' }
+export const LAYER_META: { key: LayerKey; label: string; color: string; depth: number }[] = [
+  { key: 'skin', label: 'Haut', color: '#e5b899', depth: 1 },
+  { key: 'fat', label: 'Fettgewebe', color: '#f59e0b', depth: 2 },
+  { key: 'muscles', label: 'Muskulatur', color: '#dc2626', depth: 3 },
+  { key: 'skeleton', label: 'Skelett', color: '#e2e8f0', depth: 4 },
+  { key: 'organs', label: 'Innere Organe', color: '#ea580c', depth: 5 },
+  { key: 'vessels', label: 'Blutkreislauf', color: '#ef4444', depth: 5 },
+  { key: 'nerves', label: 'Nervensystem', color: '#facc15', depth: 5 },
+  { key: 'lymphEndocrine', label: 'Lymph & Hormone', color: '#a855f7', depth: 5 }
+];
+
+export const CUTAWAY_DEPTH_LABELS = [
+  'Alle aktiv',
+  'Haut',
+  'Fettgewebe',
+  'Muskulatur',
+  'Skelett',
+  'Tiefe Organe'
 ];
 
 export const BODY_SYSTEMS: BodySystemMeta[] = [
@@ -46,6 +56,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#ca8a04',
     icon: 'Brain',
     defaultAnimationId: 'neuron',
+    defaultPlateId: 'brain',
     layerKey: 'nerves',
     shortDescription: {
       grundschule: 'Die schnelle Steuerzentrale aus Gehirn, Rückenmark und Nervenkabeln.',
@@ -61,6 +72,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#0284c7',
     icon: 'Eye',
     defaultAnimationId: 'sensory',
+    defaultPlateId: 'eye',
     layerKey: 'nerves',
     shortDescription: {
       grundschule: 'Auge, Ohr, Nase und Zunge verraten uns, was um uns herum passiert.',
@@ -76,6 +88,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#dc2626',
     icon: 'Heart',
     defaultAnimationId: 'heart',
+    defaultPlateId: 'heart',
     layerKey: 'vessels',
     shortDescription: {
       grundschule: 'Das Herz pumpt Blut durch riesige Straßen aus Adern in jeden Winkel.',
@@ -91,6 +104,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#0d9488',
     icon: 'Wind',
     defaultAnimationId: 'lungs',
+    defaultPlateId: 'lungs',
     layerKey: 'organs',
     shortDescription: {
       grundschule: 'Holt frischen Sauerstoff in den Körper und bläst verbrauchte Luft wieder hinaus.',
@@ -106,6 +120,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#ea580c',
     icon: 'Apple',
     defaultAnimationId: 'digestion',
+    defaultPlateId: 'digestion',
     layerKey: 'organs',
     shortDescription: {
       grundschule: 'Zerkleinert dein Essen und holt daraus die Energie zum Spielen und Wachsen.',
@@ -121,6 +136,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#2563eb',
     icon: 'Droplets',
     defaultAnimationId: 'kidney',
+    defaultPlateId: 'kidney',
     layerKey: 'organs',
     shortDescription: {
       grundschule: 'Die eingebauten Wasserfilter des Körpers, die das Blut sauber halten.',
@@ -136,7 +152,8 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#e11d48',
     icon: 'Bone',
     defaultAnimationId: 'muscle',
-    layerKey: 'skeleton',
+    defaultPlateId: 'musculoskeletal',
+    layerKey: 'muscles',
     shortDescription: {
       grundschule: 'Knochen geben Halt, Gelenke machen beweglich und Muskeln ziehen kräftig.',
       matura: 'Stützgerüst aus Skelett, Knorpel, Bändern und Gelenken in Kombination mit aktiver Muskelkraft.',
@@ -151,6 +168,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#9333ea',
     icon: 'Sparkles',
     defaultAnimationId: 'endocrine',
+    defaultPlateId: 'endocrineImmune',
     layerKey: 'lymphEndocrine',
     shortDescription: {
       grundschule: 'Verschickt chemische Botenbriefe durch das Blut, die Wachstum und Stimmung steuern.',
@@ -166,6 +184,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#059669',
     icon: 'Shield',
     defaultAnimationId: 'immune',
+    defaultPlateId: 'endocrineImmune',
     layerKey: 'lymphEndocrine',
     shortDescription: {
       grundschule: 'Die mutige Körperpolizei, die uns vor Viren, Bakterien und Schmutz schützt.',
@@ -181,7 +200,8 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#d97706',
     icon: 'Layers',
     defaultAnimationId: 'skin',
-    layerKey: 'silhouette',
+    defaultPlateId: 'skin',
+    layerKey: 'skin',
     shortDescription: {
       grundschule: 'Unser größter Schutzanzug, der Hitze, Kälte und jede Berührung spürt.',
       matura: 'Schutzbarriere, Sinnesorgan und aktives Zentrum der Temperaturregulation.',
@@ -196,6 +216,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#db2777',
     icon: 'Dna',
     defaultAnimationId: 'endocrine',
+    defaultPlateId: 'endocrineImmune',
     layerKey: 'organs',
     shortDescription: {
       grundschule: 'Macht es möglich, dass neues Leben entstehen und heranwachsen kann.',

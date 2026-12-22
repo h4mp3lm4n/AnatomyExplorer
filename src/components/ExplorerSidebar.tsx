@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, ChevronDown, ChevronRight } from 'lucide-react';
 import { BODY_SYSTEMS, REGION_META } from '../data/systemsMeta';
-import type { BodyRegion, KnowledgeLevel, OrganData, ThemeMode } from '../types/anatomy';
+import type { BiologicalSex, BodyRegion, KnowledgeLevel, OrganData, ThemeMode } from '../types/anatomy';
 
 interface ExplorerSidebarProps {
   organs: OrganData[];
   selectedOrganId: string;
   onSelectOrgan: (id: string) => void;
   level: KnowledgeLevel;
+  sex: BiologicalSex;
   theme: ThemeMode;
   discoveredIds: string[];
 }
@@ -25,6 +26,7 @@ export const ExplorerSidebar: React.FC<ExplorerSidebarProps> = ({
   selectedOrganId,
   onSelectOrgan,
   level,
+  sex,
   theme,
   discoveredIds
 }) => {
@@ -120,7 +122,14 @@ export const ExplorerSidebar: React.FC<ExplorerSidebarProps> = ({
                         onClick={() => onSelectOrgan(organ.id)}
                       >
                         <span className="organ-item-left">
-                          <span>{organ.name}</span>
+                          <span>
+                            {organ.name}
+                            {organ.sexSpecific && organ.sexSpecific !== sex && (
+                              <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginLeft: 5 }}>
+                                ({organ.sexSpecific === 'female' ? '♀' : '♂'})
+                              </span>
+                            )}
+                          </span>
                           {level !== 'grundschule' && (
                             <span className="latin">{organ.latinName}</span>
                           )}
