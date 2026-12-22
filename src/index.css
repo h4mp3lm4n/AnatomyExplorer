@@ -1347,3 +1347,54 @@ button {
   border-color: var(--accent-primary);
   background: var(--accent-primary-soft);
 }
+
+/* 3D WebGL Atlas & Exploded CAD Controls */
+.webgl-wrap {
+  padding: 0;
+  touch-action: none;
+}
+
+.hint-badge-3d {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 4px 11px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.view-mode-float {
+  position: absolute;
+  bottom: 108px;
+  right: 14px;
+  display: inline-flex;
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: 2px;
+  z-index: 30;
+}
+
+.view-mode-float button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.view-mode-float button.active {
+  background: var(--accent-primary);
+  color: #ffffff;
+}

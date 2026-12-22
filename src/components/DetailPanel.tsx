@@ -15,6 +15,7 @@ import { LEVEL_LABELS, REGION_META, SYSTEM_MAP } from '../data/systemsMeta';
 import type { KnowledgeLevel, OrganData, ThemeMode } from '../types/anatomy';
 import { PlateRenderer } from './AnatomyPlates/PlateRegistry';
 import { AnimationRenderer } from './Animations/AnimationRegistry';
+import { Exploded3DViewer } from './Plates3D/Exploded3DViewer';
 
 interface DetailPanelProps {
   organ: OrganData;
@@ -36,6 +37,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
   onQuizSolved
 }) => {
   const [tab, setTab] = useState<TabKey>('explain');
+  const [plateMode, setPlateMode] = useState<'3d' | '2d'>('3d');
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
 
   const system = SYSTEM_MAP[organ.systemId];
@@ -166,7 +168,21 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
         )}
 
         {tab === 'plate' && (
-          <PlateRenderer plateId={plateId} level={level} organId={organ.id} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button type="button" className={`sim-btn ${plateMode === '3d' ? 'primary' : ''}`} onClick={() => setPlateMode('3d')}>
+                3D-Explosion (CAD)
+              </button>
+              <button type="button" className={`sim-btn ${plateMode === '2d' ? 'primary' : ''}`} onClick={() => setPlateMode('2d')}>
+                2D-Schnitt-Tafel
+              </button>
+            </div>
+            {plateMode === '3d' ? (
+              <Exploded3DViewer plateId={plateId} level={level} organId={organ.id} />
+            ) : (
+              <PlateRenderer plateId={plateId} level={level} organId={organ.id} />
+            )}
+          </div>
         )}
 
         {tab === 'animation' && (

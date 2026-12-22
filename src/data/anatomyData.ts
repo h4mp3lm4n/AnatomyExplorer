@@ -8,69 +8,70 @@ import { NERVOUS_AND_SENSORY_ORGANS } from './organs/nervousAndSensory';
 interface AtlasPlacement {
   x: number;
   y: number;
+  pos3d: [number, number, number];
   plateId: PlateId;
   cutawayDepth: number;
   sexSpecific?: BiologicalSex;
 }
 
-/** Coordinates matched precisely to the realistic 420×920 whole-body SVG atlas */
+/** Coordinates matched precisely to both the 420×920 2D SVG atlas AND the Y∈[-0.96,0.96] 3D Three.js atlas */
 const ORGAN_ATLAS_MAP: Record<string, AtlasPlacement> = {
-  // Nervous & Sensory (Head/Neck/Arms)
-  grosshirn: { x: 210, y: 54, plateId: 'brain', cutawayDepth: 5 },
-  kleinhirn: { x: 229, y: 88, plateId: 'brain', cutawayDepth: 5 },
-  hirnstamm: { x: 210, y: 102, plateId: 'brain', cutawayDepth: 5 },
-  rueckenmark: { x: 210, y: 245, plateId: 'brain', cutawayDepth: 5 },
-  'periphere-nerven': { x: 78, y: 382, plateId: 'brain', cutawayDepth: 5 },
-  auge: { x: 192, y: 74, plateId: 'eye', cutawayDepth: 5 },
-  ohr: { x: 242, y: 78, plateId: 'ear', cutawayDepth: 5 },
-  nase: { x: 210, y: 89, plateId: 'lungs', cutawayDepth: 4 },
-  zunge: { x: 210, y: 112, plateId: 'digestion', cutawayDepth: 4 },
+  // Nervous & Sensory
+  grosshirn: { x: 210, y: 54, pos3d: [0, 0.875, 0.01], plateId: 'brain', cutawayDepth: 5 },
+  kleinhirn: { x: 229, y: 88, pos3d: [0, 0.798, -0.055], plateId: 'brain', cutawayDepth: 5 },
+  hirnstamm: { x: 210, y: 102, pos3d: [0, 0.768, -0.018], plateId: 'brain', cutawayDepth: 5 },
+  rueckenmark: { x: 210, y: 245, pos3d: [0, 0.42, -0.044], plateId: 'brain', cutawayDepth: 5 },
+  'periphere-nerven': { x: 78, y: 382, pos3d: [-0.295, 0.25, 0.016], plateId: 'brain', cutawayDepth: 5 },
+  auge: { x: 192, y: 74, pos3d: [-0.032, 0.835, 0.088], plateId: 'eye', cutawayDepth: 5 },
+  ohr: { x: 242, y: 78, pos3d: [0.095, 0.838, 0.0], plateId: 'ear', cutawayDepth: 5 },
+  nase: { x: 210, y: 89, pos3d: [0, 0.825, 0.096], plateId: 'lungs', cutawayDepth: 4 },
+  zunge: { x: 210, y: 112, pos3d: [0, 0.785, 0.072], plateId: 'digestion', cutawayDepth: 4 },
 
   // Cardio & Respiratory
-  herz: { x: 221, y: 266, plateId: 'heart', cutawayDepth: 5 },
-  arterien: { x: 201, y: 356, plateId: 'heart', cutawayDepth: 5 },
-  venen: { x: 173, y: 632, plateId: 'heart', cutawayDepth: 5 },
-  kapillaren: { x: 354, y: 454, plateId: 'heart', cutawayDepth: 4 },
-  rachen: { x: 210, y: 132, plateId: 'lungs', cutawayDepth: 5 },
-  kehlkopf: { x: 210, y: 158, plateId: 'lungs', cutawayDepth: 4 },
-  luftroehre: { x: 210, y: 198, plateId: 'lungs', cutawayDepth: 5 },
-  lunge: { x: 175, y: 256, plateId: 'lungs', cutawayDepth: 5 },
-  zwerchfell: { x: 210, y: 318, plateId: 'lungs', cutawayDepth: 5 },
+  herz: { x: 221, y: 266, pos3d: [0.018, 0.468, 0.068], plateId: 'heart', cutawayDepth: 5 },
+  arterien: { x: 201, y: 356, pos3d: [0.012, 0.34, 0.012], plateId: 'heart', cutawayDepth: 5 },
+  venen: { x: 173, y: 632, pos3d: [-0.095, -0.34, 0.032], plateId: 'heart', cutawayDepth: 5 },
+  kapillaren: { x: 354, y: 454, pos3d: [0.335, 0.04, 0.036], plateId: 'heart', cutawayDepth: 4 },
+  rachen: { x: 210, y: 132, pos3d: [0, 0.725, 0.025], plateId: 'lungs', cutawayDepth: 5 },
+  kehlkopf: { x: 210, y: 158, pos3d: [0, 0.675, 0.044], plateId: 'lungs', cutawayDepth: 4 },
+  luftroehre: { x: 210, y: 198, pos3d: [0, 0.585, 0.034], plateId: 'lungs', cutawayDepth: 5 },
+  lunge: { x: 175, y: 256, pos3d: [-0.072, 0.48, 0.056], plateId: 'lungs', cutawayDepth: 5 },
+  zwerchfell: { x: 210, y: 318, pos3d: [0, 0.358, 0.045], plateId: 'lungs', cutawayDepth: 5 },
 
   // Digestive & Urinary
-  mundhoehle: { x: 192, y: 116, plateId: 'digestion', cutawayDepth: 3 },
-  speiseroehre: { x: 210, y: 226, plateId: 'digestion', cutawayDepth: 5 },
-  magen: { x: 229, y: 356, plateId: 'digestion', cutawayDepth: 5 },
-  leber: { x: 184, y: 344, plateId: 'digestion', cutawayDepth: 5 },
-  gallenblase: { x: 189, y: 374, plateId: 'digestion', cutawayDepth: 5 },
-  bauchspeicheldruese: { x: 214, y: 382, plateId: 'digestion', cutawayDepth: 5 },
-  duenndarm: { x: 210, y: 438, plateId: 'digestion', cutawayDepth: 5 },
-  dickdarm: { x: 174, y: 446, plateId: 'digestion', cutawayDepth: 5 },
-  nieren: { x: 239, y: 398, plateId: 'kidney', cutawayDepth: 5 },
-  harnleiter: { x: 189, y: 468, plateId: 'kidney', cutawayDepth: 5 },
-  harnblase: { x: 210, y: 506, plateId: 'kidney', cutawayDepth: 5 },
+  mundhoehle: { x: 192, y: 116, pos3d: [-0.012, 0.78, 0.080], plateId: 'digestion', cutawayDepth: 3 },
+  speiseroehre: { x: 210, y: 226, pos3d: [0, 0.52, -0.01], plateId: 'digestion', cutawayDepth: 5 },
+  magen: { x: 229, y: 356, pos3d: [0.056, 0.305, 0.056], plateId: 'digestion', cutawayDepth: 5 },
+  leber: { x: 184, y: 344, pos3d: [-0.052, 0.338, 0.068], plateId: 'digestion', cutawayDepth: 5 },
+  gallenblase: { x: 189, y: 374, pos3d: [-0.046, 0.292, 0.072], plateId: 'digestion', cutawayDepth: 5 },
+  bauchspeicheldruese: { x: 214, y: 382, pos3d: [0.012, 0.262, 0.020], plateId: 'digestion', cutawayDepth: 5 },
+  duenndarm: { x: 210, y: 438, pos3d: [0, 0.175, 0.058], plateId: 'digestion', cutawayDepth: 5 },
+  dickdarm: { x: 174, y: 446, pos3d: [-0.088, 0.19, 0.048], plateId: 'digestion', cutawayDepth: 5 },
+  nieren: { x: 239, y: 398, pos3d: [0.064, 0.258, -0.036], plateId: 'kidney', cutawayDepth: 5 },
+  harnleiter: { x: 189, y: 468, pos3d: [-0.042, 0.155, 0.012], plateId: 'kidney', cutawayDepth: 5 },
+  harnblase: { x: 210, y: 506, pos3d: [0, 0.068, 0.056], plateId: 'kidney', cutawayDepth: 5 },
 
   // Musculoskeletal
-  schaedel: { x: 210, y: 34, plateId: 'musculoskeletal', cutawayDepth: 4 },
-  wirbelsaeule: { x: 210, y: 294, plateId: 'musculoskeletal', cutawayDepth: 4 },
-  brustkorb: { x: 248, y: 248, plateId: 'musculoskeletal', cutawayDepth: 4 },
-  'arme-haende': { x: 344, y: 344, plateId: 'musculoskeletal', cutawayDepth: 3 },
-  becken: { x: 210, y: 528, plateId: 'musculoskeletal', cutawayDepth: 4 },
-  'beine-fuesse': { x: 239, y: 742, plateId: 'musculoskeletal', cutawayDepth: 3 },
-  gelenke: { x: 182, y: 676, plateId: 'musculoskeletal', cutawayDepth: 4 },
-  skelettmuskulatur: { x: 102, y: 312, plateId: 'musculoskeletal', cutawayDepth: 3 },
+  schaedel: { x: 210, y: 34, pos3d: [0, 0.925, 0.0], plateId: 'musculoskeletal', cutawayDepth: 4 },
+  wirbelsaeule: { x: 210, y: 294, pos3d: [0, 0.36, -0.068], plateId: 'musculoskeletal', cutawayDepth: 4 },
+  brustkorb: { x: 248, y: 248, pos3d: [0.11, 0.46, 0.065], plateId: 'musculoskeletal', cutawayDepth: 4 },
+  'arme-haende': { x: 344, y: 344, pos3d: [0.275, 0.34, 0.022], plateId: 'musculoskeletal', cutawayDepth: 3 },
+  becken: { x: 210, y: 528, pos3d: [0, 0.08, 0.058], plateId: 'musculoskeletal', cutawayDepth: 4 },
+  'beine-fuesse': { x: 239, y: 742, pos3d: [0.082, -0.68, 0.022], plateId: 'musculoskeletal', cutawayDepth: 3 },
+  gelenke: { x: 182, y: 676, pos3d: [-0.084, -0.455, 0.048], plateId: 'musculoskeletal', cutawayDepth: 4 },
+  skelettmuskulatur: { x: 102, y: 312, pos3d: [-0.235, 0.455, 0.036], plateId: 'musculoskeletal', cutawayDepth: 3 },
 
   // Endocrine, Immune, Skin, Reproductive
-  'hypothalamus-hypophyse': { x: 210, y: 78, plateId: 'endocrineImmune', cutawayDepth: 5 },
-  schilddruese: { x: 210, y: 178, plateId: 'endocrineImmune', cutawayDepth: 4 },
-  nebennieren: { x: 181, y: 380, plateId: 'endocrineImmune', cutawayDepth: 5 },
-  knochenmark: { x: 182, y: 598, plateId: 'musculoskeletal', cutawayDepth: 4 },
-  thymus: { x: 210, y: 216, plateId: 'endocrineImmune', cutawayDepth: 4 },
-  milz: { x: 246, y: 356, plateId: 'endocrineImmune', cutawayDepth: 5 },
-  lymphknoten: { x: 186, y: 182, plateId: 'endocrineImmune', cutawayDepth: 3 },
-  haut: { x: 74, y: 454, plateId: 'skin', cutawayDepth: 1 },
-  'fortpflanzung-w': { x: 224, y: 528, plateId: 'endocrineImmune', cutawayDepth: 5, sexSpecific: 'female' },
-  'fortpflanzung-m': { x: 196, y: 544, plateId: 'endocrineImmune', cutawayDepth: 5, sexSpecific: 'male' }
+  'hypothalamus-hypophyse': { x: 210, y: 78, pos3d: [0, 0.805, 0.02], plateId: 'endocrineImmune', cutawayDepth: 5 },
+  schilddruese: { x: 210, y: 178, pos3d: [0, 0.635, 0.052], plateId: 'endocrineImmune', cutawayDepth: 4 },
+  nebennieren: { x: 181, y: 380, pos3d: [-0.064, 0.28, -0.026], plateId: 'endocrineImmune', cutawayDepth: 5 },
+  knochenmark: { x: 182, y: 598, pos3d: [-0.088, -0.22, 0.032], plateId: 'musculoskeletal', cutawayDepth: 4 },
+  thymus: { x: 210, y: 216, pos3d: [0, 0.545, 0.068], plateId: 'endocrineImmune', cutawayDepth: 4 },
+  milz: { x: 246, y: 356, pos3d: [0.096, 0.328, -0.014], plateId: 'endocrineImmune', cutawayDepth: 5 },
+  lymphknoten: { x: 186, y: 182, pos3d: [-0.042, 0.63, 0.034], plateId: 'endocrineImmune', cutawayDepth: 3 },
+  haut: { x: 74, y: 454, pos3d: [-0.335, 0.04, 0.036], plateId: 'skin', cutawayDepth: 1 },
+  'fortpflanzung-w': { x: 224, y: 528, pos3d: [0.0, 0.058, 0.016], plateId: 'endocrineImmune', cutawayDepth: 5, sexSpecific: 'female' },
+  'fortpflanzung-m': { x: 196, y: 544, pos3d: [0.0, -0.044, 0.046], plateId: 'endocrineImmune', cutawayDepth: 5, sexSpecific: 'male' }
 };
 
 const RAW_ORGANS: OrganData[] = [
@@ -87,6 +88,7 @@ export const ALL_ORGANS: OrganData[] = RAW_ORGANS.map((organ) => {
   return {
     ...organ,
     hotspot: { x: placement.x, y: placement.y },
+    pos3d: placement.pos3d,
     plateId: placement.plateId,
     cutawayDepth: placement.cutawayDepth,
     sexSpecific: placement.sexSpecific

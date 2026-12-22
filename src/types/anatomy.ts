@@ -101,6 +101,7 @@ export interface OrganData {
   systemId: SystemId;
   region: Exclude<BodyRegion, 'ganzkoerper'>;
   hotspot: { x: number; y: number };
+  pos3d?: [number, number, number];
   animationId?: AnimationId;
   plateId?: PlateId;
   /** 1=Haut, 2=Fett, 3=Muskeln, 4=Skelett, 5=Tiefe Organe/Gefäße/Nerven */

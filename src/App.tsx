@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Body3DViewer } from './components/Body3D/Body3DViewer';
 import { BodyMap } from './components/BodyMap/BodyMap';
 import { DetailPanel } from './components/DetailPanel';
 import { ExplorerSidebar } from './components/ExplorerSidebar';
@@ -37,6 +38,7 @@ export function App() {
   const [selectedOrganId, setSelectedOrganId] = useState<string>('herz');
   const [activeRegion, setActiveRegion] = useState<BodyRegion>('ganzkoerper');
   const [cutawayDepth, setCutawayDepth] = useState<number>(0); // 0 = auto (organ depth)
+  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
   const [labOpen, setLabOpen] = useState<boolean>(false);
   const [discoveredIds, setDiscoveredIds] = useState<string[]>(() =>
     loadJson<string[]>(STORAGE_KEYS.discovered, ['herz'])
@@ -86,7 +88,7 @@ export function App() {
       setSex(organ.sexSpecific);
     }
     // Trigger smooth cinematic zoom-out -> move -> zoom-in into the target organ's region
-    if (activeRegion !== 'ganzkoerper' && activeRegion !== organ.region) {
+    if (activeRegion !== organ.region) {
       setActiveRegion(organ.region);
     }
     setCutawayDepth(0);
@@ -134,21 +136,56 @@ export function App() {
             discoveredIds={discoveredIds}
           />
 
-          <BodyMap
-            organs={ALL_ORGANS}
-            selectedOrganId={selectedOrgan.id}
-            onSelectOrgan={handleSelectOrgan}
-            level={level}
-            theme={theme}
-            sex={sex}
-            activeRegion={activeRegion}
-            onRegionChange={setActiveRegion}
-            discoveredIds={discoveredIds}
-            activeLayers={activeLayers}
-            onToggleLayer={handleToggleLayer}
-            cutawayDepth={cutawayDepth}
-            onCutawayDepthChange={setCutawayDepth}
-          />
+          <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
+            <div className="view-mode-float">
+              <button
+                type="button"
+                className={viewMode === '3d' ? 'active' : ''}
+                onClick={() => setViewMode('3d')}
+              >
+                3D-Atlas
+              </button>
+              <button
+                type="button"
+                className={viewMode === '2d' ? 'active' : ''}
+                onClick={() => setViewMode('2d')}
+              >
+                2D-Tafel
+              </button>
+            </div>
+
+            {viewMode === '3d' ? (
+              <Body3DViewer
+                organs={ALL_ORGANS}
+                selectedOrganId={selectedOrgan.id}
+                onSelectOrgan={handleSelectOrgan}
+                level={level}
+                theme={theme}
+                sex={sex}
+                activeRegion={activeRegion}
+                onRegionChange={setActiveRegion}
+                discoveredIds={discoveredIds}
+                activeLayers={activeLayers}
+                onToggleLayer={handleToggleLayer}
+              />
+            ) : (
+              <BodyMap
+                organs={ALL_ORGANS}
+                selectedOrganId={selectedOrgan.id}
+                onSelectOrgan={handleSelectOrgan}
+                level={level}
+                theme={theme}
+                sex={sex}
+                activeRegion={activeRegion}
+                onRegionChange={setActiveRegion}
+                discoveredIds={discoveredIds}
+                activeLayers={activeLayers}
+                onToggleLayer={handleToggleLayer}
+                cutawayDepth={cutawayDepth}
+                onCutawayDepthChange={setCutawayDepth}
+              />
+            )}
+          </div>
 
           <DetailPanel
             organ={selectedOrgan}
