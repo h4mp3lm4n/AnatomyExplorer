@@ -128,6 +128,7 @@ export const BrainPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
                 <path d="M114 86 Q142 70 168 84" />
                 <path d="M104 134 Q124 126 142 132" />
               </g>
+              <text x="132" y="76" textAnchor="middle" fill="#4a1d20" fontSize="7.4" fontWeight="800" pointerEvents="none">Frontal</text>
             </g>
 
             {/* Parietal Lobe */}
@@ -141,6 +142,7 @@ export const BrainPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
                 <path d="M204 66 Q228 58 250 74" />
                 <path d="M198 92 Q226 84 256 96" />
               </g>
+              <text x="234" y="82" textAnchor="middle" fill="#5c3d0e" fontSize="7.4" fontWeight="800" pointerEvents="none">Parietal</text>
             </g>
 
             {/* Occipital Lobe */}
@@ -154,6 +156,7 @@ export const BrainPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
                 <path d="M270 124 Q292 126 302 142" />
                 <path d="M262 146 Q282 146 294 156" />
               </g>
+              <text x="284" y="138" textAnchor="middle" fill="#0c2d48" fontSize="7.2" fontWeight="800" pointerEvents="none">Occipital</text>
             </g>
 
             {/* Temporal Lobe */}
@@ -167,12 +170,14 @@ export const BrainPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
                 <path d="M158 158 Q192 148 228 156" />
                 <path d="M164 172 Q196 166 226 170" />
               </g>
+              <text x="194" y="168" textAnchor="middle" fill="#1b3a0d" fontSize="7.4" fontWeight="800" pointerEvents="none">Temporal</text>
             </g>
 
             {/* Cerebellum (Arbor Vitae cross-section) */}
             <g transform={`translate(${explode * 48}, ${explode * 38})`} onClick={() => onSelectPart('cerebellum')}>
               <ellipse cx="268" cy="196" rx="34" ry="24" fill="#d48c7e" {...hl('cerebellum')} />
               <path d="M250 198 L268 184 L286 198 M268 184 L268 212 M258 206 L268 196 L278 206" fill="none" stroke="#f8ecea" strokeWidth="2.1" strokeLinecap="round" pointerEvents="none" />
+              <text x="268" y="232" textAnchor="middle" fill="var(--text-secondary)" fontSize="7.2" fontWeight="700">Cerebellum</text>
             </g>
 
             {/* Brainstem (Midbrain, Pons, Medulla) */}
@@ -183,6 +188,7 @@ export const BrainPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
                 {...hl('brainstem')}
               />
               <path d="M204 192 Q216 196 230 190" fill="none" stroke="#5c4d3e" strokeWidth="1.3" opacity="0.6" pointerEvents="none" />
+              <text x="192" y="226" textAnchor="end" fill="var(--text-secondary)" fontSize="7.2" fontWeight="700">Hirnstamm</text>
             </g>
 
             {/* Subtle explosion guide lines when exploded */}

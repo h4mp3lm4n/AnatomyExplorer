@@ -11,6 +11,16 @@ function getLoader(): GLTFLoader {
 }
 
 /**
+ * Resolves the relative GLB URL using Vite's BASE_URL so both local dev
+ * and GitHub Pages sub-path deployments (/AnatomyExplorer/) load reliably.
+ */
+export function getAnatomyModelUrl(sex: BiologicalSex): string {
+  const base = import.meta.env.BASE_URL ?? './';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return `${normalizedBase}models/anatomy-${sex}.glb`;
+}
+
+/**
  * Loads and caches the decoded ~1M-triangle open-anatomy-3d GLB for the requested sex.
  * Subsequent callers (Body3DViewer, Exploded3DViewer) reuse the cached scene instantaneously.
  */
@@ -18,7 +28,7 @@ export function loadAnatomyGLTF(sex: BiologicalSex): Promise<GLTF> {
   const existing = cache.get(sex);
   if (existing) return existing;
 
-  const url = sex === 'female' ? '/models/anatomy-female.glb' : '/models/anatomy-male.glb';
+  const url = getAnatomyModelUrl(sex);
   const loader = getLoader();
 
   const promise = new Promise<GLTF>((resolve, reject) => {

@@ -1,18 +1,29 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Expand, Eye, Layers, Loader2, Minimize2 } from 'lucide-react';
+import { Box, Expand, Eye, Layers, Loader2, Minimize2, RotateCcw } from 'lucide-react';
 import { loadAnatomyGLTF } from '../../three/anatomyModelCache';
-import { buildRealisticMaterial, getAssemblyMeshKeys, resolveMeshMeta } from '../../three/anatomyMeshMap';
-import { createTissueMaterials, makeBrainTextures, makeMuscleTextures } from '../../three/tissueMaterials';
+import { createTissueMaterials } from '../../three/tissueMaterials';
 import type { BiologicalSex, KnowledgeLevel, PlateId } from '../../types/anatomy';
-import { getAssemblySpec } from './assemblyBuilders';
+import {
+  type ExplodedScope,
+  getAssemblySpec,
+  getSystemGLBKeys,
+  hasDistinctSystemScope
+} from './assemblyBuilders';
 
-interface Exploded3DViewerProps {
+export type { ExplodedScope };
+export { hasDistinctSystemScope };
+
+export interface Exploded3DViewerProps {
   plateId: PlateId;
   level: KnowledgeLevel;
   organId?: string;
   sex?: BiologicalSex;
+  /** Controlled scope: 'organ' (Einzelorgan CAD detail) vs 'system' (Gesamtsystem). Defaults to 'organ'. */
+  scope?: ExplodedScope;
+  /** Optional callback when user switches scope via internal toggle */
+  onScopeChange?: (scope: ExplodedScope) => void;
 }
 
 interface PartInfo {
@@ -23,25 +34,86 @@ interface PartInfo {
   desc: Record<KnowledgeLevel, string>;
 }
 
+/**
+ * Builds a clean, UV-free physically-based material for extracted GLB organ meshes.
+ * GLB meshes in open-anatomy-3d have ZERO UV attributes, so we NEVER attach UV textures
+ * (which previously caused smeared/stretched textures) and instead use organic PBR shading.
+ */
+function createCleanGLBMaterial(
+  colorHex: string,
+  roughness = 0.44,
+  clearcoat = 0.16
+): THREE.MeshPhysicalMaterial {
+  const base = new THREE.Color(colorHex);
+  return new THREE.MeshPhysicalMaterial({
+    color: base,
+    roughness,
+    metalness: 0.03,
+    clearcoat,
+    clearcoatRoughness: 0.28,
+    sheen: 0.22,
+    sheenRoughness: 0.65,
+    sheenColor: base.clone().lerp(new THREE.Color('#ffffff'), 0.35),
+    side: THREE.DoubleSide
+  });
+}
+
 export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
   plateId,
   level,
   organId,
-  sex = 'male'
+  sex = 'male',
+  scope: controlledScope,
+  onScopeChange
 }) => {
-  const realKeys = useMemo(() => getAssemblyMeshKeys(plateId, organId), [plateId, organId]);
-  const fallbackSpec = useMemo(() => getAssemblySpec(plateId, organId), [plateId, organId]);
-  const useRealMeshes = realKeys.length > 0;
+  const [internalScope, setInternalScope] = useState<ExplodedScope>('organ');
+  const activeScope: ExplodedScope = controlledScope ?? internalScope;
+  const canToggleScope = hasDistinctSystemScope(plateId, organId);
+  const effectiveScope: ExplodedScope = canToggleScope ? activeScope : 'organ';
+
+  // Reset internal scope to 'organ' when switching organ
+  useEffect(() => {
+    if (controlledScope === undefined) {
+      setInternalScope('organ');
+    }
+  }, [organId, plateId, controlledScope]);
+
+  const handleScopeSelect = (next: ExplodedScope) => {
+    if (controlledScope === undefined) {
+      setInternalScope(next);
+    }
+    onScopeChange?.(next);
+  };
+
+  const systemGlbKeys = useMemo(
+    () => (effectiveScope === 'system' ? getSystemGLBKeys(plateId, organId) : []),
+    [effectiveScope, plateId, organId]
+  );
+  const cadSpec = useMemo(
+    () => getAssemblySpec(plateId, organId, effectiveScope),
+    [plateId, organId, effectiveScope]
+  );
+  const useRealMeshes = effectiveScope === 'system' && systemGlbKeys.length > 0;
 
   const [parts, setParts] = useState<PartInfo[]>([]);
-  const [explode, setExplode] = useState<number>(0.62);
+  const [explode, setExplode] = useState<number>(0.55);
   const [selectedPartId, setSelectedPartId] = useState<string>('');
   const [soloMode, setSoloMode] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const defaultCamPosRef = useRef<THREE.Vector3>(new THREE.Vector3(1.15, 0.38, 2.4));
   const partsObjRef = useRef<
-    { id: string; obj: THREE.Object3D; base: THREE.Vector3; offset: THREE.Vector3; line: THREE.Line }[]
+    {
+      id: string;
+      obj: THREE.Object3D;
+      base: THREE.Vector3;
+      offset: THREE.Vector3;
+      anchor: THREE.Vector3;
+      line: THREE.Line;
+    }[]
   >([]);
   const animRef = useRef<number>(0);
 
@@ -64,44 +136,70 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
       return;
     }
 
+    const initW = container.clientWidth || 380;
+    const initH = 310;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(container.clientWidth || 380, 290);
+    renderer.setSize(initW, initH);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
     renderer.domElement.style.touchAction = 'none';
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
+    renderer.domElement.style.cursor = 'grab';
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, (container.clientWidth || 380) / 290, 0.05, 20);
-    camera.position.set(1.15, 0.35, 2.55);
+    const camera = new THREE.PerspectiveCamera(36, initW / initH, 0.05, 30);
+    camera.position.set(1.15, 0.38, 2.4);
+    cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 0.65;
-    controls.maxDistance = 5.5;
+    controls.minDistance = 0.75;
+    controls.maxDistance = 6.5;
+    controlsRef.current = controls;
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.15));
-    const key = new THREE.DirectionalLight(0xfff7ed, 2.2);
-    key.position.set(2.5, 3.0, 2.8);
-    scene.add(key);
-    const rim = new THREE.DirectionalLight(0x60a5fa, 1.0);
-    rim.position.set(-2.5, 1.5, -2.0);
-    scene.add(rim);
+    // Crisp 3-point medical studio lighting
+    scene.add(new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.15));
+    const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.15);
+    keyLight.position.set(2.8, 3.4, 3.0);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.95);
+    rimLight.position.set(-2.8, 1.6, -2.2);
+    scene.add(rimLight);
+    const fillLight = new THREE.DirectionalLight(0xfde68a, 0.45);
+    fillLight.position.set(0, -2.5, 1.8);
+    scene.add(fillLight);
 
     const entries: typeof partsObjRef.current = [];
     const mats = createTissueMaterials();
-    const muscleTex = makeMuscleTextures();
-    const brainTex = makeBrainTextures();
+    const disposableMats: THREE.Material[] = [];
+    const disposableGeos: THREE.BufferGeometry[] = [];
+    const disposableTex: THREE.Texture[] = [];
 
     const setupLinesAndSelection = (built: typeof entries, partInfos: PartInfo[]) => {
       partsObjRef.current = built;
       setParts(partInfos);
       setSelectedPartId(partInfos[0]?.id ?? '');
       setSoloMode(false);
+    };
+
+    const frameCameraToGroup = (root: THREE.Object3D, preferredDir: THREE.Vector3) => {
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(root);
+      if (box.isEmpty()) return;
+      const sphere = box.getBoundingSphere(new THREE.Sphere());
+      const fovRad = THREE.MathUtils.degToRad(camera.fov);
+      const fitDist = Math.max(1.55, Math.min(3.8, (sphere.radius / Math.sin(fovRad / 2)) * 1.24));
+      const dir = preferredDir.lengthSq() > 0.001 ? preferredDir.clone().normalize() : new THREE.Vector3(0.45, 0.2, 0.87).normalize();
+      const camPos = dir.multiplyScalar(fitDist);
+      camera.position.copy(camPos);
+      defaultCamPosRef.current.copy(camPos);
+      controls.target.set(0, 0, 0);
+      controls.update();
     };
 
     const loadScene = async () => {
@@ -113,12 +211,18 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
           const gltf = await loadAnatomyGLTF(modelSex);
           if (cancelled) return;
 
-          // Ensure world matrices are computed before extracting real MRI organ meshes
           gltf.scene.updateMatrixWorld(true);
-          const extracted: { key: string; label: string; latin: string; color: string; group: THREE.Group; center: THREE.Vector3 }[] = [];
+          const extracted: {
+            key: string;
+            label: string;
+            latin: string;
+            color: string;
+            group: THREE.Group;
+            center: THREE.Vector3;
+          }[] = [];
           const totalBox = new THREE.Box3();
 
-          realKeys.forEach((rk) => {
+          systemGlbKeys.forEach((rk) => {
             const group = new THREE.Group();
             let found = false;
             gltf.scene.traverse((node) => {
@@ -126,22 +230,29 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
               const matches = node.name === rk.key || node.parent?.name === rk.key;
               if (!matches) return;
               found = true;
-              const meta = resolveMeshMeta(rk.key) ?? {
-                layer: 'organs',
-                organId: organId ?? 'herz',
-                color: rk.color,
-                roughness: 0.4
-              };
-              // Clone geometry with baked world transform so quantized GLB scales never drift!
-              const geo = node.geometry.clone();
-              geo.applyMatrix4(node.matrixWorld);
-              const m = new THREE.Mesh(geo, buildRealisticMaterial(meta, [], muscleTex, brainTex));
+
+              // CRITICAL FIX:
+              // Never call `geometry.applyMatrix4(node.matrixWorld)` on KHR_mesh_quantization
+              // Int16BufferAttribute geometries — that truncates floats to integer 0/1!
+              // Instead, share the original geometry and decompose node.matrixWorld onto the Mesh!
+              const cleanMat = createCleanGLBMaterial(
+                rk.color,
+                rk.roughness ?? 0.44,
+                rk.clearcoat ?? 0.18
+              );
+              disposableMats.push(cleanMat);
+
+              const m = new THREE.Mesh(node.geometry, cleanMat);
+              node.matrixWorld.decompose(m.position, m.quaternion, m.scale);
+              m.updateMatrixWorld(true);
               m.userData.partId = rk.key;
-              m.userData.origOpacity = (m.material as THREE.MeshPhysicalMaterial).opacity;
-              m.userData.origTransparent = (m.material as THREE.MeshPhysicalMaterial).transparent;
+              m.userData.origOpacity = cleanMat.opacity;
+              m.userData.origTransparent = cleanMat.transparent;
               group.add(m);
             });
+
             if (found) {
+              group.updateMatrixWorld(true);
               const b = new THREE.Box3().setFromObject(group);
               if (!b.isEmpty()) {
                 totalBox.union(b);
@@ -151,20 +262,12 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
           });
 
           if (extracted.length > 0 && !totalBox.isEmpty()) {
-            // Frame around the heart core (avoiding full-torso aorta/IVC making the heart tiny)
-            const focusBox = new THREE.Box3();
-            const heartCore = extracted.filter((ex) => ex.key === 'heart' || ex.key === 'coronary_arteries');
-            if (plateId === 'heart' && heartCore.length > 0) {
-              heartCore.forEach((ex) => focusBox.union(new THREE.Box3().setFromObject(ex.group)));
-            } else {
-              focusBox.copy(totalBox);
-            }
-            const assemblyCenter = focusBox.getCenter(new THREE.Vector3());
-            const size = focusBox.getSize(new THREE.Vector3());
+            const assemblyCenter = totalBox.getCenter(new THREE.Vector3());
+            const size = totalBox.getSize(new THREE.Vector3());
             const maxDim = Math.max(0.02, size.x, size.y, size.z);
-            const normScale = (plateId === 'heart' ? 0.92 : 1.45) / maxDim;
+            // Normalize cleanly so the entire assembled system fits inside ~1.18 world units
+            const normScale = 1.18 / maxDim;
 
-            // Wrapper centers and normalizes the real MRI assembly cleanly at the origin
             const asmRoot = new THREE.Group();
             asmRoot.scale.setScalar(normScale);
             asmRoot.position.copy(assemblyCenter).multiplyScalar(-normScale);
@@ -173,11 +276,13 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
             const infos: PartInfo[] = [];
             extracted.forEach((ex, idx) => {
               const localCenter = ex.center.clone().sub(assemblyCenter);
-              const dir = localCenter.length() > 0.005
-                ? localCenter.clone().normalize()
-                : new THREE.Vector3(Math.cos(idx * 1.4), Math.sin(idx * 1.2) * 0.4, Math.sin(idx * 1.4));
-              // Explosion offset in world units divided by normScale so it explodes smoothly inside asmRoot
-              const worldOffsetLen = 0.58;
+              const dir =
+                localCenter.length() > 0.004
+                  ? localCenter.clone().normalize()
+                  : new THREE.Vector3(Math.cos(idx * 1.45), Math.sin(idx * 1.15) * 0.4, Math.sin(idx * 1.45)).normalize();
+
+              // Clamped explosion distance in normalized scene space so parts NEVER fly out of frame
+              const worldOffsetLen = 0.34;
               const offset = dir.multiplyScalar(worldOffsetLen / normScale);
 
               ex.group.position.copy(offset).multiplyScalar(explodeRef.current);
@@ -187,74 +292,143 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
                 ex.center.clone(),
                 ex.center.clone().addScaledVector(offset, explodeRef.current)
               ]);
-              const line = new THREE.Line(
-                lineGeo,
-                new THREE.LineDashedMaterial({ color: 0x94a3b8, dashSize: 0.04 / normScale, gapSize: 0.03 / normScale, transparent: true, opacity: 0.72 })
-              );
+              disposableGeos.push(lineGeo);
+              const lineMat = new THREE.LineDashedMaterial({
+                color: 0x94a3b8,
+                dashSize: 0.035 / normScale,
+                gapSize: 0.028 / normScale,
+                transparent: true,
+                opacity: 0.65
+              });
+              disposableMats.push(lineMat);
+              const line = new THREE.Line(lineGeo, lineMat);
               line.computeLineDistances();
               asmRoot.add(line);
 
-              entries.push({ id: ex.key, obj: ex.group, base: new THREE.Vector3(0, 0, 0), offset, line });
+              entries.push({
+                id: ex.key,
+                obj: ex.group,
+                base: new THREE.Vector3(0, 0, 0),
+                offset,
+                anchor: ex.center.clone(),
+                line
+              });
               infos.push({
                 id: ex.key,
                 label: ex.label,
                 latin: ex.latin,
                 color: ex.color,
                 desc: {
-                  grundschule: `Echtes 3D-Bauteil (${ex.label}). Drehe und zoome, um es von allen Seiten zu entdecken!`,
-                  matura: `${ex.label} (${ex.latin}) – direkt aus dem realen 3D-Anatomiemodell (BodyParts3D) herausgelöst.`,
-                  uni: `Segmentiertes Originalmesh: ${ex.latin} (TA2-orientiert, BodyParts3D / HuBMAP). Nutze „Teil isolieren“ für die 360°-Begutachtung.`
+                  grundschule: `${ex.label} im Gesamtsystem. Drehe das 3D-Modell oder klicke auf „Teil isolieren“, um es rundum zu erkunden!`,
+                  matura: `${ex.label} (${ex.latin}) – direkt aus dem anatomischen 3D-Referenzmodell herausgelöst.`,
+                  uni: `Segmentierte Originalstruktur: ${ex.latin} (TA2-orientiert). Nutze „Teil isolieren“ für die 360°-Topografie.`
                 }
               });
             });
 
-            if (plateId === 'heart' && heartCore.length > 0) {
-              camera.position.set(0.75, 0.25, 2.25);
-            } else {
-              camera.position.set(0.95, 0.32, 2.55);
-            }
-            controls.target.set(0, 0, 0);
-            controls.update();
+            frameCameraToGroup(asmRoot, new THREE.Vector3(0.45, 0.22, 1.0));
             setupLinesAndSelection(entries, infos);
             setLoading(false);
             return;
           }
         } catch {
-          // Fall back gracefully to sculpted CAD assembly
+          // Gracefully fall back to sculpted CAD assembly
         }
         setLoading(false);
       }
 
       if (cancelled) return;
-      // Sculpted CAD assembly fallback (used for internal Eye optics, Ear ossicles/cochlea, Skin block)
-      camera.position.set(...fallbackSpec.cameraPos);
+
+      // Sculpted Textbook 3D CAD Assembly (Einzelorgan detail & dedicated Heart/Lungs/Eye/Ear/Repro/Skeleton)
+      const asmRoot = new THREE.Group();
+      scene.add(asmRoot);
+
       const infos: PartInfo[] = [];
-      fallbackSpec.parts.forEach((p) => {
+      const assembledBox = new THREE.Box3();
+      const builtTemp: {
+        id: string;
+        obj: THREE.Object3D;
+        base: THREE.Vector3;
+        offset: THREE.Vector3;
+      }[] = [];
+
+      cadSpec.parts.forEach((p) => {
         const obj = p.buildObject(mats);
         const base = new THREE.Vector3(...p.assembledPos);
         const offset = new THREE.Vector3(...p.explodedOffset);
-        obj.position.copy(base).addScaledVector(offset, explodeRef.current);
+        // Place at assembled position first to measure true bounding box
+        obj.position.copy(base);
         obj.traverse((child) => {
           child.userData.partId = p.id;
-          if (child instanceof THREE.Mesh && child.material instanceof THREE.Material) {
-            child.material = child.material.clone();
-            child.userData.origOpacity = child.material.opacity ?? 1;
-            child.userData.origTransparent = child.material.transparent;
+          if (child instanceof THREE.Mesh) {
+            if (child.geometry) disposableGeos.push(child.geometry);
+            if (child.material instanceof THREE.Material) {
+              const cloned = child.material.clone();
+              // Track any procedural maps created inside builders for clean disposal
+              if ('map' in cloned && cloned.map instanceof THREE.Texture) {
+                if (!mats.textures.includes(cloned.map as THREE.CanvasTexture)) {
+                  disposableTex.push(cloned.map);
+                }
+              }
+              child.material = cloned;
+              disposableMats.push(cloned);
+              child.userData.origOpacity = cloned.opacity ?? 1;
+              child.userData.origTransparent = cloned.transparent;
+            }
           }
         });
-        scene.add(obj);
-
-        const lineGeo = new THREE.BufferGeometry().setFromPoints([base.clone(), obj.position.clone()]);
-        const line = new THREE.Line(
-          lineGeo,
-          new THREE.LineDashedMaterial({ color: 0x94a3b8, dashSize: 0.04, gapSize: 0.03, transparent: true, opacity: 0.65 })
-        );
-        line.computeLineDistances();
-        scene.add(line);
-
-        entries.push({ id: p.id, obj, base, offset, line });
+        asmRoot.add(obj);
+        obj.updateMatrixWorld(true);
+        assembledBox.expandByObject(obj);
+        builtTemp.push({ id: p.id, obj, base, offset });
         infos.push({ id: p.id, label: p.label, latin: p.latin, color: p.color, desc: p.desc });
       });
+
+      // Normalize and center the CAD assembly so every organ fills the frame evenly without clipping!
+      const center = assembledBox.isEmpty() ? new THREE.Vector3() : assembledBox.getCenter(new THREE.Vector3());
+      const size = assembledBox.isEmpty() ? new THREE.Vector3(1, 1, 1) : assembledBox.getSize(new THREE.Vector3());
+      const maxDim = Math.max(0.25, size.x, size.y, size.z);
+      const normScale = 1.08 / maxDim;
+      asmRoot.scale.setScalar(normScale);
+      asmRoot.position.copy(center).multiplyScalar(-normScale);
+
+      // Clamp explosion offsets relative to assembly size so nothing ever flies off-screen at 100%
+      const maxOffsetWorld = 0.44 / normScale;
+      builtTemp.forEach((item) => {
+        if (item.offset.length() > maxOffsetWorld) {
+          item.offset.setLength(maxOffsetWorld);
+        }
+        item.obj.position.copy(item.base).addScaledVector(item.offset, explodeRef.current);
+
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([
+          item.base.clone(),
+          item.base.clone().addScaledVector(item.offset, explodeRef.current)
+        ]);
+        disposableGeos.push(lineGeo);
+        const lineMat = new THREE.LineDashedMaterial({
+          color: 0x94a3b8,
+          dashSize: 0.036 / normScale,
+          gapSize: 0.028 / normScale,
+          transparent: true,
+          opacity: 0.62
+        });
+        disposableMats.push(lineMat);
+        const line = new THREE.Line(lineGeo, lineMat);
+        line.computeLineDistances();
+        asmRoot.add(line);
+
+        entries.push({
+          id: item.id,
+          obj: item.obj,
+          base: item.base,
+          offset: item.offset,
+          anchor: item.base.clone(),
+          line
+        });
+      });
+
+      // Frame camera cleanly using the spec's preferred viewing direction
+      frameCameraToGroup(asmRoot, new THREE.Vector3(...cadSpec.cameraPos));
       setupLinesAndSelection(entries, infos);
     };
 
@@ -268,14 +442,19 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
     const onDown = (e: PointerEvent) => {
       dx = e.clientX;
       dy = e.clientY;
+      renderer.domElement.style.cursor = 'grabbing';
     };
     const onUp = (e: PointerEvent) => {
+      renderer.domElement.style.cursor = 'grab';
       if (Math.hypot(e.clientX - dx, e.clientY - dy) > 6) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(partsObjRef.current.map((en) => en.obj), true);
+      const hits = raycaster.intersectObjects(
+        partsObjRef.current.map((en) => en.obj),
+        true
+      );
       if (hits.length > 0 && hits[0].object.userData?.partId) {
         setSelectedPartId(hits[0].object.userData.partId as string);
       }
@@ -286,7 +465,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
     const ro = new ResizeObserver(() => {
       if (!container) return;
       const w = container.clientWidth || 380;
-      const h = container.clientHeight || 290;
+      const h = container.clientHeight || 310;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -305,10 +484,13 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
         en.line.visible = ex > 0.04 && !solo;
         if (en.line.visible) {
           const lp = en.line.geometry.attributes.position as THREE.BufferAttribute;
-          const p0x = lp.getX(0);
-          const p0y = lp.getY(0);
-          const p0z = lp.getZ(0);
-          lp.setXYZ(1, p0x + en.offset.x * ex, p0y + en.offset.y * ex, p0z + en.offset.z * ex);
+          lp.setXYZ(0, en.anchor.x, en.anchor.y, en.anchor.z);
+          lp.setXYZ(
+            1,
+            en.anchor.x + en.offset.x * ex,
+            en.anchor.y + en.offset.y * ex,
+            en.anchor.z + en.offset.z * ex
+          );
           lp.needsUpdate = true;
           en.line.computeLineDistances();
         }
@@ -327,7 +509,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
             }
             if ('emissive' in child.material) {
               child.material.emissive.setHex(isSel ? 0x3b2f00 : 0x000000);
-              child.material.emissiveIntensity = isSel ? 0.45 : 0;
+              child.material.emissiveIntensity = isSel ? 0.42 : 0;
             }
           }
         });
@@ -346,25 +528,31 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
       renderer.domElement.removeEventListener('pointerup', onUp);
       controls.dispose();
       mats.dispose();
-      muscleTex.map.dispose();
-      muscleTex.bumpMap.dispose();
-      brainTex.map.dispose();
-      brainTex.bumpMap.dispose();
+      disposableMats.forEach((m) => m.dispose());
+      disposableGeos.forEach((g) => g.dispose());
+      disposableTex.forEach((t) => t.dispose());
       renderer.dispose();
     };
-  }, [plateId, organId, sex, useRealMeshes, realKeys, fallbackSpec]);
+  }, [plateId, organId, sex, effectiveScope, useRealMeshes, systemGlbKeys, cadSpec]);
 
   const animateExplode = (target: number) => {
     cancelAnimationFrame(animRef.current);
     const start = explode;
     const t0 = performance.now();
     const tick = (now: number) => {
-      const p = Math.max(0, Math.min(1, (now - t0) / 560));
+      const p = Math.max(0, Math.min(1, (now - t0) / 520));
       const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       setExplode(start + (target - start) * e);
       if (p < 1) animRef.current = requestAnimationFrame(tick);
     };
     animRef.current = requestAnimationFrame(tick);
+  };
+
+  const resetCamera = () => {
+    if (!cameraRef.current || !controlsRef.current) return;
+    cameraRef.current.position.copy(defaultCamPosRef.current);
+    controlsRef.current.target.set(0, 0, 0);
+    controlsRef.current.update();
   };
 
   useEffect(() => () => cancelAnimationFrame(animRef.current), []);
@@ -375,29 +563,60 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
     <div className="sim-card plate-card">
       <div className="sim-header">
         <div>
-          <h4>{useRealMeshes ? `${fallbackSpec.title} (Echt-Scan-Meshes)` : fallbackSpec.title}</h4>
-          <span>{fallbackSpec.subtitle[level]}</span>
+          <h4>{cadSpec.title}</h4>
+          <span>{cadSpec.subtitle[level]}</span>
         </div>
-        <button
-          type="button"
-          className="sim-btn primary"
-          onClick={() => animateExplode(explode > 0.5 ? 0 : 1)}
-        >
-          {explode > 0.5 ? <Minimize2 size={14} /> : <Expand size={14} />}
-          {explode > 0.5 ? 'Zusammensetzen' : 'Explodieren'}
-        </button>
+        <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+          <button
+            type="button"
+            className="sim-btn"
+            title="Kamera zurücksetzen"
+            onClick={resetCamera}
+            style={{ padding: '6px 8px' }}
+          >
+            <RotateCcw size={13} />
+          </button>
+          <button
+            type="button"
+            className="sim-btn primary"
+            onClick={() => animateExplode(explode > 0.5 ? 0 : 1)}
+          >
+            {explode > 0.5 ? <Minimize2 size={14} /> : <Expand size={14} />}
+            {explode > 0.5 ? 'Zusammensetzen' : 'Explodieren'}
+          </button>
+        </div>
       </div>
 
-      <div className="sim-stage plate-stage" style={{ height: 290, padding: 0, position: 'relative' }}>
+      {/* Render internal scope toggle only when parent DetailPanel does not control scope */}
+      {controlledScope === undefined && canToggleScope && (
+        <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
+          <button
+            type="button"
+            className={`sim-btn ${effectiveScope === 'organ' ? 'primary' : ''}`}
+            onClick={() => handleScopeSelect('organ')}
+          >
+            <Box size={13} /> Einzelorgan (CAD)
+          </button>
+          <button
+            type="button"
+            className={`sim-btn ${effectiveScope === 'system' ? 'primary' : ''}`}
+            onClick={() => handleScopeSelect('system')}
+          >
+            <Layers size={13} /> Gesamtsystem
+          </button>
+        </div>
+      )}
+
+      <div className="sim-stage plate-stage" style={{ height: 310, padding: 0, position: 'relative' }}>
         <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
         {loading && (
           <div className="model-loading-overlay">
             <Loader2 size={20} className="spin-icon" />
-            <span>Extrahiere 3D-Originalmeshes…</span>
+            <span>Lade 3D-Baugruppe…</span>
           </div>
         )}
         <div className="hint-badge-3d" style={{ bottom: 6, fontSize: '0.67rem' }}>
-          360° drehen · Bauteil anklicken
+          360° drehen · Scrollen zum Zoomen · Bauteil anklicken
         </div>
       </div>
 

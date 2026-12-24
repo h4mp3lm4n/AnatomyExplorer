@@ -58,9 +58,9 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
         ],
         facts: [
           'Die Schädeldecke zeigt einen Sandwich-Aufbau: außen und innen harte Kompaktplatten, dazwischen schwammartige Diploe.',
-          'Der menschliche Unterkiefer entwickelt eine der höchsten Bisskräfte aller Primaten bezogen auf die Größe.'
+          'Alle wichtigen Schädelknochen: Stirnbein (Os frontale), Scheitelbein (Os parietale, 2×), Schläfenbein (Os temporale, 2×), Hinterhauptbein (Os occipitale), Keilbein (Os sphenoidale), Siebbein (Os ethmoidale), Oberkiefer (Maxilla, 2×), Unterkiefer (Mandibula), Jochbein (Os zygomaticum, 2×), Nasenbein (Os nasale, 2×), Gaumenbein (Os palatinum, 2×) und Zungenbein (Os hyoideum).'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Neurocranium = Schutz des ZNS (u. a. Stirn-, Scheitel-, Schläfen-, Hinterhaupts-, Keil-, Siebbein). Viscerocranium = Gesicht & Kiefer.',
         vocabulary: [
           { term: 'Suturen', explanation: 'Zahnartig verzahnte Knochennähte des Schädels.' },
@@ -163,7 +163,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
           'Atlas (C1) trägt den Kopf („Ja“-Gelenk), Axis (C2) ermöglicht mit seinem Zahn das Kopfdrehen („Nein“-Gelenk).',
           'Nach dem 4. Lebensjahr werden Bandscheiben nicht mehr direkt durchblutet – sie ernähren sich per Diffusion durch Bewegung!'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Reihenfolge von oben: 7 Zervikal – 12 Thorakal – 5 Lumbal – 5 Sakral – 4–5 Kokzygeal (Eselsbrücke: Frühstück 7 Uhr, Mittag 12 Uhr, Abendessen 5 Uhr!).',
         vocabulary: [
           { term: 'Lordose / Kyphose', explanation: 'Vorwärtskrümmung (HWS/LWS) vs. Rückwärtskrümmung (BWS/Kreuzbein).' },
@@ -189,7 +189,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
         ],
         facts: [
           'Zwischen C1/C2 und am Kreuz-/Steißbein fehlen Bandscheiben.',
-          'Der Dornfortsatz C7 (Vertebra prominens) dient als klinischer Orientierungspunkt.'
+          'Vollständige Gliederung: Atlas (C1), Axis (C2), Vertebrae cervicales (C3–C7), Vertebrae thoracicae (Th1–Th12), Vertebrae lumbales (L1–L5), Os sacrum (S1–S5 verschmolzen), Os coccygis (Co1–Co4/5 verschmolzen).'
         ],
         highlightLabel: 'Klinische Korrelation',
         highlightText: 'Ein L5-Syndrom zeigt Kraftschwäche der Großzehenheber (M. extensor hallucis longus); ein S1-Syndrom abgeschwächten Achillessehnenreflex.',
@@ -264,9 +264,9 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
         ],
         facts: [
           'Zwischenrippengefäße und -nerv verlaufen geschützt in einer Furche am unteren Rand jeder Rippe.',
-          'Das Sternum gliedert sich in Handgriff (Manubrium), Körper (Corpus) und Schwertfortsatz (Processus xiphoideus).'
+          'Alle Knochen dieser Region: Brustbein (Sternum: Manubrium, Corpus, Xiphoid), echte Rippen (Costae 1–7), falsche Rippen (Costae 8–10), freie Rippen (Costae 11–12), Schlüsselbein (Clavicula, 2×) und Schulterblatt (Scapula, 2×).'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Atemmuskeln: Inspiration = Zwerchfell + Mm. intercostales externi. Forcierte Exspiration = Mm. intercostales interni + Bauchmuskulatur.',
         vocabulary: [
           { term: 'Costae verae / spuriae', explanation: 'Echte (1–7) und falsche/freie Rippen (8–12).' },
@@ -367,9 +367,9 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
         ],
         facts: [
           'Das Schlüsselbein (Clavicula) ist der am häufigsten gebrochene Knochen beim Menschen (Sturz auf ausgestreckten Arm).',
-          'Die Fingerknochen besitzen keine eigenen Beuge-/Streckbäuche, nur lange Sehnen in Sehnenscheiden.'
+          'Alle Arm-/Handknochen (je Seite 30): Oberarm (Humerus), Speiche (Radius), Elle (Ulna), 8 Handwurzelknochen (Ossa carpi: Scaphoideum, Lunatum, Triquetrum, Pisiforme, Trapezium, Trapezoideum, Capitatum, Hamatum), 5 Mittelhandknochen (Ossa metacarpi I–V) und 14 Fingerknochen (Phalanges).'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Knochenanzahl einer Hand: 8 Ossa carpi + 5 Ossa metacarpi + 14 Phalangen = 27 Knochen (Daumen nur 2 Phalangen!).',
         vocabulary: [
           { term: 'Rotatorenmanschette', explanation: '4 stabilisierende Muskeln um den Oberarmkopf.' },
@@ -470,9 +470,9 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
         ],
         facts: [
           'Beim Kind sind Darmbein (Os ilium), Sitzbein (Os ischii) und Schambein (Os pubis) noch durch Knorpel (Y-Fuge) getrennt.',
-          'Die Schambeinfuge (Symphyse) besteht aus elastischem Faserknorpel.'
+          'Komplette Beckenknochen: 2 Hüftbeine (Ossa coxae, bestehend aus Os ilium, Os ischii, Os pubis), Kreuzbein (Os sacrum) und Steißbein (Os coccygis), verbunden über Iliosakralgelenke (ISG) und Symphysis pubica.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Drei Teile des Os coxae (Hüftbein): Os ilium (Darmbein), Os ischii (Sitzbein) und Os pubis (Schambein) treffen sich in der Hüftgelenkspfanne!',
         vocabulary: [
           { term: 'Acetabulum', explanation: 'Tiefe knöcherne Gelenkpfanne des Hüftgelenks.' },
@@ -573,9 +573,9 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
         ],
         facts: [
           'Der M. quadriceps femoris (mit Patella als Sesambein) ist der stärkste Strecker des Körpers.',
-          'Die Achillessehne überträgt Kräfte von über dem 5- bis 10-Fachen des Körpergewichts beim Sprint.'
+          'Alle Bein-/Fußknochen (je Seite 30): Oberschenkel (Femur), Kniescheibe (Patella), Schienbein (Tibia), Wadenbein (Fibula), 7 Fußwurzelknochen (Talus, Calcaneus, Os naviculare, Os cuboideum, Ossa cuneiformia I–III), 5 Mittelfußknochen (Ossa metatarsalia I–V) und 14 Zehenknochen (Phalanges).'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Fußskelett: 7 Fußwurzel- (Tarsalia), 5 Mittelfuß- (Metatarsalia) und 14 Zehenknochen (Phalangen) = 26 Knochen.',
         vocabulary: [
           { term: 'Menisken', explanation: 'Halbmondförmige Faserknorpelscheiben im Kniegelenk als Stoßdämpfer.' },
@@ -678,7 +678,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
           'Zerstörter Gelenkknorpel regeneriert sich kaum – langfristiger Verschleiß führt zur Arthrose.',
           'Der Reibungskoeffizient eines gesunden Gelenks liegt bei nur ca. 0,001–0,01.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Vier Pflichtmerkmale jedes echten Gelenks (Diarthrose): Gelenkkopf & -pfanne mit Knorpel, Gelenkspalt, Gelenkkapsel und Synovia!',
         vocabulary: [
           { term: 'Synovia', explanation: 'Gelenkschmiere (Hyaluronsäure + Ultrafiltrat) zur Schmierung und Ernährung.' },
@@ -781,7 +781,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
           'ATP wird sowohl zum Spannen der Myosinköpfchen als auch zum Lösen der Bindung benötigt (fehlt ATP → Totenstarre!).',
           'Die Sehnen bestehen aus dichtem, parallelem Kollagen mit sehr geringer Durchblutung.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Bei der Kontraktion verkürzt sich das Sarkomer (H-Zone und I-Bande werden schmaler), die A-Bande (Myosinlänge) bleibt exakt gleich breit!',
         vocabulary: [
           { term: 'Sarkomer', explanation: 'Kleinste kontraktile Einheit zwischen zwei Z-Scheiben.' },

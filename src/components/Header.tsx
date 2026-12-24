@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
+  BookOpen,
+  Compass,
   FlaskConical,
-  GraduationCap,
   Microscope,
   Moon,
   Search,
-  Sparkles,
   Sun,
   X
 } from 'lucide-react';
@@ -23,7 +23,6 @@ interface HeaderProps {
   organs: OrganData[];
   onSelectOrgan: (id: string) => void;
   discoveredCount: number;
-  solvedQuizCount: number;
   labOpen: boolean;
   onToggleLab: () => void;
 }
@@ -40,7 +39,6 @@ export const Header: React.FC<HeaderProps> = ({
   organs,
   onSelectOrgan,
   discoveredCount,
-  solvedQuizCount,
   labOpen,
   onToggleLab
 }) => {
@@ -74,12 +72,12 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
         <div className="brand-text">
           <h1>KörperAtlas</h1>
-          <span>Interaktive Anatomie · Kopf bis Fuß</span>
+          <span>Medizinisches Kompendium · Kopf bis Fuß</span>
         </div>
       </div>
 
-      {/* 3-Level Switcher */}
-      <div className="level-switch" role="group" aria-label="Wissenslevel wählen">
+      {/* Level Switcher */}
+      <div className="level-switch" role="group" aria-label="Vertiefungsstufe wählen">
         {LEVELS.map((lv) => (
           <button
             key={lv}
@@ -89,8 +87,8 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => onLevelChange(lv)}
             title={LEVEL_LABELS[lv].description}
           >
-            {lv === 'grundschule' && <Sparkles size={13} />}
-            {lv === 'matura' && <GraduationCap size={13} />}
+            {lv === 'grundschule' && <Compass size={13} />}
+            {lv === 'matura' && <BookOpen size={13} />}
             {lv === 'uni' && <Microscope size={13} />}
             <span>{LEVEL_LABELS[lv].short}</span>
           </button>
@@ -183,10 +181,10 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="header-actions">
         <div
           className="progress-pill"
-          title={`${discoveredCount} von ${organs.length} Organen entdeckt · ${solvedQuizCount} Quizfragen richtig gelöst`}
+          title={`${discoveredCount} von ${organs.length} Strukturen erkundet`}
         >
           <span>
-            {discoveredCount}/{organs.length} entdeckt
+            {discoveredCount}/{organs.length} erkundet
           </span>
           <div className="progress-bar-mini">
             <div style={{ width: `${progressPct}%` }} />
@@ -199,7 +197,7 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={onToggleLab}
         >
           <FlaskConical size={15} />
-          <span>{labOpen ? 'Zurück zum Atlas' : 'Labor (10 Sims)'}</span>
+          <span>{labOpen ? 'Zurück zum Atlas' : 'Funktions-Labor'}</span>
         </button>
 
         <button

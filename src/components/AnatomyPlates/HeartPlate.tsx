@@ -91,41 +91,55 @@ export const HeartPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
         });
 
         return (
-          <svg viewBox="0 0 420 270" aria-label="Herz Explosionsmodell">
+          <svg viewBox="0 0 420 272" aria-label="Herz Explosionsmodell">
+            <defs>
+              <linearGradient id="heartLvGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#ef4444" />
+                <stop offset="100%" stopColor="#7f1d1d" />
+              </linearGradient>
+              <linearGradient id="heartRvGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#3b82f6" />
+                <stop offset="100%" stopColor="#1e3a8a" />
+              </linearGradient>
+            </defs>
+
             {/* Aortic Arch */}
             <g transform={`translate(${explode * 12}, ${-explode * 36})`} onClick={() => onSelectPart('aorta')}>
               <path d="M212 96 Q212 36 254 38 Q276 42 270 96" fill="none" strokeLinecap="round" {...hl('aorta', '#ef4444', 22)} />
               <line x1="226" y1="42" x2="222" y2="18" stroke="#ef4444" strokeWidth="8" strokeLinecap="round" />
               <line x1="244" y1="36" x2="244" y2="14" stroke="#ef4444" strokeWidth="7" strokeLinecap="round" />
               <line x1="262" y1="40" x2="268" y2="18" stroke="#ef4444" strokeWidth="7" strokeLinecap="round" />
+              <text x="318" y="42" fill="#f87171" fontSize="7.6" fontWeight="700">Arcus aortae</text>
             </g>
 
             {/* Pulmonary Trunk */}
             <g transform={`translate(${-explode * 34}, ${-explode * 26})`} onClick={() => onSelectPart('pulmonary')}>
               <path d="M190 106 Q190 66 138 68" fill="none" strokeLinecap="round" {...hl('pulmonary', '#3b82f6', 18)} />
               <path d="M190 74 Q228 66 266 72" fill="none" stroke="#2563eb" strokeWidth="10" strokeLinecap="round" pointerEvents="none" />
+              <text x="108" y="54" textAnchor="middle" fill="#60a5fa" fontSize="7.4" fontWeight="700">Truncus pulmonalis</text>
             </g>
 
             {/* Atria */}
             <g transform={`translate(${-explode * 34}, ${-explode * 6})`} onClick={() => onSelectPart('atria')}>
-              <ellipse cx="164" cy="126" rx="34" ry="26" fill="#2563eb" {...hl('atria')} />
-              <text x="164" y="130" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700" pointerEvents="none">RA</text>
+              <ellipse cx="164" cy="126" rx="34" ry="26" fill="url(#heartRvGrad)" {...hl('atria')} />
+              <text x="164" y="130" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="800" pointerEvents="none">RA</text>
             </g>
             <g transform={`translate(${explode * 34}, ${-explode * 6})`} onClick={() => onSelectPart('atria')}>
-              <ellipse cx="256" cy="126" rx="32" ry="25" fill="#dc2626" {...hl('atria')} />
-              <text x="256" y="130" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700" pointerEvents="none">LA</text>
+              <ellipse cx="256" cy="126" rx="32" ry="25" fill="url(#heartLvGrad)" {...hl('atria')} />
+              <text x="256" y="130" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="800" pointerEvents="none">LA</text>
             </g>
 
             {/* Right Ventricle */}
             <g transform={`translate(${-explode * 30}, ${explode * 28})`} onClick={() => onSelectPart('ventricles')}>
-              <path d="M134 152 L202 152 L202 224 Q158 232 138 198 Z" fill="#1d4ed8" {...hl('ventricles')} />
-              <text x="172" y="190" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="700" pointerEvents="none">RV</text>
+              <path d="M134 152 L202 152 L202 224 Q158 232 138 198 Z" fill="url(#heartRvGrad)" {...hl('ventricles')} />
+              <text x="172" y="190" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="800" pointerEvents="none">RV</text>
             </g>
 
             {/* Left Ventricle (extra thick myocardium wall) */}
             <g transform={`translate(${explode * 30}, ${explode * 28})`} onClick={() => onSelectPart('ventricles')}>
-              <path d="M218 152 L286 152 Q290 218 232 238 L218 224 Z" fill="#b91c1c" {...hl('ventricles')} strokeWidth="6" />
-              <text x="252" y="190" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="700" pointerEvents="none">LV</text>
+              <path d="M218 152 L286 152 Q290 218 232 238 L218 224 Z" fill="url(#heartLvGrad)" {...hl('ventricles')} strokeWidth="6" />
+              <text x="252" y="190" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="800" pointerEvents="none">LV</text>
+              <text x="322" y="218" fill="var(--text-secondary)" fontSize="7.2" fontWeight="700">dickes Myokard</text>
             </g>
 
             {/* Septum */}

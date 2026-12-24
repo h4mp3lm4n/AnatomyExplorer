@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Box, Layers } from 'lucide-react';
 import { Body3DViewer } from './components/Body3D/Body3DViewer';
 import { BodyMap } from './components/BodyMap/BodyMap';
 import { DetailPanel } from './components/DetailPanel';
@@ -6,14 +7,14 @@ import { ExplorerSidebar } from './components/ExplorerSidebar';
 import { Header } from './components/Header';
 import { SimulationLab } from './components/SimulationLab';
 import { ALL_ORGANS, ORGAN_MAP } from './data/anatomyData';
+import { REGION_META, SYSTEM_MAP } from './data/systemsMeta';
 import type { BiologicalSex, BodyRegion, KnowledgeLevel, LayerKey, ThemeMode } from './types/anatomy';
 
 const STORAGE_KEYS = {
   level: 'koerperatlas_level',
   sex: 'koerperatlas_sex',
   theme: 'koerperatlas_theme',
-  discovered: 'koerperatlas_discovered',
-  quizzes: 'koerperatlas_quizzes'
+  discovered: 'koerperatlas_discovered'
 };
 
 function loadJson<T>(key: string, fallback: T): T {
@@ -43,9 +44,6 @@ export function App() {
   const [discoveredIds, setDiscoveredIds] = useState<string[]>(() =>
     loadJson<string[]>(STORAGE_KEYS.discovered, ['herz'])
   );
-  const [solvedQuizKeys, setSolvedQuizKeys] = useState<string[]>(() =>
-    loadJson<string[]>(STORAGE_KEYS.quizzes, [])
-  );
   const [activeLayers, setActiveLayers] = useState<Record<LayerKey, boolean>>({
     skin: true,
     fat: false,
@@ -74,10 +72,6 @@ export function App() {
     window.localStorage.setItem(STORAGE_KEYS.discovered, JSON.stringify(discoveredIds));
   }, [discoveredIds]);
 
-  useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEYS.quizzes, JSON.stringify(solvedQuizKeys));
-  }, [solvedQuizKeys]);
-
   const handleSelectOrgan = (id: string) => {
     const organ = ORGAN_MAP[id];
     if (!organ) return;
@@ -99,11 +93,9 @@ export function App() {
     setActiveLayers((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const handleQuizSolved = (quizKey: string) => {
-    setSolvedQuizKeys((prev) => (prev.includes(quizKey) ? prev : [...prev, quizKey]));
-  };
-
   const selectedOrgan = ORGAN_MAP[selectedOrganId] ?? ALL_ORGANS[0];
+  const selectedSystem = SYSTEM_MAP[selectedOrgan.systemId];
+  const selectedSystemColor = theme === 'dark' ? selectedSystem.color : selectedSystem.colorLight;
 
   return (
     <div className="app-shell">
@@ -117,7 +109,6 @@ export function App() {
         organs={ALL_ORGANS}
         onSelectOrgan={handleSelectOrgan}
         discoveredCount={discoveredIds.length}
-        solvedQuizCount={solvedQuizKeys.length}
         labOpen={labOpen}
         onToggleLab={() => setLabOpen((v) => !v)}
       />
@@ -136,22 +127,35 @@ export function App() {
             discoveredIds={discoveredIds}
           />
 
-          <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
-            <div className="view-mode-float">
-              <button
-                type="button"
-                className={viewMode === '3d' ? 'active' : ''}
-                onClick={() => setViewMode('3d')}
-              >
-                3D-Atlas
-              </button>
-              <button
-                type="button"
-                className={viewMode === '2d' ? 'active' : ''}
-                onClick={() => setViewMode('2d')}
-              >
-                2D-Tafel
-              </button>
+          <div className="center-stage-col">
+            <div className="stage-top-strip">
+              <div className="stage-breadcrumb" aria-label="Aktuelle Auswahl">
+                <span className="color-dot" style={{ background: selectedSystemColor }} />
+                <span className="stage-crumb-muted">{selectedSystem.name}</span>
+                <span className="stage-crumb-sep" aria-hidden="true">›</span>
+                <span className="stage-crumb-muted">{REGION_META[selectedOrgan.region].name}</span>
+                <span className="stage-crumb-sep" aria-hidden="true">›</span>
+                <strong>{selectedOrgan.name}</strong>
+              </div>
+
+              <div className="view-mode-switch" role="group" aria-label="Atlas-Darstellung wählen">
+                <button
+                  type="button"
+                  className={viewMode === '3d' ? 'active' : ''}
+                  onClick={() => setViewMode('3d')}
+                >
+                  <Box size={13} />
+                  <span>3D-Atlas</span>
+                </button>
+                <button
+                  type="button"
+                  className={viewMode === '2d' ? 'active' : ''}
+                  onClick={() => setViewMode('2d')}
+                >
+                  <Layers size={13} />
+                  <span>2D-Tafel</span>
+                </button>
+              </div>
             </div>
 
             {viewMode === '3d' ? (
@@ -193,8 +197,6 @@ export function App() {
             sex={sex}
             theme={theme}
             onSelectOrgan={handleSelectOrgan}
-            solvedQuizKeys={solvedQuizKeys}
-            onQuizSolved={handleQuizSolved}
           />
         </main>
       )}

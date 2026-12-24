@@ -20,9 +20,9 @@ export const SimulationLab: React.FC<SimulationLabProps> = ({ level, theme, onJu
   return (
     <div className="lab-view" aria-label="Interaktives Physiologie-Labor">
       <aside className="lab-sidebar">
-        <h2>Interaktives Labor</h2>
-        <p style={{ margin: '0 4px 10px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          Alle 10 Physiologie-Simulationen direkt zum Ausprobieren.
+        <h2>Funktions-Labor</h2>
+        <p style={{ margin: '0 4px 10px', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
+          {ANIMATION_LIST.length} interaktive Physiologie-Simulationen zum direkten Erkunden.
         </p>
         {ANIMATION_LIST.map((sim) => {
           const sSys = SYSTEM_MAP[sim.systemId];

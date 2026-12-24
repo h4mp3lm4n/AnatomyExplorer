@@ -62,7 +62,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
           'Die graue Substanz außen enthält die Zellkörper, die weiße Substanz innen die myelinisierten Nervenfasern.',
           'Der Hippocampus im Schläfenlappen überträgt Inhalte vom Kurz- ins Langzeitgedächtnis.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Merke die funktionelle Trennung: Gyrus praecentralis = primär motorischer Cortex; Gyrus postcentralis = primär somatosensorischer Cortex.',
         vocabulary: [
           { term: 'Corpus callosum', explanation: 'Der Balken aus Nervenfasern, der beide Hemisphären verbindet.' },
@@ -167,7 +167,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
           'Alkohol beeinträchtigt das Kleinhirn sehr schnell – daher die unsichere Sprache und der schwankende Gang.',
           'Das Kleinhirn arbeitet im Gegensatz zum Großhirn ipsilateral (gleiche Körperseite).'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Das Kleinhirn löst keine bewussten Bewegungen selbst aus, sondern moduliert und verfeinert Bewegungsbefehle des motorischen Cortex.',
         vocabulary: [
           { term: 'Ipsilateral', explanation: 'Auf derselben Körperseite wirksam (rechts steuert rechts).' },
@@ -270,7 +270,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
           'Zehn der zwölf Hirnnervenpaare (III bis XII) entspringen direkt aus dem Hirnstamm.',
           'Bereits ein kleiner Schaden im Hirnstamm kann lebensgefährlich sein, da so viele Kerngebiete eng beieinanderliegen.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Der wichtigste Atemantrieb beim Gesunden ist der Anstieg des CO₂-Partialdrucks (und das Absinken des pH-Wertes) im Blut und Liquor.',
         vocabulary: [
           { term: 'Medulla oblongata', explanation: 'Verlängertes Mark; Sitz des Atem- und Kreislaufzentrums.' },
@@ -373,7 +373,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
           'Zwischen den Wirbeln treten 31 Paar Spinalnerven aus (8 Hals-, 12 Brust-, 5 Lenden-, 5 Kreuzbein-, 1 Steißbeinpaar).',
           'Die Lumbalpunktion zur Gewinnung von Nervenwasser (Liquor) erfolgt sicher unterhalb von L2/L3.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Bell-Magendie-Regel: Hinterwurzel = sensibel (afferent), Vorderwurzel = motorisch (efferent).',
         vocabulary: [
           { term: 'Spinalnerv', explanation: 'Gemischter Nerv aus vereinigter Vorder- und Hinterwurzel.' },
@@ -476,7 +476,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
           'Anders als im ZNS können sich durchtrennte periphere Nerven unter günstigen Bedingungen langsam regenerieren (ca. 1 mm pro Tag).',
           'Die wichtigsten Armnerven (N. medianus, ulnaris, radialis) bilden ein Geflecht im Bereich der Achsel (Plexus brachialis).'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Myelinscheiden im PNS stammen von Schwann-Zellen (eine Zelle umwickelt 1 Axonabschnitt), im ZNS von Oligodendrozyten.',
         vocabulary: [
           { term: 'Myelinscheide', explanation: 'Fettreiche Isolationsschicht für hohe Leitungsgeschwindigkeit.' },
@@ -579,7 +579,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
           'Rund zwei Drittel der gesamten Lichtbrechung leistet nicht die Linse, sondern die gewölbte Hornhaut (Cornea).',
           'Bei Kurzsichtigkeit (Myopie) ist der Augapfel oft zu lang – das Bild entsteht vor der Netzhaut.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Korrektur: Kurzsichtigkeit (Myopie) → Zerstreuungslinse (konkav, Minus-Dioptrien). Weitsichtigkeit (Hyperopie) → Sammellinse (konvex, Plus-Dioptrien).',
         vocabulary: [
           { term: 'Akkommodation', explanation: 'Anpassung der Linsenkrümmung an unterschiedliche Objektentfernungen.' },
@@ -682,7 +682,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
           'Zerstörte Haarsinneszellen im Innenohr wachsen beim Menschen nicht wieder nach – zu laute Musik schädigt dauerhaft.',
           'Die räumliche Schallortung nutzt winzige Zeit- und Lautstärkeunterschiede zwischen linkem und rechtem Ohr.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Bei der Tonotopie in der Cochlea werden hohe Frequenzen basal (breit/steif? Nein: schmal & steif!) und tiefe Frequenzen apikal (breit & nachgiebig) abgebildet.',
         vocabulary: [
           { term: 'Tonotopie', explanation: 'Räumliche Zuordnung verschiedener Frequenzen entlang der Hörschnecke.' },
@@ -777,15 +777,15 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
         howItWorks:
           'Flüchtige Duftmoleküle lösen sich im Schleim der Riechschleimhaut, binden an spezifische G-Protein-gekoppelte Rezeptoren und lösen Aktionspotentiale aus, die direkt über die Siebbeinplatte zum Riechkolben ziehen.',
         keyProcesses: [
-          { title: 'Klimatisierung', description: 'Die stark durchbluteten Nasenmuscheln vergrößern die Oberfläche zum Erwärmen und Befeuchten.' },
-          { title: 'Schlüssel-Schloss-Detektion', description: 'Kombinationen aus rund 400 Rezeptortypen erlauben die Unterscheidung tausender Düfte.' },
-          { title: 'Adaptation', description: 'Bei dauerhaftem Geruch lässt die Empfindlichkeit schnell nach – daher bemerkt man den eigenen Raumgeruch bald nicht mehr.' }
+          { title: 'Nasenmuscheln & Klimatisierung', description: 'Obere, mittlere und untere Nasenmuschel verwirbeln die Atemluft – sie wird erwärmt, angefeuchtet und gefiltert.' },
+          { title: 'Nasennebenhöhlen (Sinus)', description: 'Stirn-, Kiefer-, Keilbeinhöhle und Siebbeinzellen senken das Schädelgewicht und bilden einen Klangkörper.' },
+          { title: 'Riechkolben & Geruch', description: 'Duftstoffe binden in der Regio olfactoria an ~400 Rezeptortypen; Axone ziehen direkt durch die Siebbeinplatte zum Riechkolben.' }
         ],
         facts: [
           'Der Geruchssinn ist der einzige Sinn, dessen Signale ohne Umweg über den Thalamus direkt das limbische System erreichen.',
           'Deshalb können Gerüche blitzartig starke Erinnerungen oder Gefühle wecken.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Riechsinneszellen sind primäre Sinneszellen (echte Neuronen mit eigenem Axon) und erneuern sich regelmäßig aus Basalzellen.',
         vocabulary: [
           { term: 'Regio olfactoria', explanation: 'Riechschleimhaut im oberen Bereich der Nasenhöhle.' },
@@ -880,15 +880,15 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
         howItWorks:
           'Salzig und sauer wirken direkt über Ionenkanäle (Na⁺ bzw. H⁺), während süß, bitter und umami über spezifische Membranrezeptoren (G-Proteine) wahrgenommen werden. Der veraltete „Zungenkarten-Mythos“ stimmt nicht – alle Regionen schmecken alle Qualitäten.',
         keyProcesses: [
-          { title: 'Chemische Reizaufnahme', description: 'Nur wasserlösliche Stoffe gelangen in die Geschmacksporen zu den Sinneszellen.' },
-          { title: 'Schluckakt', description: 'Die Zunge presst den Nahrungsbrei (Bolus) gegen den Gaumen und löst den Schluckreflex aus.' },
-          { title: 'Artikulation', description: 'Präzise Formveränderungen modulieren den Luftstrom zu Sprachlauten.' }
+          { title: 'Geschmacksknospen & Transduktion', description: 'In Pilz-, Blätter- und Wallpapillen sitzen Knospen für süß, sauer, salzig, bitter & umami (Ionenkanäle & GPCRs).' },
+          { title: 'Bolusformung & Schluckakt', description: 'Intrinsische & extrinsische Muskeln durchmischen Speise mit Speichel zum Bolus und lösen die orale Schluckphase aus.' },
+          { title: 'Artikulation & Sensorik', description: 'Hochpräzise Zungenbewegungen formen Konsonanten/Vokale; neben Geschmack tastet sie Temperatur, Schärfe und Konsistenz.' }
         ],
         facts: [
           '„Scharf“ ist kein Geschmack, sondern ein Schmerz- und Wärmereiz (Capsaicin aktiviert TRPV1-Rezeptoren des N. trigeminus).',
           'Geschmackszellen haben eine sehr kurze Lebensdauer und erneuern sich etwa alle 10–14 Tage.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Alle 5 Geschmacksqualitäten können grundsätzlich überall auf der Zunge wahrgenommen werden – die alte „Zungenkarte“ ist widerlegt!',
         vocabulary: [
           { term: 'Papillen', explanation: 'Faden-, Pilz-, Blätter- und Wallpapillen als Träger der Geschmacksknospen.' },

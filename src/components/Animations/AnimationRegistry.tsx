@@ -14,9 +14,10 @@ import { SkinAnimation } from './SkinAnimation';
 interface Props {
   animationId: AnimationId;
   level: KnowledgeLevel;
+  organId?: string;
 }
 
-export const AnimationRenderer: React.FC<Props> = ({ animationId, level }) => {
+export const AnimationRenderer: React.FC<Props> = ({ animationId, level, organId }) => {
   switch (animationId) {
     case 'heart':
       return <HeartAnimation level={level} />;
@@ -25,19 +26,19 @@ export const AnimationRenderer: React.FC<Props> = ({ animationId, level }) => {
     case 'neuron':
       return <NeuronAnimation level={level} />;
     case 'digestion':
-      return <DigestionAnimation level={level} />;
+      return <DigestionAnimation level={level} organId={organId} />;
     case 'kidney':
       return <KidneyAnimation level={level} />;
     case 'muscle':
       return <MuscleAnimation level={level} />;
     case 'sensory':
-      return <SensoryAnimation level={level} />;
+      return <SensoryAnimation level={level} organId={organId} />;
     case 'endocrine':
       return <EndocrineAnimation level={level} />;
     case 'skin':
       return <SkinAnimation level={level} />;
     case 'immune':
-      return <ImmuneAnimation level={level} />;
+      return <ImmuneAnimation level={level} organId={organId} />;
     default:
       return <HeartAnimation level={level} />;
   }

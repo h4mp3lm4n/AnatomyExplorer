@@ -69,6 +69,7 @@ const ORGAN_ATLAS_MAP: Record<string, AtlasPlacement> = {
   thymus: { x: 210, y: 216, pos3d: [0, 0.545, 0.068], plateId: 'endocrineImmune', cutawayDepth: 4 },
   milz: { x: 246, y: 356, pos3d: [0.096, 0.328, -0.014], plateId: 'endocrineImmune', cutawayDepth: 5 },
   lymphknoten: { x: 186, y: 182, pos3d: [-0.042, 0.63, 0.034], plateId: 'endocrineImmune', cutawayDepth: 3 },
+  'immunsystem-abwehr': { x: 224, y: 212, pos3d: [0.03, 0.56, 0.06], plateId: 'endocrineImmune', cutawayDepth: 4 },
   haut: { x: 74, y: 454, pos3d: [-0.335, 0.04, 0.036], plateId: 'skin', cutawayDepth: 1 },
   'fortpflanzung-w': { x: 224, y: 528, pos3d: [0.0, 0.058, 0.016], plateId: 'endocrineImmune', cutawayDepth: 5, sexSpecific: 'female' },
   'fortpflanzung-m': { x: 196, y: 544, pos3d: [0.0, -0.044, 0.046], plateId: 'endocrineImmune', cutawayDepth: 5, sexSpecific: 'male' }

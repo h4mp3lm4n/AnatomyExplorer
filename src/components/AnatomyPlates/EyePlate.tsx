@@ -102,46 +102,69 @@ export const EyePlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
         });
 
         return (
-          <svg viewBox="0 0 420 260" aria-label="Auge Explosionsmodell">
+          <svg viewBox="0 0 420 265" aria-label="Auge Explosionsmodell">
+            <defs>
+              <radialGradient id="eyeVitreousGrad" cx="40%" cy="38%" r="65%">
+                <stop offset="0%" stopColor="#a5f3fc" stopOpacity="0.34" />
+                <stop offset="100%" stopColor="#0891b2" stopOpacity="0.16" />
+              </radialGradient>
+              <linearGradient id="eyeLensGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#e0f2fe" />
+                <stop offset="50%" stopColor="#7dd3fc" />
+                <stop offset="100%" stopColor="#bae6fd" />
+              </linearGradient>
+              <linearGradient id="eyeNerveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#fde047" />
+                <stop offset="100%" stopColor="#ca8a04" />
+              </linearGradient>
+            </defs>
+
             {/* Optic Nerve */}
             <g transform={`translate(${explode * 46}, 0)`} onClick={() => onSelectPart('optic-nerve')}>
-              <path d="M294 114 L366 104 L366 144 L294 134 Z" fill="#facc15" fillOpacity="0.82" {...st('optic-nerve', '#854d0e', 1.5)} />
-              <line x1="296" y1="124" x2="364" y2="124" stroke="#ef4444" strokeWidth="2" opacity="0.7" pointerEvents="none" />
+              <path d="M294 114 L366 104 L366 144 L294 134 Z" fill="url(#eyeNerveGrad)" fillOpacity="0.88" {...st('optic-nerve', '#854d0e', 1.5)} />
+              <line x1="296" y1="124" x2="364" y2="124" stroke="#ef4444" strokeWidth="2.2" opacity="0.8" pointerEvents="none" />
+              <text x="330" y="96" textAnchor="middle" fill="var(--text-secondary)" fontSize="7.4" fontWeight="700">N. opticus (II)</text>
             </g>
 
             {/* Sclera & Choroid Outer Shell */}
             <g transform={`translate(${explode * 20}, 0)`} onClick={() => onSelectPart('sclera')}>
-              <circle cx="210" cy="124" r="88" fill="#cbd5e1" fillOpacity="0.26" {...st('sclera', '#e2e8f0', 7)} />
-              <circle cx="210" cy="124" r="81" fill="none" stroke="#9f1239" strokeWidth="4" pointerEvents="none" />
+              <circle cx="210" cy="124" r="88" fill="#cbd5e1" fillOpacity="0.22" {...st('sclera', '#e2e8f0', 7)} />
+              <circle cx="210" cy="124" r="81" fill="none" stroke="#9f1239" strokeWidth="4.5" pointerEvents="none" />
+              <text x="210" y="26" textAnchor="middle" fill="var(--text-secondary)" fontSize="7.6" fontWeight="700">Sclera &amp; Choroidea</text>
             </g>
 
             {/* Retina inner arc */}
             <g transform={`translate(${explode * 10}, 0)`} onClick={() => onSelectPart('retina')}>
               <path d="M168 58 A76 76 0 1 1 168 190" fill="none" strokeLinecap="round" {...st('retina', '#fb7185', 6)} />
               <circle cx="285" cy="124" r="6" fill="#facc15" pointerEvents="none" />
+              <text x="256" y="228" textAnchor="middle" fill="#fb7185" fontSize="7.6" fontWeight="700">Retina &amp; Fovea</text>
             </g>
 
             {/* Vitreous humor */}
             <g onClick={() => onSelectPart('vitreous')}>
-              <circle cx="210" cy="124" r="68" fill="#22d3ee" fillOpacity="0.16" strokeDasharray="4 4" {...st('vitreous', '#67e8f9', 1.5)} />
+              <circle cx="210" cy="124" r="68" fill="url(#eyeVitreousGrad)" strokeDasharray="4 4" {...st('vitreous', '#67e8f9', 1.5)} />
+              <text x="220" y="138" textAnchor="middle" fill="var(--text-muted)" fontSize="7.4" fontWeight="700" pointerEvents="none">Glaskörper</text>
             </g>
 
             {/* Lens & ciliary body */}
             <g transform={`translate(${-explode * 28}, 0)`} onClick={() => onSelectPart('lens')}>
-              <line x1="158" y1="68" x2="158" y2="100" stroke="#94a3b8" strokeWidth="1.5" />
-              <line x1="158" y1="148" x2="158" y2="180" stroke="#94a3b8" strokeWidth="1.5" />
-              <ellipse cx="158" cy="124" rx="14" ry="32" fill="#bae6fd" fillOpacity="0.88" {...st('lens', '#0284c7', 2)} />
+              <line x1="158" y1="68" x2="158" y2="100" stroke="#94a3b8" strokeWidth="1.6" />
+              <line x1="158" y1="148" x2="158" y2="180" stroke="#94a3b8" strokeWidth="1.6" />
+              <ellipse cx="158" cy="124" rx="14" ry="32" fill="url(#eyeLensGrad)" fillOpacity="0.94" {...st('lens', '#0284c7', 2)} />
+              <text x="158" y="204" textAnchor="middle" fill="var(--text-secondary)" fontSize="7.4" fontWeight="700">Linse</text>
             </g>
 
             {/* Iris */}
             <g transform={`translate(${-explode * 56}, 0)`} onClick={() => onSelectPart('iris')}>
               <rect x="132" y="76" width="8" height="32" rx="4" fill="#2563eb" {...st('iris', '#93c5fd', 1.2)} />
               <rect x="132" y="140" width="8" height="32" rx="4" fill="#2563eb" {...st('iris', '#93c5fd', 1.2)} />
+              <text x="136" y="64" textAnchor="middle" fill="#60a5fa" fontSize="7.4" fontWeight="700">Iris</text>
             </g>
 
             {/* Cornea */}
             <g transform={`translate(${-explode * 82}, 0)`} onClick={() => onSelectPart('cornea')}>
               <path d="M132 70 Q94 124 132 178" fill="none" strokeLinecap="round" {...st('cornea', '#7dd3fc', 7)} />
+              <text x="86" y="128" textAnchor="end" fill="#7dd3fc" fontSize="7.6" fontWeight="700">Cornea</text>
             </g>
 
             {/* Optical axis */}

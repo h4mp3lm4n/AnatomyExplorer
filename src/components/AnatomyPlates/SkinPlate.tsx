@@ -90,6 +90,7 @@ export const SkinPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
                   <circle cx={cx - 8} cy="196" r="9" fill="#fcd34d" fillOpacity="0.65" stroke="#b45309" strokeWidth="0.9" pointerEvents="none" />
                 </React.Fragment>
               ))}
+              <text x="68" y="190" textAnchor="end" fill="#fbbf24" fontSize="7.4" fontWeight="700">Subkutis</text>
             </g>
 
             {/* Dermis */}
@@ -98,17 +99,20 @@ export const SkinPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
               {/* Capillaries */}
               <path d="M84 140 Q150 118 210 132 Q270 146 336 122" fill="none" stroke="#ef4444" strokeWidth="4.2" pointerEvents="none" />
               <path d="M84 148 Q150 128 210 140 Q270 154 336 130" fill="none" stroke="#3b82f6" strokeWidth="3.5" pointerEvents="none" />
+              <text x="68" y="128" textAnchor="end" fill="#fda4af" fontSize="7.4" fontWeight="700">Dermis</text>
             </g>
 
             {/* Sweat gland */}
             <g transform={`translate(${explode * 18}, 0)`} onClick={() => onSelectPart('sweat')}>
               <path d="M268 62 L268 128 Q268 148 286 146 Q298 144 294 130 Q288 122 278 130" fill="none" strokeLinecap="round" {...hl('sweat', '#38bdf8', 5.5)} />
+              <text x="352" y="138" fill="#38bdf8" fontSize="7.2" fontWeight="700">Schweißdrüse</text>
             </g>
 
             {/* Epidermis */}
             <g transform={`translate(0, ${-explode * 36})`} onClick={() => onSelectPart('epidermis')}>
               <rect x="76" y="54" width="268" height="34" rx="6" fill="#e6b898" {...hl('epidermis')} />
               <line x1="78" y1="68" x2="342" y2="68" stroke="#8a5a44" strokeWidth="1" strokeDasharray="4 4" pointerEvents="none" />
+              <text x="68" y="75" textAnchor="end" fill="var(--text-primary)" fontSize="7.4" fontWeight="700">Epidermis</text>
             </g>
 
             {/* Hair shaft & follicle */}

@@ -35,6 +35,7 @@ export const ExplorerSidebar: React.FC<ExplorerSidebarProps> = ({
     nervensystem: true,
     'herz-kreislauf': true,
     atmung: true,
+    'immun-lymph': true,
     'kopf-hals': true,
     brustkorb: true
   });
@@ -79,8 +80,10 @@ export const ExplorerSidebar: React.FC<ExplorerSidebarProps> = ({
             Kopf bis Fuß
           </button>
         </div>
-        <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', padding: '0 2px' }}>
-          {organs.length} Strukturen · {BODY_SYSTEMS.length} Körpersysteme
+        <div className="sidebar-summary">
+          <span>{organs.length} Strukturen</span>
+          <span aria-hidden="true">·</span>
+          <span>{BODY_SYSTEMS.length} Körpersysteme</span>
         </div>
       </div>
 
@@ -122,11 +125,14 @@ export const ExplorerSidebar: React.FC<ExplorerSidebarProps> = ({
                         onClick={() => onSelectOrgan(organ.id)}
                       >
                         <span className="organ-item-left">
-                          <span>
+                          <span className="organ-item-name">
                             {organ.name}
-                            {organ.sexSpecific && organ.sexSpecific !== sex && (
-                              <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginLeft: 5 }}>
-                                ({organ.sexSpecific === 'female' ? '♀' : '♂'})
+                            {organ.sexSpecific && (
+                              <span
+                                className={`sex-tag ${organ.sexSpecific === sex ? 'active-sex' : ''}`}
+                                title={organ.sexSpecific === 'female' ? 'Weibliches Modell' : 'Männliches Modell'}
+                              >
+                                {organ.sexSpecific === 'female' ? '♀' : '♂'}
                               </span>
                             )}
                           </span>

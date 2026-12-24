@@ -4,28 +4,20 @@ Eine plattformunabhängige Web-Applikation zur interaktiven Erkundung der mensch
 
 ## Features
 
-- **3 umschaltbare Wissenslevel (jederzeit im Header wechselbar)**:
-  - **Grundschule**: Einfach, bildhaft und mit Alltagsvergleichen erklärt.
-  - **Matura**: Präzise Fachbegriffe, physiologische Abläufe und Prüfungswissen.
-  - **Universität**: *Terminologia Anatomica*, Histologie, biochemische/molekulare Mechanismen & klinische Korrelationen.
-- **Vollständiger Kopf-bis-Fuß-Atlas (11 Körpersysteme, 47 Strukturen)**:
-  - Nervensystem, Sinnesorgane, Herz-Kreislauf-System, Atmungssystem, Verdauungssystem, Harnsystem, Bewegungsapparat, Hormonsystem, Immun- & Lymphsystem, Haut & Thermoregulation sowie Fortpflanzungssystem.
-- **Interaktive Ganzkörper-SVG-Karte**:
-  - Ein- und ausblendbare anatomische Ebenen (Körper & Haut, Skelett, Muskeln, Organe, Kreislauf, Nerven, Immun & Hormone).
-  - Regionen-Fokus (*Ganzkörper*, *Kopf & Hals*, *Brustkorb*, *Bauch & Becken*, *Arme & Hände*, *Beine & Füße*) & Zoom-Steuerung.
-- **10 interaktive Physiologie-Simulationen (im Detailpanel & im Labor-Modus)**:
-  1. Herzschlag, Klappen & EKG (BPM-Regler)
-  2. Atmung, Zwerchfell & Alveole (O₂/CO₂-Diffusion)
-  3. Nervenimpuls (saltatorische Leitung & Synapse)
-  4. Reise der Nahrung (6 Verdauungsstationen)
-  5. Nierenfiltration / Nephron (Wasserhaushalt & ADH)
-  6. Muskel- & Gelenkmechanik (Antagonisten & Sarkomer)
-  7. Auge (Akkommodation) & Ohr (Schall & Tonotopie)
-  8. Blutzucker-Hormonregelkreis (Insulin & Glukagon)
-  9. Haut & Thermoregulation (Kälte vs. Hitze)
-  10. Immunabwehr in Aktion (4 Phasen)
+- **3 umschaltbare Wissensstufen (jederzeit im Header wechselbar)**:
+  - **Einstieg**: Anschaulich, leicht verständlich und bildhaft erklärt.
+  - **Vertieft**: Detaillierte Anatomie, Physiologie und Fachbegriffe.
+  - **Fachwissen**: *Terminologia Anatomica*, Histologie, Biochemie und klinische Zusammenhänge.
+- **Vollständiger Kopf-bis-Fuß-Atlas (11 Körpersysteme)**:
+  - Nervensystem, Sinnesorgane, Herz-Kreislauf-System, Atmungssystem, Verdauungssystem, Harnsystem, Bewegungsapparat (inkl. Knochen-Lexikon mit deutschen & lateinischen Bezeichnungen), Hormonsystem, Immun- & Lymphsystem (inkl. bakterieller vs. viraler Abwehr), Haut & Thermoregulation sowie Fortpflanzungssystem (weiblich & männlich).
+- **Interaktiver 3D-Ganzkörper-Atlas (WebGL / Three.js)**:
+  - Echte anatomische 3D-Modelle (`open-anatomy-3d`, männlich & weiblich) mit ein- und ausblendbaren Ebenen, Muskel-Unterebenen (inkl. Gesichtsmuskulatur), peripheren Nervenbahnen, Smart-X-Ray-Fokus und Regionen-Kamera.
+- **3D-Explosionsansichten & 2D-Lehrtafeln**:
+  - Umschaltbar zwischen Einzelorgan und Gesamtsystem in technischen CAD-3D-Explosionsansichten sowie detaillierten 2D-Querschnittstafeln.
+- **Interaktive Physiologie-Simulationen (im Detailpanel & im Labor-Modus)**:
+  - Herzschlag & EKG, Atmung & Alveole, Nervenimpuls & Synapse, Verdauungsstationen (u. a. Zunge, Speiseröhre, Magen, Leber, Darm), Nierenfiltration, Muskel- & Gelenkmechanik, Auge & Ohr, Blutzucker-Regelkreis, Thermoregulation sowie Immunabwehr (bakteriell vs. viral).
 - **Dual-Design**: Umschaltbar zwischen **Dark Mode** (wissenschaftlicher Atlas) und **Light Mode** (medizinisches Lehrbuch).
-- **Sofortsuche** (Alltagsnamen, deutsche Begriffe, Latein wie *Cor* oder *Hepar*), **Kurz-Quizze** auf jedem Level und **Entdecker-Fortschritt** (`localStorage`).
+- **Sofortsuche** (Alltagsnamen, deutsche Begriffe, Latein wie *Cor* oder *Hepar*) und **Entdecker-Fortschritt** (`localStorage`).
 
 ## Lokal starten
 
@@ -34,8 +26,16 @@ npm install
 npm run dev
 ```
 
+`npm install` führt automatisch `postinstall` (`scripts/copy-models.mjs`) aus und kopiert `anatomy-male.glb` sowie `anatomy-female.glb` nach `public/models/`.
+
 ## Build
 
 ```bash
 npx tsc --noEmit && npm run build
 ```
+
+Die Vite-Konfiguration nutzt `base: './'`, sodass der Build sowohl lokal als auch unter einem Unterpfad wie GitHub Pages (`/AnatomyExplorer/`) funktioniert.
+
+## Deployment (GitHub Pages)
+
+Der Workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) baut und veröffentlicht `dist/` automatisch bei jedem Push auf `main` (und manuell via `workflow_dispatch`).

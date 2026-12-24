@@ -1,14 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { KnowledgeLevel } from '../../types/anatomy';
 
 interface Props {
   level: KnowledgeLevel;
+  organId?: string;
 }
 
-export const SensoryAnimation: React.FC<Props> = ({ level }) => {
-  const [organ, setOrgan] = useState<'eye' | 'ear'>('eye');
+export const SensoryAnimation: React.FC<Props> = ({ level, organId }) => {
+  const [organ, setOrgan] = useState<'eye' | 'ear'>(organId === 'ohr' ? 'ear' : 'eye');
   const [distance, setDistance] = useState(50); // 0 = nah, 100 = fern
   const [freq, setFreq] = useState(1200); // Hz
+
+  useEffect(() => {
+    if (organId === 'ohr') setOrgan('ear');
+    else if (organId === 'auge') setOrgan('eye');
+  }, [organId]);
 
   const lensRx = 14 - (distance / 100) * 7; // thicker when near
   const isNear = distance < 45;

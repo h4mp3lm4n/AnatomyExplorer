@@ -127,20 +127,24 @@ export const KidneyPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
               <path
                 d="M168 106 Q198 118 214 134 Q198 152 172 174 L196 182 Q218 164 234 150 L256 150 L256 122 L232 122 Q214 110 186 96 Z"
                 fill="#facc15"
-                fillOpacity="0.86"
+                fillOpacity="0.88"
                 {...hl('pelvis')}
               />
+              <text x="206" y="140" textAnchor="middle" fill="#422006" fontSize="6.6" fontWeight="800" pointerEvents="none">Becken</text>
             </g>
 
             {/* Ureter */}
             <g transform={`translate(${explode * 30}, ${explode * 22})`} onClick={() => onSelectPart('ureter')}>
               <path d="M250 138 Q266 164 266 244 L250 244 Q250 170 238 146 Z" fill="#fde047" {...hl('ureter')} />
+              <text x="282" y="218" fill="#facc15" fontSize="7.2" fontWeight="700">Ureter</text>
             </g>
 
             {/* Renal Artery & Vein */}
             <g transform={`translate(${explode * 42}, ${-explode * 14})`} onClick={() => onSelectPart('vessels')}>
               <rect x="218" y="98" width="112" height="16" rx="7" fill="#ef4444" {...hl('vessels')} />
               <rect x="218" y="120" width="112" height="18" rx="8" fill="#3b82f6" {...hl('vessels')} />
+              <text x="336" y="109" fill="#f87171" fontSize="7" fontWeight="700">A. renalis</text>
+              <text x="336" y="132" fill="#60a5fa" fontSize="7" fontWeight="700">V. renalis</text>
             </g>
           </svg>
         );

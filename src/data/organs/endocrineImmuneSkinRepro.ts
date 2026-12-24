@@ -60,7 +60,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Die Hypophyse liegt direkt in einer kleinen Knochennische der Schädelbasis („Türkensattel“).',
           'Die benachbarte Zirbeldrüse (Epiphyse) produziert bei Dunkelheit das Schlafhormon Melatonin.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Achtung Klassiker: ADH und Oxytocin werden im Hypothalamus produziert und in der Neurohypophyse lediglich gespeichert und freigesetzt!',
         vocabulary: [
           { term: 'Negative Rückkopplung', explanation: 'Selbststabilisierender Regelkreis, bei dem das Endprodukt seine eigene Nachproduktion hemmt.' },
@@ -163,7 +163,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'T₄ besitzt eine deutlich längere Halbwertszeit (~7 Tage) und wird in den Zielorganen ins aktivere T₃ umgewandelt.',
           'Auf der Rückseite liegen die vier winzigen Nebenschilddrüsen (Parathormon für Knochenabbau/Ca²⁺↑).'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Überfunktion (Hyperthyreose) = Herzrasen, Schwitzen, Gewichtsverlust, Unruhe. Unterfunktion (Hypothyreose) = Müdigkeit, Frieren, Gewichtszunahme.',
         vocabulary: [
           { term: 'T₃ / T₄', explanation: 'Jodhaltige Schilddrüsenhormone (T₃ biologisch deutlich aktiver).' },
@@ -265,7 +265,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Dauerhaft erhöhtes Cortisol schwächt langfristig das Immunsystem und begünstigt Bluthochdruck.',
           'Die Cortisolausschüttung zeigt einen klaren Tagesrhythmus: höchster Wert am frühen Morgen.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Eselsbrücke für die 3 Rindenschichten von außen nach innen: „Salt (Aldosteron), Sugar (Cortisol), Sex (Androgene) – the deeper you go, the sweeter it gets!“',
         vocabulary: [
           { term: 'Katecholamine', explanation: 'Adrenalin und Noradrenalin – wirken über den Sympathikus blitzschnell.' },
@@ -361,14 +361,14 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Hormone und Zytokine steuern den Bedarf: EPO steigert die Erythropoese bei Sauerstoffmangel. B-Lymphozyten reifen direkt im Knochenmark aus; Vorläufer der T-Lymphozyten wandern zur Reifung in den Thymus.',
         keyProcesses: [
           { title: 'Hämatopoese', description: 'Kontinuierlicher Nachschub von ~200 Mrd. Erythrozyten und Milliarden Leukozyten pro Tag.' },
-          { title: 'B-Zell-Reifung', description: 'Entstehung und Toleranzprüfung (Selektion) der antikörperbildenden B-Lymphozyten.' },
+          { title: 'B-Zell-Reifung', description: 'Entstehung und Toleranzselektion der antikörperbildenden B-Lymphozyten.' },
           { title: 'Umbau im Alter', description: 'Rotes Mark in langen Röhrenknochen wandelt sich schrittweise in fettreiches gelbes Mark um.' }
         ],
         facts: [
           'Bei starkem Blutverlust kann sich gelbes Mark teilweise wieder in blutbildendes rotes Mark zurückverwandeln.',
           'Knochenmarkspenden (bzw. periphere Stammzellspenden) retten Leben bei Leukämien.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Primäre lymphatische Organe = Knochenmark (B-Zellen) + Thymus (T-Zellen). Hier findet die Reifung statt; in Milz & Lymphknoten die Immunreaktion!',
         vocabulary: [
           { term: 'Hämatopoese', explanation: 'Bildung und Reifung aller zellulären Blutbestandteile.' },
@@ -416,7 +416,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
     id: 'thymus',
     name: 'Thymus',
     latinName: 'Thymus',
-    everydayName: 'Die T-Zellen-Schule',
+    everydayName: 'Ausbildungsort der T-Zellen',
     systemId: 'immun-lymph',
     region: 'brustkorb',
     hotspot: { x: 180, y: 180 },
@@ -429,9 +429,9 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
     relatedIds: ['knochenmark', 'milz', 'lymphknoten', 'brustkorb'],
     levels: {
       grundschule: {
-        tagline: 'Die kleine Schule hinter deinem Brustbein, in der Abwehrzellen lernen, Freund und Feind zu unterscheiden.',
+        tagline: 'Das kleine Reifungsorgan hinter deinem Brustbein, in der Abwehrzellen lernen, Freund und Feind zu unterscheiden.',
         summary:
-          'Hinter deinem Brustbein liegt eine besondere Schule für deine Körperpolizei: der Thymus! Hier gehen junge Abwehrzellen (T-Zellen) hin und lernen fleißig.',
+          'Hinter deinem Brustbein liegt ein besonderes Reifungsorgan für deine Körperpolizei: der Thymus! Hier gehen junge Abwehrzellen (T-Zellen) hin und reifen gezielt heran.',
         howItWorks:
           'Die wichtigste Schulregel lautet: „Kämpfe nur gegen fiese Viren und Bakterien – und greife niemals deinen eigenen Körper an!“ Wenn du erwachsen wirst, hat der Thymus die meisten Schüler ausgebildet und wird ganz klein.',
         keyProcesses: [
@@ -449,7 +449,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           { term: 'T-Zellen', explanation: 'Besonders schlaue Polizistenzellen, die im Thymus ausgebildet werden.' }
         ],
         quiz: {
-          question: 'Was lernen die jungen T-Zellen in ihrer „Schule“, dem Thymus?',
+          question: 'Was lernen die jungen T-Zellen in ihrer Reifungsorgan, dem Thymus?',
           options: ['Fahrrad fahren', 'Eigene Zellen von fremden Eindringlingen zu unterscheiden', 'Mathe rechnen', 'Sauerstoff zu pumpen'],
           correctIndex: 1,
           explanation: 'Im Thymus lernen T-Lymphozyten, körpereigene Strukturen zu tolerieren und nur fremde Erreger zu bekämpfen.'
@@ -463,14 +463,14 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Bei der positiven Selektion überleben nur T-Zellen, die körpereigene Erkennungsmerkmale (MHC) ablesen können. Bei der negativen Selektion werden alle Zellen aussortiert, die zu stark auf körpereigene Proteine reagieren (Schutz vor Autoimmunerkrankungen).',
         keyProcesses: [
           { title: 'T-Zell-Differenzierung', description: 'Reifung zu T-Helferzellen (CD4⁺) oder zytotoxischen T-Zellen (CD8⁺).' },
-          { title: 'Zentrale Toleranz', description: 'Rund 95–98 % der unreifen Thymozyten bestehen die Doppelprüfung nicht und sterben per Apoptose.' },
+          { title: 'Zentrale Toleranz', description: 'Rund 95–98 % der unreifen Thymozyten durchlaufen die Selektion nicht erfolgreich und sterben per Apoptose.' },
           { title: 'Thymusinvolution', description: 'Ab der Pubertät schrumpft das Funktionsgewebe zugunsten von Fettgewebe (Fettkörper).' }
         ],
         facts: [
           'Die T-Helferzellen dirigieren als „Generäle“ fast die gesamte erworbene Immunantwort.',
           'Zytotoxische T-Zellen zerstören virusinfizierte Körperzellen und Krebszellen direkt.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'T-Zell-Reifung = doppelte Selektion: positiv (MHC-Erkennung) in der Rinde, negativ (Selbsttoleranz) im Mark!',
         vocabulary: [
           { term: 'MHC-Moleküle', explanation: 'Ausweise auf Körperzellen, auf denen Bruchstücke von Proteinen präsentiert werden.' },
@@ -573,7 +573,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Merke die Maße der gesunden Milz: 4 × 7 × 11 cm (normalerweise unter dem Rippenbogen nicht tastbar).',
           'Nach einer Milzentfernung (Splenektomie) sind spezielle Impfungen gegen bekapselte Bakterien lebenswichtig.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Weiße Pulpa = Immunabwehr (Lymphozyten); Rote Pulpa = Blutfilterung & Abbau überalterter Erythrozyten!',
         vocabulary: [
           { term: 'Rote / weiße Pulpa', explanation: 'Die zwei funktionellen Gewebszonen der Milz.' },
@@ -676,7 +676,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Lymphkapillaren beginnen blind im Gewebe und nehmen auch große Proteine und Tumorzellen auf.',
           'Der Ductus thoracicus drainiert ~75 % des Körpers (beide Beine, Bauch, linker Oberkörper) in den linken Venenwinkel.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Der rechte obere Quadrant (rechter Arm, rechte Kopf-/Brusthälfte) mündet über den Ductus lymphaticus dexter; alles andere über den Ductus thoracicus!',
         vocabulary: [
           { term: 'Klonale Selektion', explanation: 'Gezielte Massenvermehrung genau der Lymphozyten, die zum Erreger passen.' },
@@ -779,7 +779,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Man unterscheidet Leistenhaut (Handflächen/Fußsohlen – haarlos, Fingerabdruck!) von Felderhaut (übriger Körper).',
           'Die Epidermis ist gefäßfrei und erneuert sich aus dem Stratum basale in rund 4 Wochen.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Merke die 3 Hautschichten von außen nach innen: Epidermis (epithelial) → Dermis/Corium (bindegewebig) → Subkutis (Fettgewebe).',
         vocabulary: [
           { term: 'Melanozyten', explanation: 'Pigmentzellen im Stratum basale; geben Melanin gegen UV-Schäden ab.' },
@@ -882,7 +882,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Die Plazenta (Mutterkuchen) verbindet den kindlichen und mütterlichen Kreislauf, ohne dass sich das Blut direkt vermischt.',
           'Oxytocin löst unter der Geburt kräftige Wehen des Myometriums aus.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Merke die 2 Haupthormone: Östrogen = Aufbau der Schleimhaut (1. Hälfte); Progesteron = Vorbereitung & Erhalt für die Einnistung (2. Hälfte)!',
         vocabulary: [
           { term: 'Ovulation', explanation: 'Eisprung, ausgelöst durch den steilen Anstieg von LH.' },
@@ -985,7 +985,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Die Prostata (Vorsteherdrüse) umschließt kastaniengroß den oberen Teil der männlichen Harnröhre direkt unter der Blase.',
           'Der Hoden-Abstieg (Descensus testis) findet meist kurz vor der Geburt statt.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Zelltypen im Hoden: Leydig-Zellen (interstitiell, LH → Testosteron) vs. Sertoli-Zellen (intratubulär, FSH → Stützzellen & Blut-Hoden-Schranke).',
         vocabulary: [
           { term: 'Meiose', explanation: 'Reifeteilung, die den Chromosomensatz von diploid (2n) auf haploid (1n) halbiert.' },
@@ -1025,6 +1025,109 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           options: ['Aromatase', '5α-Reduktase', 'Thyreoperoxidase', 'Enterokinase'],
           correctIndex: 1,
           explanation: '5α-Reduktase katalysiert die Bildung von DHT, das besonders stark auf Prostata, Haarfollikel und äußere Genitalien wirkt.'
+        }
+      }
+    }
+  },
+  {
+    id: 'immunsystem-abwehr',
+    name: 'Immunabwehr: Bakteriell vs. Viral',
+    latinName: 'Defensio immunitatis (antibacterialis vs. antiviralis)',
+    everydayName: 'Zwei Einsatzpläne gegen Eindringlinge',
+    systemId: 'immun-lymph',
+    region: 'brustkorb',
+    hotspot: { x: 204, y: 204 },
+    animationId: 'immune',
+    metrics: [
+      { label: 'Bakterien', value: 'meist extrazellulär' },
+      { label: 'Viren', value: 'immer intrazellulär' },
+      { label: 'Gedächtnis', value: 'B- & T-Gedächtniszellen' }
+    ],
+    relatedIds: ['knochenmark', 'thymus', 'milz', 'lymphknoten'],
+    levels: {
+      grundschule: {
+        tagline: 'Dein Körper hat zwei schlaue Tricks: einen gegen Bakterien im Gewebe und einen gegen Viren in den Zellen!',
+        summary:
+          'Bakterien sind winzige eigene Lebewesen, die meist außen zwischen den Zellen herumschwimmen. Viren sind noch viel kleiner – sie schleichen sich direkt IN eine Körperzelle hinein! Deshalb schickt dein Immunsystem für beide verschiedene Spezial-Helfer los.',
+        howItWorks:
+          'Gegen Bakterien eilen hungrige Fresszellen (Neutrophile und Makrophagen) herbei und fressen sie auf; Y-förmige Antikörper kleben die Bakterien zusammen. Gegen Viren warnen Nachbarzellen mit Alarm-Botenstoffen (Interferonen), und Killerzellen schalten befallene Zellen sicher ab, damit keine neuen Viren gebaut werden.',
+        keyProcesses: [
+          { title: 'Bakterielle Infektion (draußen)', description: 'Fresszellen schnappen Bakterien direkt zwischen den Zellen; Antikörper markieren sie wie kleine Leucht-Aufkleber.' },
+          { title: 'Virale Infektion (in der Zelle)', description: 'Alarmstoffe warnen gesunde Zellen; Killerzellen stoppen befallene Zellen, bevor sich die Viren vermehren.' },
+          { title: 'Immungedächtnis', description: 'Nach beiden Infekten merkt sich dein Körper den Erreger – beim nächsten Mal reagiert er blitzschnell!' }
+        ],
+        facts: [
+          'Antibiotika wirken nur gegen Bakterien – gegen Viren wie Schnupfen oder Grippe helfen sie nicht!',
+          'Fieber ist oft ein hilfreicher Trick deines Körpers, weil viele Keime bei Wärme langsamer wachsen.'
+        ],
+        highlightLabel: 'Wusstest du schon?',
+        highlightText: 'Eine einzige aktivierte Abwehrzelle kann innerhalb weniger Tage tausende Kopien von sich selbst bilden, um dich wieder gesund zu machen!',
+        vocabulary: [
+          { term: 'Fresszellen', explanation: 'Weiße Blutkörperchen (Makrophagen & Neutrophile), die Bakterien umschließen und verdauen.' },
+          { term: 'Killerzellen', explanation: 'Spezialisierte Abwehrzellen, die virusbefallene Körperzellen gezielt abschalten.' }
+        ],
+        quiz: {
+          question: 'Warum braucht dein Körper gegen Viren andere Abwehr-Helfer als gegen Bakterien?',
+          options: ['Weil Viren sich in den Körperzellen verstecken', 'Weil Viren aus Zucker bestehen', 'Weil Bakterien nur in den Haaren leben', 'Weil Viren größer sind als Zellen'],
+          correctIndex: 0,
+          explanation: 'Viren vermehren sich im Inneren von Körperzellen, wo Fresszellen sie nicht direkt packen können.'
+        }
+      },
+      matura: {
+        tagline: 'Vergleich der extrazellulären bakteriellen Abwehr mit der intrazellulären antiviralen Immunantwort.',
+        summary:
+          'Bakterien vermehren sich überwiegend extrazellulär und werden primär durch Phagozytose (Neutrophile, Makrophagen), das Komplementsystem und opsonisierende Antikörper bekämpft. Viren sind obligat intrazelluläre Parasiten – gegen sie dominieren Interferone, NK-Zellen und zytotoxische CD8⁺-T-Zellen.',
+        howItWorks:
+          'Bakterienaktivierung: PAMPs → PRR-Signal → Komplementspaltung (C3b-Opsonisierung, MAC-Pore) & Neutrophilen-Rekrutierung; später präsentiert MHC-II bakterielle Antigene an CD4⁺-T-Helferzellen → B-Zell-Antikörper. Virusabwehr: Typ-I-Interferone (α/β) versetzen Nachbarzellen in einen antiviralen Zustand; NK-Zellen erkennen fehlendes MHC-I; zytotoxische CD8⁺-T-Zellen erkennen Viruspeptide auf MHC-I und induzieren Apoptose (Perforin/Granzyme).',
+        keyProcesses: [
+          { title: 'Bakteriell (extrazellulär)', description: 'Neutrophile Granulozyten, Makrophagen, Komplementkaskade (C3b/MAC) & opsonisierende/neutralisierende Antikörper (IgM/IgG/IgA).' },
+          { title: 'Viral (intrazellulär)', description: 'Interferon-α/β-Warnkaskade, NK-Zellen (unspezifisch), MHC-I-Präsentation → zytotoxische CD8⁺-T-Zellen + neutralisierende Antikörper gegen freie Virionen.' },
+          { title: 'Adaptives Gedächtnis', description: 'Langlebige Plasmazellen, B- und T-Gedächtniszellen verkürzen die Reaktionszeit bei Zweitkontakt drastisch.' }
+        ],
+        facts: [
+          'Bakterielle Infekte führen im Blutbild häufig zu einer Neutrophilie (Linksverschiebung), virale eher zu einer Lymphozytose.',
+          'Neutralisierende Antikörper blockieren die Bindungsstelle freier Viren, noch bevor diese eine Wirtszelle betreten können.'
+        ],
+        highlightLabel: 'Vertiefender Zusammenhang',
+        highlightText: 'Merksatz MHC-Wege: Extrazelluläre Antigene (z. B. Bakterien) → MHC-II → CD4⁺-T-Helferzelle → B-Zell-Hilfe. Intrazelluläre Antigene (z. B. Viren) → MHC-I → CD8⁺-T-Killerzelle!',
+        vocabulary: [
+          { term: 'Opsonisierung', explanation: 'Markierung von Bakterien mit C3b oder Antikörpern zur leichteren Phagozytose.' },
+          { term: 'Interferone (IFN-α/β)', explanation: 'Botenstoffe virusbefallener Zellen, die Nachbarzellen warnen und die Virusreplikation hemmen.' }
+        ],
+        quiz: {
+          question: 'Über welches Molekül präsentieren virusbefallene Körperzellen Virusbruchstücke an zytotoxische CD8⁺-T-Zellen?',
+          options: ['MHC-I', 'Insulinrezeptor', 'Hämoglobin', 'Albumin'],
+          correctIndex: 0,
+          explanation: 'Alle kernhaltigen Körperzellen präsentieren intrazelluläre Peptide auf MHC-I-Molekülen.'
+        }
+      },
+      uni: {
+        tagline: 'Differenzielle Immunpathologie: TH17/Komplement/Neutrophile (bakteriell) vs. IFN-I/NK/CTL-Achse (viral).',
+        summary:
+          'Die angeborene Erkennung differenziert über subzelluläre PRRs: Oberflächen-TLRs (TLR2/4/5) detektieren bakterielle Lipopeptide, LPS und Flagellin; endosomale TLRs (TLR3/7/8/9) sowie zytosolische Sensoren (RIG-I, MDA5, cGAS-STING) erkennen virale Nukleinsäuren (dsRNA, ssRNA, dsDNA).',
+        howItWorks:
+          'Extrazelluläre Bakterien: Komplementaktivierung (alternativ/Lektin/klassisch) → C3a/C5a (Anaphylatoxine), C3b (Opsonin via CR1), C5b–C9 (MAC); Neutrophile nutzen NADPH-Oxidase (respiratorischer Burst), Myeloperoxidase und NETs; IL-1/IL-6/TNF-α/CXCL8 steuern Entzündung; TH17/TH2/Tfh unterstützen Phagozytose & IgG/IgA-Klassenwechsel. Viren: IRF3/7 → IFN-α/β → JAK-STAT → ISGs (PKR, OAS/RNase L, Mx); fehlendes MHC-I („Missing-self“) aktiviert NK-Zellen; MHC-I-restringierte CD8⁺-CTLs lysieren Zielzellen via Perforin/Granzym B und FasL/Fas; IFN-γ (TH1) potenziert antivirale Immunität.',
+        keyProcesses: [
+          { title: 'Bakterielle Abwehrkaskade', description: 'TLR2/4 → NF-κB → CXCL8 → Neutrophilen-Extravasation (Selektine/Integrine) + C3b-Opsonisierung + Phagozytose & NETosis + IgG/IgA-Antikörper.' },
+          { title: 'Antivirale Abwehrkaskade', description: 'RIG-I/cGAS-STING → IFN-α/β (PKR/RNase L) → NK-Zellen (Missing-self) → Kreuzpräsentation (cDC1) → CD8⁺-CTL-Apoptoseinduktion + neutralisierende Ig.' },
+          { title: 'Klinische Abgrenzung', description: 'Typisch bakteriell: CRP/Procalcitonin stark↑, Neutrophilie, eitriges Exsudat; typisch viral: CRP moderat, Lymphozytose, Interferon-Signatur.' }
+        ],
+        facts: [
+          'Intrazelluläre Bakterien (z. B. Mykobakterien) erfordern ebenfalls eine TH1/IFN-γ-Antwort zur Makrophagenaktivierung (Granulombildung).',
+          'Die Immunevasion von Viren umfasst u. a. Herunterregulation von MHC-I (Herpesviren), antigene Drift/Shift (Influenza) und Interferon-Antagonisten.'
+        ],
+        highlightLabel: 'Klinische Korrelation',
+        highlightText: 'Ein Defekt der NADPH-Oxidase (septische Granulomatose) führt zu schweren bakteriellen/mykotischen Infektionen; Perforin-/MHC-I-Defekte prädisponieren zu lebensbedrohlichen Virusinfektionen.',
+        vocabulary: [
+          { term: 'cGAS-STING / RIG-I', explanation: 'Zytosolische Mustererkennungsrezeptoren für virale DNA bzw. RNA zur Induktion von Typ-I-Interferonen.' },
+          { term: 'NETosis', explanation: 'Freisetzung extrazellulärer Chromatin-Netze mit antimikrobiellen Peptiden durch Neutrophile.' },
+          { term: 'Missing-self-Hypothese', explanation: 'Aktivierung von NK-Zellen, wenn virusbefallene oder Tumorzellen MHC-I herunterregulieren.' }
+        ],
+        quiz: {
+          question: 'Welcher Signalweg wird in Wirtszellen typischerweise durch virale RNA im Zytosol aktiviert, um Typ-I-Interferone zu bilden?',
+          options: ['RIG-I / MDA5 → IRF3/7 → IFN-α/β', 'RAAS-Kaskade', 'Harnstoffzyklus', 'β-Oxidation'],
+          correctIndex: 0,
+          explanation: 'RIG-I und MDA5 erkennen virale RNA-Strukturen im Zytosol und induzieren über MAVS und IRF3/7 die Synthese von IFN-α/β.'
         }
       }
     }

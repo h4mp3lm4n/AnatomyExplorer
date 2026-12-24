@@ -124,12 +124,14 @@ export const LungsPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
               <path d="M192 94 C138 96 108 136 110 198 C110 218 144 224 190 210 Z" fill="url(#plateLungRightGrad)" {...hl('right-lung')} />
               <path d="M114 150 Q152 146 190 158" fill="none" stroke="#6b2e31" strokeWidth="1.5" pointerEvents="none" />
               <path d="M112 182 Q152 176 188 192" fill="none" stroke="#6b2e31" strokeWidth="1.5" pointerEvents="none" />
+              <text x="148" y="132" textAnchor="middle" fill="#4a1d20" fontSize="7.4" fontWeight="800" pointerEvents="none">3 Lappen</text>
             </g>
 
             {/* Left Lung (2 lobes + cardiac notch) */}
             <g transform={`translate(${explode * 52}, 0)`} onClick={() => onSelectPart('left-lung')}>
               <path d="M228 94 C282 96 312 136 310 198 C310 218 276 224 238 210 C248 190 246 164 228 152 Z" fill="url(#plateLungLeftGrad)" {...hl('left-lung')} />
               <path d="M306 154 Q270 162 238 186" fill="none" stroke="#6b2e31" strokeWidth="1.5" pointerEvents="none" />
+              <text x="276" y="132" textAnchor="middle" fill="#4a1d20" fontSize="7.4" fontWeight="800" pointerEvents="none">2 Lappen</text>
             </g>
 
             {/* Alveoli zoom cluster */}
@@ -138,6 +140,7 @@ export const LungsPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
               {[[346, 106], [360, 104], [352, 120], [364, 118]].map(([ax, ay], i) => (
                 <circle key={i} cx={ax} cy={ay} r="8" fill="#2dd4bf" fillOpacity="0.6" stroke="#99f6e4" strokeWidth="1.2" />
               ))}
+              <text x="354" y="148" textAnchor="middle" fill="#2dd4bf" fontSize="7.2" fontWeight="700">Alveolen</text>
             </g>
 
             {/* Diaphragm */}

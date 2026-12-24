@@ -2,19 +2,19 @@ import type { AnimationMeta, BodyRegion, BodySystemMeta, KnowledgeLevel, LayerKe
 
 export const LEVEL_LABELS: Record<KnowledgeLevel, { name: string; short: string; description: string }> = {
   grundschule: {
-    name: 'Grundschule',
-    short: 'Grundschule',
-    description: 'Einfach, bildhaft & mit Alltagsvergleichen erklärt'
+    name: 'Einstieg',
+    short: 'Einstieg',
+    description: 'Anschaulich, leicht verständlich & bildhaft erklärt'
   },
   matura: {
-    name: 'Matura',
-    short: 'Matura',
-    description: 'Oberstufe: Fachbegriffe, Abläufe & Zusammenhänge'
+    name: 'Vertieft',
+    short: 'Vertieft',
+    description: 'Detaillierte Anatomie, Physiologie & Fachbegriffe'
   },
   uni: {
-    name: 'Universität',
-    short: 'Uni',
-    description: 'Terminologia Anatomica, Histologie, Molekularbiologie & Klinik'
+    name: 'Fachwissen',
+    short: 'Fachwissen',
+    description: 'Terminologia Anatomica, Histologie, Biochemie & Klinik'
   }
 };
 
@@ -267,12 +267,12 @@ export const ANIMATION_LIST: AnimationMeta[] = [
   },
   {
     id: 'digestion',
-    title: 'Reise der Nahrung',
+    title: 'Verdauung & Organfunktionen',
     systemId: 'verdauung',
-    relatedOrganIds: ['mundhoehle', 'speiseroehre', 'magen', 'leber', 'duenndarm', 'dickdarm'],
+    relatedOrganIds: ['mundhoehle', 'zunge', 'speiseroehre', 'magen', 'leber', 'gallenblase', 'bauchspeicheldruese', 'duenndarm', 'dickdarm'],
     subtitle: {
-      grundschule: 'Vom ersten Bissen bis zur fertigen Energie',
-      matura: 'Mechanische & enzymatische Verdauungsstationen',
+      grundschule: 'Vom ersten Bissen bis zur fertigen Energie — wähle jedes Organ direkt aus',
+      matura: 'Mechanische & enzymatische Verdauungsstationen im Detail',
       uni: 'Motilität, pH-Milieu, Sekretions- & Resorptionsabschnitte'
     }
   },
@@ -333,13 +333,13 @@ export const ANIMATION_LIST: AnimationMeta[] = [
   },
   {
     id: 'immune',
-    title: 'Immunabwehr in Aktion',
+    title: 'Immunabwehr: Bakteriell vs. Viral',
     systemId: 'immun-lymph',
-    relatedOrganIds: ['knochenmark', 'thymus', 'milz', 'lymphknoten'],
+    relatedOrganIds: ['immunsystem-abwehr', 'knochenmark', 'thymus', 'milz', 'lymphknoten'],
     subtitle: {
-      grundschule: 'Wie Fresszellen und Antikörper Eindringlinge fangen',
-      matura: 'Angeborene vs. spezifische Immunreaktion',
-      uni: 'Phagozytose, MHC-Präsentation, klonale Selektion & Immunglobuline'
+      grundschule: 'Wie dein Körper Bakterien und Viren unterschiedlich besiegt',
+      matura: 'Extrazelluläre (bakterielle) vs. intrazelluläre (virale) Abwehrwege',
+      uni: 'Komplement/Opsonisierung/Ig vs. Interferon/NK/MHC-I/CD8⁺-T-Zellen'
     }
   }
 ];

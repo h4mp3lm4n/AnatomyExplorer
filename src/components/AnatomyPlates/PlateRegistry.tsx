@@ -33,18 +33,24 @@ export const PlateRenderer: React.FC<PlateRendererProps> = ({ plateId, level, or
       return <DigestionPlate level={level} />;
     case 'kidney':
       return <KidneyPlate level={level} />;
-    case 'musculoskeletal':
-      return <MusculoskeletalPlate level={level} />;
+    case 'musculoskeletal': {
+      const isLayerOnly = organId === 'skelettmuskulatur' || organId === 'knochenmark';
+      return <MusculoskeletalPlate level={level} defaultMode={isLayerOnly ? 'layers' : 'skeleton'} />;
+    }
     case 'skin':
       return <SkinPlate level={level} />;
     case 'endocrineImmune': {
-      const isGland =
-        organId === 'nebennieren' ||
-        organId === 'schilddruese' ||
-        organId === 'hypothalamus-hypophyse' ||
-        organId === 'fortpflanzung-w' ||
-        organId === 'fortpflanzung-m';
-      return <EndocrineImmunePlate level={level} defaultMode={isGland ? 'gland' : 'lymph'} />;
+      const mode =
+        organId === 'fortpflanzung-w'
+          ? 'repro-f'
+          : organId === 'fortpflanzung-m'
+          ? 'repro-m'
+          : organId === 'nebennieren' ||
+            organId === 'schilddruese' ||
+            organId === 'hypothalamus-hypophyse'
+          ? 'gland'
+          : 'lymph';
+      return <EndocrineImmunePlate level={level} defaultMode={mode} />;
     }
     default:
       return <HeartPlate level={level} />;

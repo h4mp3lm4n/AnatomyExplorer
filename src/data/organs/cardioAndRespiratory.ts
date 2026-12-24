@@ -60,7 +60,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
           'Die Wand des linken Ventrikels ist rund dreimal dicker als die des rechten, weil er gegen den hohen Widerstand des Körperkreislaufs pumpt.',
           'Die Herzkranzgefäße (Koronararterien) versorgen den Herzmuskel selbst mit Sauerstoff.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Achtung Klassiker: Arterien führen IMMER vom Herzen weg (unabhängig vom O₂-Gehalt!). Die Lungenarterie trägt also O₂-armes Blut.',
         vocabulary: [
           { term: 'Systole / Diastole', explanation: 'Austreibungsphase (Kontraktion) und Füllungsphase (Erschlaffung) des Herzens.' },
@@ -163,7 +163,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
           'Die Aorta verzweigt sich vom Brust- bis zum Bauchraum in Äste für Gehirn, Arme, Leber, Darm, Nieren und Beine.',
           'Der Blutdruck sinkt auf dem Weg von der Aorta in die Kapillaren stark ab.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Hagen-Poiseuille-Gesetz: Halbiert sich der Radius einer Arteriole, steigt der Strömungswiderstand auf das 16-Fache (r⁴)!',
         vocabulary: [
           { term: 'Windkesseleffekt', explanation: 'Elastische Zwischenspeicherung von Druckenergie in der Aortenwand.' },
@@ -266,7 +266,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
           'Obere und untere Hohlvene (Vena cava superior & inferior) münden direkt in den rechten Vorhof.',
           'Schließen Venenklappen nicht mehr dicht, können sich Krampfadern (Varizen) bilden.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Blut wird von oberflächlichen Venen über Perforansvenen in die tiefen Begleitvenen geleitet – dort wirkt die Muskelpumpe besonders effizient.',
         vocabulary: [
           { term: 'Kapazitätsgefäße', explanation: 'Stark dehnbare Venen, die ~65–70 % des Gesamtblutvolumens fassen.' },
@@ -369,7 +369,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
           'Erythrozyten haben beim Menschen keinen Zellkern und leben im Schnitt 120 Tage.',
           'Pro Tag baut das Knochenmark rund 200 Milliarden neue rote Blutkörperchen nach.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Blutgruppe 0 (Rh−) gilt bei Erythrozytenkonzentraten als Universalspender; AB (Rh+) als Universalempfänger.',
         vocabulary: [
           { term: 'Hämatokrit', explanation: 'Volumenanteil der Blutzellen (vor allem Erythrozyten) am Gesamtblut (~42–47 %).' },
@@ -472,7 +472,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
           'Beim Neugeborenen liegt der Kehlkopf so hoch, dass es gleichzeitig trinken und durch die Nase atmen kann.',
           'Der Schluckreflex wird zentral in der Medulla oblongata koordiniert.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Während der pharyngealen Schluckphase wird die Atmung reflektorisch kurz gestoppt (Schluckapnoe).',
         vocabulary: [
           { term: 'Epiglottis', explanation: 'Kehldeckel aus elastischem Knorpel, der den Kehlkopf beim Schlucken abdichtet.' },
@@ -575,7 +575,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
           'Beim Husten kann die Luft kurzzeitig Geschwindigkeiten von über 100 km/h durch die Stimmritze erreichen.',
           'Der Ringknorpel ist der einzige vollständig geschlossene Knorpelring der gesamten Atemwege.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Während der Einatmung werden die Stimmlippen weit auseinandergezogen (M. cricoarytenoideus posterior = einziger Stimmritzenöffner).',
         vocabulary: [
           { term: 'Glottis', explanation: 'Stimmapparat aus Stimmlippen und dazwischenliegender Stimmritze.' },
@@ -678,7 +678,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
           'Der rechte Hauptbronchus ist steiler, kürzer und weiter – verschluckte Fremdkörper landen daher meist rechts.',
           'Bei Asthma verkrampft sich die glatte Muskulatur der Bronchiolen und die Schleimhaut schwillt an.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Anatomischer Totraum ≈ 2 ml/kg Körpergewicht (ca. 150 ml). Ein zu flaches Atmen bewegt fast nur Totraumluft!',
         vocabulary: [
           { term: 'Bifurcatio tracheae', explanation: 'Gabelung der Luftröhre auf Höhe Th4/Th5 in rechten und linken Hauptbronchus.' },
@@ -781,7 +781,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
           'CO₂ diffundiert im Gewebe etwa 20-mal besser durch die Membran als O₂.',
           'Die Vitalkapazität beträgt bei Erwachsenen rund 3,5–5 Liter (Atemzugvolumen in Ruhe ca. 0,5 L).'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Drei Faktoren machen die Alveolardiffusion extrem effizient: riesige Fläche (~100 m²), winzige Diffusionsstrecke (< 1 µm) und steiles Partialdruckgefälle.',
         vocabulary: [
           { term: 'Alveolen', explanation: 'Von Kapillarnetzen umsponnene Lungenbläschen als Ort der äußeren Atmung.' },
@@ -884,7 +884,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
           'Die rechte Zwerchfellkuppel steht durch die darunterliegende Leber etwa 1–2 cm höher als die linke.',
           'Der Nerv des Zwerchfells (N. phrenicus) stammt hoch aus dem Halsmark (C3–C5).'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Atemmechanik folgt dem Boyle-Mariotte-Gesetz (p · V = konstant): größeres Volumen im Brustkorb = geringerer Druck = Einatmung!',
         vocabulary: [
           { term: 'Inspiration / Exspiration', explanation: 'Einatmung (Unterdruck) und Ausatmung (Überdruck).' },

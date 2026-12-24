@@ -125,23 +125,27 @@ export const DigestionPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) =
             <g transform={`translate(${-explode * 48}, ${-explode * 18})`} onClick={() => onSelectPart('liver')}>
               <path d="M108 66 Q164 52 204 72 Q196 108 134 128 Q102 106 108 66 Z" fill="url(#plateLiverGrad)" {...hl('liver')} />
               <line x1="168" y1="62" x2="160" y2="114" stroke="#f5d0c5" strokeWidth="1.8" opacity="0.6" pointerEvents="none" />
+              <text x="144" y="92" textAnchor="middle" fill="#fee2e2" fontSize="8" fontWeight="800" pointerEvents="none">Leber</text>
             </g>
 
             {/* Gallbladder */}
             <g transform={`translate(${-explode * 30}, ${explode * 6})`} onClick={() => onSelectPart('gallbladder')}>
               <ellipse cx="166" cy="126" rx="9" ry="15" fill="#22a559" {...hl('gallbladder')} />
               <path d="M172 134 L198 156" fill="none" stroke="#16a34a" strokeWidth="3.2" pointerEvents="none" />
+              <text x="128" y="138" textAnchor="end" fill="#4ade80" fontSize="7.2" fontWeight="700">Gallenblase</text>
             </g>
 
             {/* Stomach */}
             <g transform={`translate(${explode * 40}, ${-explode * 16})`} onClick={() => onSelectPart('stomach')}>
               <path d="M222 72 C272 62 300 94 282 132 C264 156 218 152 208 128 C230 120 238 92 222 72 Z" fill="url(#plateStomachGrad)" {...hl('stomach')} />
+              <text x="256" y="114" textAnchor="middle" fill="#fff" fontSize="8" fontWeight="800" pointerEvents="none">Magen</text>
             </g>
 
             {/* Pancreas */}
             <g transform={`translate(${explode * 10}, ${explode * 4})`} onClick={() => onSelectPart('pancreas')}>
               <path d="M188 144 Q228 130 274 140 Q270 156 226 154 Q188 158 188 144 Z" fill="#e5b869" {...hl('pancreas')} />
               <line x1="194" y1="147" x2="266" y2="145" stroke="#fef3c7" strokeWidth="1.6" strokeDasharray="3 2" pointerEvents="none" />
+              <text x="298" y="150" fill="#fbbf24" fontSize="7.2" fontWeight="700">Pankreas</text>
             </g>
 
             {/* Large intestine (haustrated frame) */}

@@ -60,7 +60,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
           'Zahnkaries entsteht, wenn Bakterien (z. B. Streptococcus mutans) Zucker zu Säuren vergären, die den Zahnschmelz entkalken.',
           'Der Mensch hat ein heterodontes Gebiss mit Schneide-, Eck-, Vormahl- und Mahlzähnen.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Zahnformel eines Erwachsenen pro Quadrant: 2 Schneidezähne – 1 Eckzahn – 2 Prämolaren – 3 Molaren (2-1-2-3 × 4 = 32).',
         vocabulary: [
           { term: 'α-Amylase (Ptyalin)', explanation: 'Verdauungsenzym im Speichel zur Spaltung von Stärke in Maltose.' },
@@ -155,15 +155,15 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
         howItWorks:
           'Hinter dem Bolus kontrahiert die Ringmuskulatur, während sich die Längsmuskulatur vor dem Bolus zusammenzieht und den Weg weitet (Peristaltik). Der untere Ösophagussphinkter schützt vor aggressivem Magensaft-Reflux.',
         keyProcesses: [
-          { title: 'Drei physiologische Engstellen', description: 'Obere Ringknorpelenge, mittlere Aorten-/Bronchialenge und untere Zwerchfellenge.' },
-          { title: 'Peristaltik', description: 'Koordinierte Kontraktionswelle befördert feste Nahrung in ca. 5–8 Sekunden in den Magen.' },
-          { title: 'Refluxschutz', description: 'Unterer Ösophagussphinkter + Zwerchfellschlinge verhindern Sodbrennen.' }
+          { title: '1. Orale Phase (willkürlich)', description: 'Die Zunge presst den geformten Bolus gegen den harten Gaumen und schiebt ihn nach hinten in den Rachen.' },
+          { title: '2. Pharyngeale Phase (Reflex)', description: 'Gaumensegel schließt den Nasenrachen, Kehldeckel (Epiglottis) kippt über den Kehlkopf – die Atmung pausiert kurz.' },
+          { title: '3. Ösophageale Phase (Peristaltik)', description: 'Primäre Kontraktionswelle (Ring- & Längsmuskulatur) schiebt den Bolus in 4–8 s durch den UÖS in den Magen.' }
         ],
         facts: [
           'Die Innenschicht besitzt ein robustes mehrschichtiges unverhorntes Plattenepithel zum Schutz vor mechanischer Reibung.',
           'Steigt Magensäure zurück nach oben, entsteht das typische brennende Gefühl von Sodbrennen.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Wandschichten des gesamten Verdauungstraktes (von innen nach außen): Mukosa → Submukosa → Muskularis (Ring-/Längs-) → Adventitia/Serosa.',
         vocabulary: [
           { term: 'Peristaltik', explanation: 'Propulsive Kontraktionswellen der Wandmuskulatur.' },
@@ -266,7 +266,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
           'Das Bakterium Helicobacter pylori überlebt die Magensäure dank des Enzyms Urease und kann Magengeschwüre verursachen.',
           'Der Magen selbst resorbiert kaum Nährstoffe (Ausnahmen: wenig Wasser, Alkohol).'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Merke die 3 Zelltypen der Magendrüse: Nebenzellen (Schleim/HCO₃⁻), Hauptzellen (Pepsinogen), Belegzellen (HCl & Intrinsic Factor).',
         vocabulary: [
           { term: 'Chymus', explanation: 'Saurer, fein durchmischter Speisebrei am Magenausgang.' },
@@ -361,15 +361,15 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
         howItWorks:
           'In den sechseckigen Leberläppchen verarbeiten Hepatozyten Nährstoffe: Sie regulieren den Blutzucker (Glykogenaufbau/-abbau), bauen Proteine (Albumin, Gerinnungsfaktoren), produzieren Galle zur Fettemulgierung und entgiften Ammoniak im Harnstoffzyklus.',
         keyProcesses: [
-          { title: 'Stoffwechselzentrale', description: 'Glykogenese, Glykogenolyse, Glukoneogenese, Lipoprotein- und Harnstoffsynthese.' },
-          { title: 'Gallenproduktion', description: 'Gallensäuren emulgieren Nahrungsfette im Dünndarm zu Mizellen.' },
-          { title: 'Biotransformation', description: 'Abbau von Medikamenten, Alkohol und Bilirubin aus alten Erythrozyten.' }
+          { title: 'Läppchen-Architektur', description: 'Sechseckige Leberläppchen filtern Blut von außen (Glisson-Trias: Pfortader + Leberarterie) nach innen zur Zentralvene.' },
+          { title: 'Stoffwechsel & Synthese', description: 'Glykogenese, Glykogenolyse, Glukoneogenese, Plasmaprotein- (Albumin, Gerinnung) und Harnstoffsynthese.' },
+          { title: 'Gallenbildung & Entgiftung', description: 'Gallensäuren emulgieren Fette zu Mizellen; CYP450-Enzyme bauen Alkohol, Medikamente und Bilirubin ab.' }
         ],
         facts: [
           'Rund 75 % des Blutes in der Leber stammen aus der nährstoffreichen Pfortader, ~25 % aus der A. hepatica.',
           'Die Leber speichert Eisen, Kupfer, Vitamin A, D, E, K und Vitamin B₁₂.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Funktionskette: Hämoglobin-Abbau → Bilirubin → Konjugation in der Leber → Ausscheidung über Galle in den Darm (braune Stuhlfarbe).',
         vocabulary: [
           { term: 'Vena portae', explanation: 'Pfortader, die nährstoffreiches Venenblut aus dem Verdauungstrakt zur Leber bringt.' },
@@ -472,7 +472,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
           'Ungleichgewichte zwischen Cholesterin und Gallensäuren können zur Bildung von Gallensteinen (Cholelithiasis) führen.',
           'Galle enthält keine Verdauungsenzyme, sondern Gallensäuren, Phospholipide, Cholesterin und Bilirubin.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Wichtig: Galle enthält KEINE Enzyme! Ihre Wirkung ist rein physikalisch (Oberflächenvergrößerung durch Emulgierung).',
         vocabulary: [
           { term: 'Cholezystokinin (CCK)', explanation: 'Gewebshormon, das Gallenblasenkontraktion und Pankreasenzymabgabe auslöst.' },
@@ -575,7 +575,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
           'Proteasen werden als inaktive Vorstufen (Zymogene) produziert, damit sich das Pankreas nicht selbst verdaut!',
           'Typ-1-Diabetes ist eine Autoimmunerkrankung gegen die insulinproduzierenden β-Zellen.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Antagonismus: Insulin senkt den Blutzucker (Normalbereich nüchtern ~70–100 mg/dL); Glukagon, Adrenalin und Cortisol erhöhen ihn.',
         vocabulary: [
           { term: 'Langerhans-Inseln', explanation: 'Endokrine Zellhaufen für Insulin (β-Zellen) und Glukagon (α-Zellen).' },
@@ -678,7 +678,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
           'Rund 8–9 Liter Flüssigkeit (Trinkwasser + Verdauungssäfte) passieren pro Tag den Dünndarm; ~80 % werden schon hier rückresorbiert.',
           'Die Epithelzellen der Darmschleimhaut erneuern sich komplett alle 3–5 Tage.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Wichtig: Zucker & Aminosäuren → Pfortaderblut; langkettige Fette → Lymphe (Chylomikronen über Ductus thoracicus ins Venenblut).',
         vocabulary: [
           { term: 'Mikrovilli', explanation: 'Winzige Membranausstülpungen (Bürstensaum) auf jeder Enterozyten-Zelle.' },
@@ -781,7 +781,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
           'Typische äußere Merkmale des Colons sind drei Längsmuskelstreifen (Tänien), Ausbuchtungen (Haustren) und Fettanhängsel.',
           'Die Appendix vermiformis liegt meist am McBurney-Punkt im rechten Unterbauch.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Strukturvergleich: Dünndarm = Zotten + Krypten; Dickdarm = KEINE Zotten, dafür tiefe, becherzellreiche Krypten!',
         vocabulary: [
           { term: 'Mikrobiom', explanation: 'Gesamtheit der Mikroorganismen im Darm (v. a. Firmicutes & Bacteroidetes).' },
@@ -884,7 +884,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
           'Rund 20–25 % des gesamten Herzzeitvolumens fließen durch die kleinen Nieren (nur ~300 g Gesamtgewicht).',
           'Die rechte Niere steht wegen der Leber etwa 1–2 cm tiefer als die linke.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Drei zentrale Nierenhormone: Renin (Blutdruck↑ über RAAS), Erythropoetin/EPO (Erythrozyten↑) und Calcitriol (aktives Vitamin D).',
         vocabulary: [
           { term: 'Primärharn', explanation: 'Zell- und proteinfreies Filtrat im Glomerulus (~180 L/Tag).' },
@@ -984,7 +984,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
         facts: [
           'Nierensteine bleiben typischerweise an einer der drei engen Stellen stecken und lösen starke Kolikschmerzen aus.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Nicht verwechseln: Ureter = Harnleiter (Niere → Blase, paarig); Urethra = Harnröhre (Blase → außen, unpaar)!',
         vocabulary: [
           { term: 'Urothel', explanation: 'Dehnbare, wasserdichte Übergangsschleimhaut der ableitenden Harnwege.' },
@@ -1085,7 +1085,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
           'Die kürzere Harnröhre erklärt, warum Frauen statistisch häufiger an Harnwegsinfekten (Zystitis) erkranken.',
           'Bei vollständiger Füllung steigt die Blase über den Schambeinrand nach oben.'
         ],
-        highlightLabel: 'Prüfungswissen',
+        highlightLabel: 'Vertiefender Zusammenhang',
         highlightText: 'Autonome Steuerung: Sympathikus = Speichern; Parasympathikus = Entleeren (Miktion). Äußerer Sphinkter = somatisch/willkürlich!',
         vocabulary: [
           { term: 'M. detrusor vesicae', explanation: 'Dreischichtiger, netzförmiger Blasenaustreibemuskel.' },
