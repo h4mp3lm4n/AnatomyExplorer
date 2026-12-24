@@ -1,9 +1,47 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import type { KnowledgeLevel } from '../../types/anatomy';
 
 interface Props {
   level: KnowledgeLevel;
+}
+
+/** Smooth asymmetric Gaussian helper for realistic Lead-II ECG synthesis */
+function ecgVoltage(p: number): number {
+  const g = (c: number, w: number, a: number) => a * Math.exp(-Math.pow((p - c) / w, 2));
+  // P-wave (atrial depolarization, ~0.09 s, rounded)
+  const P = g(0.16, 0.036, 0.14);
+  // Flat isoelectric PR-segment (AV-node delay ~0.16 s)
+  // Sharp QRS complex (~0.09 s total)
+  const Q = g(0.285, 0.009, -0.11);
+  const R = g(0.305, 0.011, 1.0);
+  const S = g(0.326, 0.011, -0.25);
+  // Flat ST-segment (ventricular plateau)
+  // Asymmetric T-wave (slower upslope, steeper downslope)
+  const dt = p - 0.54;
+  const tWidth = dt < 0 ? 0.068 : 0.044;
+  const T = 0.30 * Math.exp(-Math.pow(dt / tWidth, 2));
+  return P + Q + R + S + T;
+}
+
+/** Realistic Left Ventricular pressure (0–120 mmHg) synced to ECG phase 0..1 */
+function lvPressure(p: number): number {
+  if (p < 0.14) return 6; // passive filling
+  if (p < 0.24) return 6 + 6 * Math.sin(((p - 0.14) / 0.10) * Math.PI); // atrial kick
+  if (p < 0.30) return 6;
+  if (p < 0.35) return 6 + ((p - 0.30) / 0.05) * 76; // isovolumetric contraction (S1!)
+  if (p < 0.57) return 82 + 38 * Math.sin(((p - 0.35) / 0.22) * Math.PI); // systolic ejection
+  if (p < 0.64) return 88 * Math.pow(1 - (p - 0.57) / 0.07, 1.6); // isovolumetric relaxation (S2!)
+  return 6;
+}
+
+/** Realistic Aortic pressure (80–120 mmHg) with authentic dicrotic notch at S2 */
+function aorticPressure(p: number): number {
+  if (p < 0.35) return 80 + (1 - p / 0.35) * 14; // diastolic runoff
+  if (p < 0.57) return 80 + 40 * Math.sin(((p - 0.35) / 0.22) * Math.PI); // systolic rise
+  if (p < 0.60) return 96 - ((p - 0.57) / 0.03) * 8; // drop to dicrotic notch
+  if (p < 0.64) return 88 + Math.sin(((p - 0.60) / 0.04) * Math.PI) * 5.5; // dicrotic rebound (valve snap!)
+  return 94 - ((p - 0.64) / 0.36) * 14; // exponential diastolic decay
 }
 
 export const HeartAnimation: React.FC<Props> = ({ level }) => {
@@ -16,7 +54,7 @@ export const HeartAnimation: React.FC<Props> = ({ level }) => {
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      const dt = (now - last) / 1000;
+      const dt = Math.max(0, (now - last) / 1000);
       last = now;
       setPhase((p) => (p + dt * (bpm / 60)) % 1);
       raf = requestAnimationFrame(tick);
@@ -25,186 +63,271 @@ export const HeartAnimation: React.FC<Props> = ({ level }) => {
     return () => cancelAnimationFrame(raf);
   }, [bpm, playing]);
 
-  const atriumContract = phase > 0.05 && phase < 0.22;
-  const ventricleContract = phase > 0.25 && phase < 0.55;
-  const aScale = atriumContract ? 0.91 : 1.03;
-  const vScale = ventricleContract ? 0.89 : 1.04;
-  const avValvesOpen = !ventricleContract;
-  const semiValvesOpen = ventricleContract;
+  // Precompute clinical Lead-II ECG (2 full beats across x=16..384)
+  const ecgPath = useMemo(() => {
+    const pts: string[] = [];
+    for (let i = 0; i <= 260; i++) {
+      const t = i / 260;
+      const x = 16 + t * 368;
+      const beatP = (t * 2) % 1;
+      const y = 66 - ecgVoltage(beatP) * 44;
+      pts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+    return pts.join(' ');
+  }, []);
 
-  const beatPhaseName =
+  // Precompute Wiggers LV + Aortic pressure curves (2 beats)
+  const { lvPath, aoPath } = useMemo(() => {
+    const lv: string[] = [];
+    const ao: string[] = [];
+    for (let i = 0; i <= 260; i++) {
+      const t = i / 260;
+      const x = 16 + t * 368;
+      const beatP = (t * 2) % 1;
+      const lvy = 84 - (lvPressure(beatP) / 130) * 68;
+      const aoy = 84 - (aorticPressure(beatP) / 130) * 68;
+      lv.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${lvy.toFixed(1)}`);
+      ao.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${aoy.toFixed(1)}`);
+    }
+    return { lvPath: lv.join(' '), aoPath: ao.join(' ') };
+  }, []);
+
+  const cursorX = 16 + (phase * 0.5) * 368;
+  const atriumContract = phase >= 0.14 && phase <= 0.25;
+  const isoContract = phase >= 0.30 && phase < 0.35;
+  const ejection = phase >= 0.35 && phase < 0.57;
+  const isoRelax = phase >= 0.57 && phase < 0.64;
+  const avValvesOpen = !isoContract && !ejection && !isoRelax;
+  const semiValvesOpen = ejection;
+  const s1Active = phase >= 0.29 && phase <= 0.35;
+  const s2Active = phase >= 0.56 && phase <= 0.62;
+
+  const vScale = isoContract || ejection ? 0.91 : 1.02;
+  const aScale = atriumContract ? 0.92 : 1.02;
+
+  // Conduction system spark progression
+  const saFire = phase >= 0.08 && phase < 0.17;
+  const avFire = phase >= 0.18 && phase < 0.28;
+  const hisFire = phase >= 0.28 && phase < 0.32;
+  const purkFire = phase >= 0.30 && phase < 0.38;
+
+  const phaseLabel =
     level === 'grundschule'
-      ? ventricleContract
-        ? 'Auspressen! (Blut geht auf Reise)'
+      ? ejection
+        ? 'Auspressen! (Blut fließt los)'
         : atriumContract
-        ? 'Kammern füllen sich!'
-        : 'Kurze Pause & Auftanken'
-      : ventricleContract
-      ? 'Systole (Austreibungsphase)'
+        ? 'Vorhöfe drücken nach'
+        : s1Active
+        ? 'BUM! (Segelklappen zu)'
+        : s2Active
+        ? 'TACK! (Taschenklappen zu)'
+        : 'Entspannen & Füllen'
+      : isoContract
+      ? 'Anspannungsphase (isovolumetrisch · S1 „Lub“)'
+      : ejection
+      ? 'Austreibungsphase (Systole · Aortenklappe offen)'
+      : isoRelax
+      ? 'Entspannungsphase (isovolumetrisch · S2 „Dub“)'
       : atriumContract
-      ? 'Vorhofsystole (Restfüllung)'
-      : 'Diastole (Füllungsphase)';
+      ? 'Vorhofsystole (P-Welle · Restfüllung)'
+      : 'Füllungsphase (Diastole · AV-Klappen offen)';
 
-  const flowDur = `${Math.max(0.5, 60 / bpm).toFixed(2)}s`;
-
-  // Simple ECG path synced to phase
-  const ecgX = 20 + phase * 320;
+  const flowDur = `${Math.max(0.45, 60 / bpm).toFixed(2)}s`;
 
   return (
     <div className="sim-card">
       <div className="sim-header">
         <div>
-          <h4>{level === 'grundschule' ? 'Die lebendige Herz-Pumpe' : level === 'matura' ? 'Herzzyklus, Klappen & EKG' : 'Hämodynamik & Erregungsleitung'}</h4>
-          <span>{beatPhaseName}</span>
+          <h4>
+            {level === 'grundschule'
+              ? 'Anatomisches Herz & Herzschlag'
+              : level === 'matura'
+              ? 'Herzzyklus, Ableitung II (EKG) & Klappen'
+              : 'Hämodynamik: Erregungsleitung, EKG & Wiggers-Diagramm'}
+          </h4>
+          <span>{phaseLabel}</span>
         </div>
-        <strong style={{ fontFamily: 'var(--font-mono)', color: '#f87171', fontSize: '0.95rem' }}>{bpm} BPM</strong>
+        <strong style={{ fontFamily: 'var(--font-mono)', color: '#f87171', fontSize: '0.96rem' }}>
+          {bpm} BPM {s1Active ? '· S1!' : s2Active ? '· S2!' : ''}
+        </strong>
       </div>
 
-      <div className="sim-stage">
-        <svg viewBox="0 0 360 230" role="img" aria-label="Interaktive Herz-Animation">
-          {/* Blood flow pathways */}
-          <path d="M56 176 L56 64 Q56 42 82 42 L134 42" fill="none" stroke="#3b82f6" strokeWidth="10" strokeLinecap="round" opacity="0.28" />
-          <path
-            d="M56 176 L56 64 Q56 42 82 42 L134 42"
-            fill="none"
-            stroke="#60a5fa"
-            strokeWidth="4"
-            strokeDasharray="6 10"
-            className={playing ? 'flow-line' : ''}
-            style={{ animationDuration: flowDur }}
-          />
-          <path d="M134 42 L134 80" fill="none" stroke="#3b82f6" strokeWidth="6" />
+      {/* Anatomically Accurate Textbook Heart Cross-Section */}
+      <div className="sim-stage" style={{ padding: '6px' }}>
+        <svg viewBox="0 0 380 250" role="img" aria-label="Anatomischer Herz-Querschnitt mit Erregungsleitungssystem">
+          <defs>
+            <linearGradient id="myoWall" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#c93b44" />
+              <stop offset="100%" stopColor="#6b1118" />
+            </linearGradient>
+            <linearGradient id="rvWall" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#8c232a" />
+              <stop offset="100%" stopColor="#4f0d13" />
+            </linearGradient>
+            <linearGradient id="aortaG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#ef4444" />
+              <stop offset="100%" stopColor="#991b1b" />
+            </linearGradient>
+            <linearGradient id="vcG" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#3b82f6" />
+              <stop offset="100%" stopColor="#1e3a8a" />
+            </linearGradient>
+          </defs>
 
-          {/* To lungs (top center-left) */}
-          <path d="M148 112 L148 24 L95 24" fill="none" stroke="#38bdf8" strokeWidth="8" strokeLinecap="round" opacity="0.35" />
-          {/* From lungs (oxygenated) */}
-          <path d="M265 24 L216 24 L216 80" fill="none" stroke="#ef4444" strokeWidth="8" strokeLinecap="round" opacity="0.35" />
-          <path
-            d="M265 24 L216 24 L216 80"
-            fill="none"
-            stroke="#f87171"
-            strokeWidth="4"
-            strokeDasharray="6 10"
-            className={playing ? 'flow-line' : ''}
-            style={{ animationDuration: flowDur }}
-          />
+          {/* Superior & Inferior Vena Cava */}
+          <rect x="86" y="16" width="28" height="72" rx="6" fill="url(#vcG)" />
+          <rect x="88" y="164" width="26" height="62" rx="6" fill="url(#vcG)" />
+          <text x="16" y="34" fill="#93c5fd" fontSize="8.5" fontWeight="700">V. cava sup.</text>
+          <text x="16" y="218" fill="#93c5fd" fontSize="8.5" fontWeight="700">V. cava inf.</text>
 
-          {/* Aorta out to body */}
-          <path d="M204 114 Q204 42 254 42 L306 42 Q320 42 320 64 L320 176" fill="none" stroke="#ef4444" strokeWidth="10" strokeLinecap="round" opacity="0.28" />
-          <path
-            d="M204 114 Q204 42 254 42 L306 42 Q320 42 320 64 L320 176"
-            fill="none"
-            stroke="#fca5a5"
-            strokeWidth="4"
-            strokeDasharray="6 10"
-            className={playing ? 'flow-line' : ''}
-            style={{ animationDuration: flowDur }}
-          />
+          {/* Aortic Arch + 3 Supra-aortic branches */}
+          <path d="M188 106 C188 30 246 22 252 64 L250 112" fill="none" stroke="url(#aortaG)" strokeWidth="24" strokeLinecap="round" />
+          <line x1="204" y1="42" x2="196" y2="12" stroke="#dc2626" strokeWidth="9" strokeLinecap="round" />
+          <line x1="222" y1="36" x2="222" y2="10" stroke="#dc2626" strokeWidth="8" strokeLinecap="round" />
+          <line x1="240" y1="40" x2="248" y2="12" stroke="#dc2626" strokeWidth="8" strokeLinecap="round" />
+          <text x="278" y="32" fill="#fca5a5" fontSize="8.5" fontWeight="700">Arcus aortae</text>
 
-          {/* Heart Outer Frame */}
-          <g>
-            {/* Right Atrium (viewer left) */}
-            <g transform={`translate(136 92) scale(${aScale}) translate(-136 -92)`} style={{ transition: 'transform 0.12s ease' }}>
-              <rect x="112" y="70" width="54" height="44" rx="18" fill="#2563eb" stroke="#93c5fd" strokeWidth="2.5" />
-              <text x="139" y="96" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700">
-                {level === 'grundschule' ? 'Re. Vorhof' : 'RA'}
-              </text>
+          {/* Pulmonary Trunk bifurcating */}
+          <path d="M172 114 C172 78 216 66 286 78" fill="none" stroke="#3b82f6" strokeWidth="16" strokeLinecap="round" />
+          <path d="M172 80 L118 76" fill="none" stroke="#2563eb" strokeWidth="12" strokeLinecap="round" />
+
+          {/* Pulmonary Veins (oxygenated entering Left Atrium) */}
+          <path d="M274 96 L318 92 M276 112 L318 114" stroke="#ef4444" strokeWidth="9" strokeLinecap="round" />
+          <text x="322" y="106" fill="#fca5a5" fontSize="8" fontWeight="700">Vv. pulm.</text>
+
+          {/* Outer Myocardial Pear/Cone Silhouette */}
+          <g transform={`translate(194 152) scale(${vScale}) translate(-194 -152)`} style={{ transition: 'transform 0.1s ease-out' }}>
+            <path
+              d="M114 96 C92 128 108 188 152 214 C196 238 256 234 272 198 C292 152 288 106 254 90 C220 74 148 76 114 96 Z"
+              fill="url(#myoWall)"
+              stroke="#450a0a"
+              strokeWidth="2.5"
+            />
+
+            {/* Right Atrium cavity (viewer left) */}
+            <g transform={`translate(134 114) scale(${aScale}) translate(-134 -114)`}>
+              <path d="M114 102 C118 88 156 90 160 118 C160 132 134 138 116 128 Z" fill="#1e40af" stroke="#60a5fa" strokeWidth="1.2" />
             </g>
 
-            {/* Left Atrium (viewer right) */}
-            <g transform={`translate(224 92) scale(${aScale}) translate(-224 -92)`} style={{ transition: 'transform 0.12s ease' }}>
-              <rect x="194" y="70" width="54" height="44" rx="18" fill="#dc2626" stroke="#fca5a5" strokeWidth="2.5" />
-              <text x="221" y="96" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700">
-                {level === 'grundschule' ? 'Li. Vorhof' : 'LA'}
-              </text>
+            {/* Left Atrium cavity (viewer right) */}
+            <g transform={`translate(244 112) scale(${aScale}) translate(-244 -112)`}>
+              <path d="M216 106 C222 88 266 90 268 116 C266 130 232 136 216 124 Z" fill="#b91c1c" stroke="#fca5a5" strokeWidth="1.2" />
             </g>
 
-            {/* Right Ventricle */}
-            <g transform={`translate(142 152) scale(${vScale}) translate(-142 -152)`} style={{ transition: 'transform 0.12s ease' }}>
-              <path d="M110 120 L174 120 L174 182 Q142 198 118 176 Z" fill="#1d4ed8" stroke="#93c5fd" strokeWidth="2.5" />
-              <text x="144" y="156" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700">
-                {level === 'grundschule' ? 'Re. Kammer' : 'RV'}
-              </text>
+            {/* Right Ventricle cavity (thinner wall) */}
+            <path d="M126 136 L180 138 C184 176 172 204 154 202 C132 198 120 166 126 136 Z" fill="#1d4ed8" stroke="#60a5fa" strokeWidth="1.2" />
+
+            {/* Left Ventricle cavity (surrounded by 3× thicker myocardium!) */}
+            <path d="M212 138 L250 136 C256 168 248 202 232 204 C214 204 208 176 212 138 Z" fill="#991b1b" stroke="#fca5a5" strokeWidth="1.2" />
+
+            {/* Muscular Interventricular Septum */}
+            <path d="M180 134 L212 134 L208 214 Q196 220 184 212 Z" fill="url(#rvWall)" />
+
+            {/* Animated Tricuspid & Mitral Valve Leaflets + Chordae Tendineae */}
+            <g stroke="#fde68a" strokeWidth="2.4" strokeLinecap="round">
+              <line x1="128" y1="136" x2={avValvesOpen ? 140 : 152} y2={avValvesOpen ? 152 : 138} />
+              <line x1="176" y1="136" x2={avValvesOpen ? 164 : 154} y2={avValvesOpen ? 152 : 138} />
+              <line x1="212" y1="136" x2={avValvesOpen ? 222 : 231} y2={avValvesOpen ? 152 : 138} />
+              <line x1="248" y1="136" x2={avValvesOpen ? 240 : 233} y2={avValvesOpen ? 152 : 138} />
+            </g>
+            {/* Chordae Tendineae */}
+            <g stroke="#fef3c7" strokeWidth="0.9" opacity="0.72">
+              <line x1={avValvesOpen ? 140 : 152} y1={avValvesOpen ? 152 : 138} x2="142" y2="188" />
+              <line x1={avValvesOpen ? 240 : 233} y1={avValvesOpen ? 152 : 138} x2="244" y2="188" />
             </g>
 
-            {/* Left Ventricle (thicker wall) */}
-            <g transform={`translate(216 152) scale(${vScale}) translate(-216 -152)`} style={{ transition: 'transform 0.12s ease' }}>
-              <path d="M186 120 L252 120 L240 184 Q206 206 186 184 Z" fill="#b91c1c" stroke="#fca5a5" strokeWidth="4.2" />
-              <text x="216" y="156" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700">
-                {level === 'grundschule' ? 'Li. Kammer' : 'LV'}
-              </text>
-            </g>
+            {/* Semilunar Valve indicators */}
+            <rect x="164" y="106" width="16" height="5" rx="2.5" fill={semiValvesOpen ? '#facc15' : '#475569'} />
+            <rect x="190" y="106" width="16" height="5" rx="2.5" fill={semiValvesOpen ? '#facc15' : '#475569'} />
 
-            {/* Septum */}
-            <rect x="176" y="72" width="8" height="114" rx="4" fill="#9f1239" />
+            {/* Epicardial fat/blood flow dash in LV/RV */}
+            {ejection && (
+              <>
+                <line x1="154" y1="176" x2="170" y2="108" stroke="#93c5fd" strokeWidth="3.5" strokeDasharray="5 6" className="flow-line" style={{ animationDuration: flowDur }} />
+                <line x1="230" y1="176" x2="200" y2="108" stroke="#fecaca" strokeWidth="3.5" strokeDasharray="5 6" className="flow-line" style={{ animationDuration: flowDur }} />
+              </>
+            )}
 
-            {/* AV Valves */}
-            <line x1="122" y1="118" x2={avValvesOpen ? 132 : 142} y2={avValvesOpen ? 128 : 118} stroke="#fef08a" strokeWidth="3.2" strokeLinecap="round" />
-            <line x1="164" y1="118" x2={avValvesOpen ? 154 : 144} y2={avValvesOpen ? 128 : 118} stroke="#fef08a" strokeWidth="3.2" strokeLinecap="round" />
-            <line x1="196" y1="118" x2={avValvesOpen ? 206 : 216} y2={avValvesOpen ? 128 : 118} stroke="#fef08a" strokeWidth="3.2" strokeLinecap="round" />
-            <line x1="238" y1="118" x2={avValvesOpen ? 228 : 218} y2={avValvesOpen ? 128 : 118} stroke="#fef08a" strokeWidth="3.2" strokeLinecap="round" />
+            {/* === CONDUCTION SYSTEM (Erregungsleitungssystem) === */}
+            <circle cx="122" cy="100" r={saFire ? 7 : 4.5} fill={saFire ? '#fef08a' : '#facc15'} opacity={saFire ? 1 : 0.65} />
+            <circle cx="176" cy="130" r={avFire ? 6.5 : 4} fill={avFire ? '#fef08a' : '#f59e0b'} opacity={avFire ? 1 : 0.65} />
+            <path d="M122 100 Q152 106 176 130" fill="none" stroke={saFire || avFire ? '#fef08a' : '#facc15'} strokeWidth="1.8" opacity="0.8" />
+            <line x1="176" y1="130" x2="196" y2="146" stroke={hisFire ? '#fef08a' : '#facc15'} strokeWidth={hisFire ? 3 : 1.8} />
+            <path d="M196 146 L186 202 Q156 212 134 176" fill="none" stroke={purkFire ? '#fef08a' : '#facc15'} strokeWidth={purkFire ? 2.6 : 1.4} opacity={purkFire ? 1 : 0.55} />
+            <path d="M196 146 L206 202 Q238 214 256 170" fill="none" stroke={purkFire ? '#fef08a' : '#facc15'} strokeWidth={purkFire ? 2.6 : 1.4} opacity={purkFire ? 1 : 0.55} />
 
-            {/* Semilunar glow indicator */}
-            <circle cx="148" cy="64" r="5" fill={semiValvesOpen ? '#fde047' : '#64748b'} />
-            <circle cx="206" cy="64" r="5" fill={semiValvesOpen ? '#fde047' : '#64748b'} />
+            {/* Labels */}
+            <text x="136" y="118" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="700">RA</text>
+            <text x="244" y="118" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="700">LA</text>
+            <text x="150" y="176" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="700">RV</text>
+            <text x="232" y="176" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="700">LV</text>
+            <text x="196" y="232" textAnchor="middle" fill="#fecaca" fontSize="7.5" fontWeight="700">
+              {level === 'uni' ? 'Linksventrikuläres Myokard (~3× dicker)' : 'Dicke linke Herzwand'}
+            </text>
           </g>
-
-          {/* Labels */}
-          <text x="52" y="196" textAnchor="middle" fill="#93c5fd" fontSize="9.5" fontWeight="600">
-            {level === 'grundschule' ? 'Vom Körper (O₂-arm)' : 'V. cava (O₂-arm)'}
-          </text>
-          <text x="316" y="196" textAnchor="middle" fill="#fca5a5" fontSize="9.5" fontWeight="600">
-            {level === 'grundschule' ? 'Zum Körper (O₂-reich)' : 'Aorta (O₂-reich)'}
-          </text>
-          <text x="95" y="14" textAnchor="middle" fill="#7dd3fc" fontSize="9.5" fontWeight="600">← Zur Lunge</text>
-          <text x="265" y="14" textAnchor="middle" fill="#fca5a5" fontSize="9.5" fontWeight="600">Aus Lunge →</text>
-
-          {/* SA Node spark */}
-          {phase < 0.14 && <circle cx="122" cy="80" r="8" fill="#facc15" opacity="0.85" />}
         </svg>
       </div>
 
-      {/* ECG strip for Matura / Uni */}
+      {/* Authentic Lead-II ECG Oscilloscope on Millimeter Grid */}
+      <div className="sim-stage" style={{ padding: '4px 6px', background: '#1c1012' }}>
+        <svg viewBox="0 0 400 94" aria-label="Klinisch korrektes Ableitung-II-EKG auf Millimeterpapier">
+          <defs>
+            <pattern id="ecgSmall" width="8" height="8" patternUnits="userSpaceOnUse">
+              <path d="M 8 0 L 0 0 0 8" fill="none" stroke="rgba(244, 114, 182, 0.14)" strokeWidth="0.6" />
+            </pattern>
+            <pattern id="ecgBig" width="40" height="40" patternUnits="userSpaceOnUse">
+              <rect width="40" height="40" fill="url(#ecgSmall)" />
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(244, 114, 182, 0.28)" strokeWidth="0.9" />
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="400" height="94" fill="url(#ecgBig)" />
+          <path d={ecgPath} fill="none" stroke="#34d399" strokeWidth="2.1" strokeLinejoin="round" />
+          <line x1={cursorX} y1="4" x2={cursorX} y2="86" stroke="#facc15" strokeWidth="2" opacity="0.9" />
+          <text x="46" y="88" fill="#cbd5e1" fontSize="7.5" fontWeight="700">P</text>
+          <text x="68" y="88" fill="#cbd5e1" fontSize="7.5" fontWeight="700">QRS</text>
+          <text x="114" y="88" fill="#cbd5e1" fontSize="7.5" fontWeight="700">T (asymmetrisch)</text>
+          <text x="386" y="13" textAnchor="end" fill="#f9a8d4" fontSize="7.5" fontFamily="monospace">
+            Ableitung II · 25 mm/s
+          </text>
+        </svg>
+      </div>
+
+      {/* Synchronized Wiggers Pressure Curves (Matura / Uni) */}
       {level !== 'grundschule' && (
-        <div className="sim-stage" style={{ padding: '6px 10px' }}>
-          <svg viewBox="0 0 360 58" aria-label="Live EKG-Kurve">
-            <line x1="20" y1="36" x2="340" y2="36" stroke="var(--border-subtle)" strokeWidth="1" />
-            <path
-              d="M20 36 L65 36 Q74 24 83 36 L102 36 L110 42 L119 10 L128 48 L136 36 L168 36 Q186 18 204 36 L248 36 Q256 26 266 36 L286 36 L293 42 L302 10 L311 48 L319 36 L340 36"
-              fill="none"
-              stroke="#34d399"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            <line x1={ecgX} y1="6" x2={ecgX} y2="52" stroke="#facc15" strokeWidth="2" opacity="0.8" />
-            <text x="74" y="54" textAnchor="middle" fill="var(--text-muted)" fontSize="8">P</text>
-            <text x="119" y="54" textAnchor="middle" fill="var(--text-muted)" fontSize="8">QRS</text>
-            <text x="186" y="54" textAnchor="middle" fill="var(--text-muted)" fontSize="8">T</text>
+        <div className="sim-stage" style={{ padding: '4px 6px' }}>
+          <svg viewBox="0 0 400 96" aria-label="Wiggers Druckkurven Aorta und linker Ventrikel">
+            <line x1="16" y1="84" x2="384" y2="84" stroke="var(--border-subtle)" strokeWidth="1" />
+            <line x1="16" y1="42" x2="384" y2="42" stroke="var(--border-subtle)" strokeWidth="0.8" strokeDasharray="3 3" />
+            <path d={lvPath} fill="none" stroke="#ef4444" strokeWidth="2" />
+            <path d={aoPath} fill="none" stroke="#f59e0b" strokeWidth="2" strokeDasharray="5 2" />
+            <line x1={cursorX} y1="6" x2={cursorX} y2="86" stroke="#facc15" strokeWidth="1.6" opacity="0.8" />
+            <text x="20" y="14" fill="#ef4444" fontSize="7.5" fontWeight="700">— LV-Druck (0–120 mmHg)</text>
+            <text x="165" y="14" fill="#f59e0b" fontSize="7.5" fontWeight="700">-- Aorta (80–120 · Inzisur)</text>
+            <text x="386" y="14" textAnchor="end" fill="var(--text-muted)" fontSize="7.2" fontFamily="monospace">Wiggers</text>
           </svg>
         </div>
       )}
 
-      <div className="sim-controls">
-        <button className="sim-btn primary" type="button" onClick={() => setPlaying((p) => !p)}>
-          {playing ? <Pause size={14} /> : <Play size={14} />}
+      <div className="sim-controls" style={{ gap: 6 }}>
+        <button className="sim-btn primary" type="button" onClick={() => setPlaying((p) => !p)} style={{ padding: '5px 9px' }}>
+          {playing ? <Pause size={13} /> : <Play size={13} />}
           {playing ? 'Pause' : 'Start'}
         </button>
-        <div className="sim-control-group">
-          <span>Puls:</span>
+        <div className="sim-control-group" style={{ minWidth: 120 }}>
           <input type="range" min={45} max={160} value={bpm} onChange={(e) => setBpm(Number(e.target.value))} />
-          <span style={{ fontFamily: 'var(--font-mono)', minWidth: 52 }}>{bpm} bpm</span>
+          <span style={{ fontFamily: 'var(--font-mono)', minWidth: 44, fontSize: '0.72rem' }}>{bpm} bpm</span>
         </div>
-        <button className="sim-btn" type="button" onClick={() => setBpm(65)}>Ruhe</button>
-        <button className="sim-btn" type="button" onClick={() => setBpm(135)}>Sport</button>
+        <button className="sim-btn" type="button" onClick={() => setBpm(65)} style={{ padding: '5px 8px', fontSize: '0.72rem' }}>Ruhe</button>
+        <button className="sim-btn" type="button" onClick={() => setBpm(138)} style={{ padding: '5px 8px', fontSize: '0.72rem' }}>Sport</button>
       </div>
 
       <div className="sim-note">
         {level === 'grundschule' &&
-          'Blaues Blut holt sich in der Lunge neuen Sauerstoff und kommt rot wieder zurück. Die gelben Striche sind die Herzklappen – sie klappen im Takt auf und zu!'}
+          'Das gelbe Blitz-Netz startet ganz oben am Sinusknoten und lässt zuerst die kleinen Vorhöfe und dann die großen Kammern drücken!'}
         {level === 'matura' &&
-          'Die linke Herzkammer (LV) hat eine deutlich dickere Muskelwand, um den hohen Widerstand des Körperkreislaufs zu überwinden. Im EKG entspricht P der Vorhof-, QRS der Kammererregung und T der Repolarisation.'}
+          'Klinisches Ableitung-II-EKG: runde P-Welle → flache PR-Strecke (AV-Verzögerung) → spitzer QRS-Komplex → flache ST-Strecke → asymmetrische T-Welle. Im Wiggers-Diagramm zeigt der kleine Knick (Inzisur) den Schluss der Aortenklappe!'}
         {level === 'uni' &&
-          'Elektrische Erregung startet am Sinusknoten (gelber Impuls, If-Kanäle). Beachte die gegenläufige Klappenöffnung: AV-Klappen (Trikuspidal-/Mitralklappe) schließen zu Beginn der isovolumetrischen Kontraktion (1. Herzton), Taschenklappen bei Beginn der Entspannung (2. Herzton).'}
+          'Synchronisation aus Erregungsleitung (SA→AV→His→Tawara→Purkinje), QRS (~90 ms), isovolumetrischer Kontraktion (S1) & Relaxation (S2) sowie dikroter Inzisur in der Aorten-Druckkurve bei ~90 mmHg.'}
       </div>
     </div>
   );

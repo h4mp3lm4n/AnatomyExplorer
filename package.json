@@ -7,11 +7,13 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "postinstall": "node scripts/copy-models.mjs"
   },
   "dependencies": {
     "@types/three": "^0.188.0",
     "lucide-react": "^1.95.0",
+    "open-anatomy-3d": "^0.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0"

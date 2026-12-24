@@ -17,8 +17,5 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+# Real open-anatomy-3d GLB models are copied automatically by scripts/copy-models.mjs on npm install
+public/models/*.glb

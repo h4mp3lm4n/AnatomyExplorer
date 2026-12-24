@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { ORGAN_MAP } from '../data/anatomyData';
 import { LEVEL_LABELS, REGION_META, SYSTEM_MAP } from '../data/systemsMeta';
-import type { KnowledgeLevel, OrganData, ThemeMode } from '../types/anatomy';
+import type { BiologicalSex, KnowledgeLevel, OrganData, ThemeMode } from '../types/anatomy';
 import { PlateRenderer } from './AnatomyPlates/PlateRegistry';
 import { AnimationRenderer } from './Animations/AnimationRegistry';
 import { Exploded3DViewer } from './Plates3D/Exploded3DViewer';
@@ -20,6 +20,7 @@ import { Exploded3DViewer } from './Plates3D/Exploded3DViewer';
 interface DetailPanelProps {
   organ: OrganData;
   level: KnowledgeLevel;
+  sex: BiologicalSex;
   theme: ThemeMode;
   onSelectOrgan: (id: string) => void;
   solvedQuizKeys: string[];
@@ -31,6 +32,7 @@ type TabKey = 'explain' | 'plate' | 'animation' | 'processes' | 'quiz';
 export const DetailPanel: React.FC<DetailPanelProps> = ({
   organ,
   level,
+  sex,
   theme,
   onSelectOrgan,
   solvedQuizKeys,
@@ -178,7 +180,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
               </button>
             </div>
             {plateMode === '3d' ? (
-              <Exploded3DViewer plateId={plateId} level={level} organId={organ.id} />
+              <Exploded3DViewer plateId={plateId} level={level} organId={organ.id} sex={sex} />
             ) : (
               <PlateRenderer plateId={plateId} level={level} organId={organ.id} />
             )}

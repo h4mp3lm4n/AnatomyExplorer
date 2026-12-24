@@ -190,6 +190,7 @@ export function App() {
           <DetailPanel
             organ={selectedOrgan}
             level={level}
+            sex={sex}
             theme={theme}
             onSelectOrgan={handleSelectOrgan}
             solvedQuizKeys={solvedQuizKeys}

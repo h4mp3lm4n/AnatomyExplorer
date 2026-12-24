@@ -40,7 +40,7 @@ function makeCanvas(size = 256): [HTMLCanvasElement, CanvasRenderingContext2D] {
   return [canvas, ctx];
 }
 
-function makeMuscleTextures(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
+export function makeMuscleTextures(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const [c, ctx] = makeCanvas(256);
   const [bc, bctx] = makeCanvas(256);
 
@@ -80,7 +80,7 @@ function makeMuscleTextures(): { map: THREE.CanvasTexture; bumpMap: THREE.Canvas
   return { map, bumpMap };
 }
 
-function makeFatTextures(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
+export function makeFatTextures(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const [c, ctx] = makeCanvas(256);
   const [bc, bctx] = makeCanvas(256);
 
@@ -123,7 +123,7 @@ function makeFatTextures(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTex
   return { map, bumpMap };
 }
 
-function makeBrainTextures(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
+export function makeBrainTextures(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const [c, ctx] = makeCanvas(256);
   const [bc, bctx] = makeCanvas(256);
 

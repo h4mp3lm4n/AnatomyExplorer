@@ -52,15 +52,18 @@ export const SensoryAnimation: React.FC<Props> = ({ level }) => {
             {/* Lens */}
             <ellipse cx="196" cy="90" rx={lensRx} ry="28" fill="#bae6fd" fillOpacity="0.72" stroke="#0ea5e9" strokeWidth="2.5" />
 
-            {/* Light rays converging on retina */}
-            <line x1={24 + (1 - distance / 100) * 48} y1="60" x2="196" y2="68" stroke="#fef08a" strokeWidth="2" opacity="0.85" />
-            <line x1={24 + (1 - distance / 100) * 48} y1="118" x2="196" y2="112" stroke="#fef08a" strokeWidth="2" opacity="0.85" />
-            <line x1="196" y1="68" x2="306" y2="90" stroke="#fef08a" strokeWidth="2" opacity="0.85" />
-            <line x1="196" y1="112" x2="306" y2="90" stroke="#fef08a" strokeWidth="2" opacity="0.85" />
-            <circle cx="306" cy="90" r="5" fill="#facc15" />
+            {/* Light rays crossing through lens forming inverted image on retina */}
+            <line x1={24 + (1 - distance / 100) * 48} y1="54" x2="196" y2="68" stroke="#fef08a" strokeWidth="1.8" opacity="0.82" />
+            <line x1={24 + (1 - distance / 100) * 48} y1="122" x2="196" y2="112" stroke="#fef08a" strokeWidth="1.8" opacity="0.82" />
+            <line x1="196" y1="68" x2="306" y2="108" stroke="#fef08a" strokeWidth="1.8" opacity="0.82" />
+            <line x1="196" y1="112" x2="306" y2="72" stroke="#fef08a" strokeWidth="1.8" opacity="0.82" />
+            {/* Real inverted retinal image arrow on Fovea */}
+            <line x1="306" y1="72" x2="306" y2="108" stroke="#fb7185" strokeWidth="3.2" strokeLinecap="round" />
+            <polygon points="301,103 311,103 306,113" fill="#fb7185" />
+            <text x="328" y="84" fill="#fb7185" fontSize="7.5" fontWeight="700">Retina</text>
+            <text x="328" y="95" fill="var(--text-muted)" fontSize="6.5">(kopfüber!)</text>
 
             <text x="196" y="138" textAnchor="middle" fill="#7dd3fc" fontSize="8.5" fontWeight="700">Linse</text>
-            <text x="328" y="94" fill="#fb7185" fontSize="8.5" fontWeight="700">Retina</text>
           </svg>
         ) : (
           <svg viewBox="0 0 360 180" aria-label="Ohr Schallweiterleitung Animation">
