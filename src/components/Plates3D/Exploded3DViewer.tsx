@@ -34,6 +34,19 @@ interface PartInfo {
   desc: Record<KnowledgeLevel, string>;
 }
 
+interface ExtractedPart {
+  id: string;
+  label: string;
+  latin: string;
+  color: string;
+  desc: Record<KnowledgeLevel, string>;
+  group: THREE.Group;
+  center: THREE.Vector3;
+  halfSize: THREE.Vector3;
+  explicitDir?: [number, number, number];
+  explicitScale?: number;
+}
+
 function matchesRule(name: string, matcher: string[] | RegExp): boolean {
   if (Array.isArray(matcher)) {
     return matcher.includes(name);
@@ -77,6 +90,137 @@ function createMedicalScanMaterial(
   });
 }
 
+/** Deterministic golden-angle unit vector on the sphere for centered cores */
+function goldenSphereDir(index: number, total: number): THREE.Vector3 {
+  const n = Math.max(1, total);
+  const y = 1 - ((index + 0.5) / n) * 2;
+  const r = Math.sqrt(Math.max(0, 1 - y * y));
+  const theta = Math.PI * (1 + Math.sqrt(5)) * index;
+  return new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r).normalize();
+}
+
+/**
+ * Computes collision-free, angularly distinct 3D explosion trajectories in normalized
+ * scene space (`normScale` applied), then converts back to `asmRoot` local space.
+ * Runs a 16-iteration pairwise 3D clearance & angular-separation solver so NO two
+ * exploded components collide, cross awkwardly, or share overlapping guide lines.
+ */
+function solveExplosionOffsets(
+  parts: ExtractedPart[],
+  assemblyCenter: THREE.Vector3,
+  normScale: number,
+  axis: 'radial' | 'z-axis' | 'x-axis' | 'y-axis'
+): THREE.Vector3[] {
+  const n = parts.length;
+  const baseShift = n > 12 ? 0.44 : n > 7 ? 0.48 : 0.52;
+
+  // Normalized assembled centers & effective half-radii (in world units after normScale)
+  const normCenters = parts.map((p) => p.center.clone().sub(assemblyCenter).multiplyScalar(normScale));
+  const radii = parts.map((p) => {
+    const hs = p.halfSize.clone().multiplyScalar(normScale);
+    return THREE.MathUtils.clamp(hs.length() * 0.44, 0.075, 0.30);
+  });
+
+  // 1. Seed initial normalized world offsets (explicit anatomical trajectories OR clean deterministic radial)
+  const offsets: THREE.Vector3[] = parts.map((p, idx) => {
+    if (p.explicitDir) {
+      const d = new THREE.Vector3(...p.explicitDir);
+      if (d.lengthSq() > 0.0001) {
+        d.normalize();
+        const scale = p.explicitScale ?? 1.0;
+        return d.multiplyScalar(baseShift * scale);
+      }
+    }
+
+    const lc = normCenters[idx];
+    let dir: THREE.Vector3;
+    if (lc.length() > 0.055) {
+      dir = lc.clone().normalize();
+    } else {
+      // Near-center core: deterministic golden-angle outward vector (never random/inward!)
+      dir = goldenSphereDir(idx, n);
+    }
+
+    // Subtle axis weighting if requested without explicit trajectories
+    if (axis === 'x-axis') dir.x *= 1.45;
+    else if (axis === 'y-axis') dir.y *= 1.45;
+    else if (axis === 'z-axis') dir.z *= 1.45;
+    dir.normalize();
+
+    return dir.multiplyScalar(baseShift * (p.explicitScale ?? 1.0));
+  });
+
+  // 2. Iterative 3D pairwise bounding-clearance & angular-separation solver (16 passes)
+  const minGap = 0.095;
+  const hasExplicitAxisStaging = parts.some((p) => Boolean(p.explicitDir));
+  const tmpDiff = new THREE.Vector3();
+  const dirA = new THREE.Vector3();
+  const dirB = new THREE.Vector3();
+  const ortho = new THREE.Vector3();
+
+  for (let iter = 0; iter < 16; iter++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const pi = normCenters[i].clone().add(offsets[i]);
+        const pj = normCenters[j].clone().add(offsets[j]);
+        tmpDiff.subVectors(pj, pi);
+        const dist = tmpDiff.length();
+        const desired = (radii[i] + radii[j]) * 0.66 + minGap;
+
+        // A) 3D Bounding-sphere clearance push
+        if (dist < desired) {
+          if (dist < 0.001) {
+            tmpDiff.copy(goldenSphereDir(i + j * 3, n * 2));
+          } else {
+            tmpDiff.divideScalar(dist);
+          }
+          const overlap = desired - dist;
+          // Explicit linear optical/ear/skin stacks use gentler orthogonal push to keep staging legible
+          const explicitBoth = Boolean(parts[i].explicitDir && parts[j].explicitDir);
+          const stiffness = explicitBoth ? 0.24 : 0.42;
+          const push = overlap * stiffness;
+          offsets[i].addScaledVector(tmpDiff, -push);
+          offsets[j].addScaledVector(tmpDiff, push);
+        }
+
+        // B) Trajectory angular separation (prevent two non-staged lines from overlapping identically)
+        const lenA = offsets[i].length();
+        const lenB = offsets[j].length();
+        if (lenA > 0.05 && lenB > 0.05) {
+          dirA.copy(offsets[i]).divideScalar(lenA);
+          dirB.copy(offsets[j]).divideScalar(lenB);
+          const dot = dirA.dot(dirB);
+          // Allow deliberate collinear optical/layer staging when distances are clearly stepped (>= 0.16 apart)
+          if (dot > 0.94 && Math.abs(lenA - lenB) < 0.16) {
+            ortho.crossVectors(dirA, new THREE.Vector3(0, 1, 0));
+            if (ortho.lengthSq() < 0.01) ortho.crossVectors(dirA, new THREE.Vector3(1, 0, 0));
+            ortho.normalize();
+            const nudge = 0.032;
+            offsets[i].addScaledVector(ortho, -nudge);
+            offsets[j].addScaledVector(ortho, nudge);
+          }
+        }
+      }
+    }
+
+    // Re-clamp lengths cleanly so exploded parts stand apart yet stay comfortably inside the viewport
+    const maxAllowed = hasExplicitAxisStaging ? 0.86 : 0.68;
+    const minAllowed = 0.14;
+    for (let i = 0; i < n; i++) {
+      const len = offsets[i].length();
+      if (len > maxAllowed) {
+        offsets[i].multiplyScalar(maxAllowed / len);
+      } else if (len < minAllowed && len > 0.0001) {
+        offsets[i].multiplyScalar(minAllowed / len);
+      }
+    }
+  }
+
+  // Convert normalized world offsets back into `asmRoot` local space
+  const safeNorm = Math.max(0.0001, normScale);
+  return offsets.map((o) => o.divideScalar(safeNorm));
+}
+
 export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
   plateId,
   level,
@@ -109,7 +253,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
   );
 
   const [parts, setParts] = useState<PartInfo[]>([]);
-  const [explode, setExplode] = useState<number>(0.48);
+  const [explode, setExplode] = useState<number>(0.50);
   const [selectedPartId, setSelectedPartId] = useState<string>('');
   const [soloMode, setSoloMode] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
@@ -119,6 +263,8 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const defaultCamPosRef = useRef<THREE.Vector3>(new THREE.Vector3(1.0, 0.35, 2.35));
+  const lastCamExplodeRef = useRef<number>(0.50);
+  const hoveredPartIdRef = useRef<string>('');
   const partsObjRef = useRef<
     {
       id: string;
@@ -126,6 +272,9 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
       offset: THREE.Vector3;
       anchor: THREE.Vector3;
       line: THREE.Line;
+      lineMat: THREE.LineDashedMaterial;
+      dot: THREE.Mesh;
+      dotMat: THREE.MeshBasicMaterial;
     }[]
   >([]);
   const animRef = useRef<number>(0);
@@ -172,7 +321,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.minDistance = 0.7;
-    controls.maxDistance = 6.5;
+    controls.maxDistance = 7.5;
     controlsRef.current = controls;
 
     // 3-point + hemisphere medical studio lighting for crisp gyri/sulci and vessel contours
@@ -195,15 +344,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
       setLoadError(null);
 
       try {
-        const extracted: {
-          id: string;
-          label: string;
-          latin: string;
-          color: string;
-          desc: Record<KnowledgeLevel, string>;
-          group: THREE.Group;
-          center: THREE.Vector3;
-        }[] = [];
+        const extracted: ExtractedPart[] = [];
         const totalBox = new THREE.Box3();
 
         if (spec.source === 'wholebody-glb' && spec.wholeBodyKeys) {
@@ -255,7 +396,10 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
                   color: rk.color,
                   desc: meta.desc,
                   group,
-                  center: b.getCenter(new THREE.Vector3())
+                  center: b.getCenter(new THREE.Vector3()),
+                  halfSize: b.getSize(new THREE.Vector3()).multiplyScalar(0.5),
+                  explicitDir: rk.explodeDir,
+                  explicitScale: rk.explodeScale
                 });
               }
             }
@@ -265,7 +409,6 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
           if (cancelled) return;
           gltf.scene.updateMatrixWorld(true);
 
-          // Bucket meshes by grouping rules (or 1-to-1 by node name)
           const bucketMap = new Map<
             string,
             {
@@ -274,7 +417,6 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
             }
           >();
 
-          // Pre-initialize ordered buckets when groupRules exist so chips stay in clean anatomical order
           if (spec.groupRules) {
             spec.groupRules.forEach((rule) => {
               bucketMap.set(rule.id, { rule, meshes: [] });
@@ -294,10 +436,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
             let matchedRule: MedicalPartRule | undefined;
             if (spec.groupRules) {
               matchedRule = spec.groupRules.find((r) => matchesRule(rawName, r.match));
-              if (!matchedRule) {
-                // Skip ungrouped stray helper meshes if explicit rules cover the anatomy
-                return;
-              }
+              if (!matchedRule) return;
               bucketId = matchedRule.id;
             }
 
@@ -328,7 +467,6 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
 
             const group = new THREE.Group();
             bucket.meshes.forEach(({ mesh: srcMesh, origColor }) => {
-              // Preserve subtle per-mesh tint when ungrouped or use clean anatomical group color
               const meshColor = bucket.rule?.color ?? meta.color ?? origColor ?? finalColor;
               const mat = createMedicalScanMaterial(meshColor, {
                 roughness: meta.roughness,
@@ -355,6 +493,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
             const b = new THREE.Box3().setFromObject(group);
             if (!b.isEmpty()) {
               totalBox.union(b);
+              const trajHint = spec.partTrajectories?.[bucketId];
               extracted.push({
                 id: bucketId,
                 label: meta.label,
@@ -362,7 +501,10 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
                 color: finalColor,
                 desc: meta.desc,
                 group,
-                center: b.getCenter(new THREE.Vector3())
+                center: b.getCenter(new THREE.Vector3()),
+                halfSize: b.getSize(new THREE.Vector3()).multiplyScalar(0.5),
+                explicitDir: bucket.rule?.explodeDir ?? trajHint?.dir,
+                explicitScale: bucket.rule?.explodeScale ?? trajHint?.scale
               });
             }
           });
@@ -387,83 +529,64 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
         asmRoot.position.copy(assemblyCenter).multiplyScalar(-normScale);
         scene.add(asmRoot);
 
+        // Run 16-iteration 3D anti-overlap & angular-separation trajectory solver
+        const solvedOffsets = solveExplosionOffsets(
+          extracted,
+          assemblyCenter,
+          normScale,
+          spec.explodeAxis ?? 'radial'
+        );
+
+        const dotGeo = new THREE.SphereGeometry(0.015 / normScale, 10, 8);
+        disposableGeos.push(dotGeo);
+
         const entries: typeof partsObjRef.current = [];
         const infos: PartInfo[] = [];
 
-        // Axis-aware or clean radial explosion vector per scanned component
-        const axis = spec.explodeAxis ?? 'radial';
-        const sortedAxisScores = extracted.map((ex) => {
-          const lc = ex.center.clone().sub(assemblyCenter);
-          if (axis === 'x-axis') return lc.x;
-          if (axis === 'y-axis') return lc.y;
-          if (axis === 'z-axis') return lc.z;
-          return 0;
-        });
-        const axisSpan = Math.max(
-          0.001,
-          Math.max(...sortedAxisScores) - Math.min(...sortedAxisScores)
-        );
-
         extracted.forEach((ex, idx) => {
-          const localCenter = ex.center.clone().sub(assemblyCenter);
-          let dir: THREE.Vector3;
-
-          if (axis === 'x-axis' || axis === 'y-axis' || axis === 'z-axis') {
-            const primary =
-              axis === 'x-axis' ? localCenter.x : axis === 'y-axis' ? localCenter.y : localCenter.z;
-            const normPrimary = primary / (axisSpan * 0.5);
-            dir = new THREE.Vector3(
-              axis === 'x-axis' ? normPrimary * 1.15 : localCenter.x / maxDim * 0.65,
-              axis === 'y-axis' ? normPrimary * 1.15 : localCenter.y / maxDim * 0.65,
-              axis === 'z-axis' ? normPrimary * 1.15 : localCenter.z / maxDim * 0.65
-            );
-            if (dir.length() < 0.08) {
-              const ang = (idx / Math.max(1, extracted.length)) * Math.PI * 2;
-              dir.set(Math.cos(ang) * 0.35, Math.sin(ang) * 0.35, 0.25);
-            }
-          } else {
-            if (localCenter.length() > maxDim * 0.025) {
-              dir = localCenter.clone().normalize();
-            } else {
-              const ang = (idx / Math.max(1, extracted.length)) * Math.PI * 2;
-              dir = new THREE.Vector3(Math.cos(ang), Math.sin(ang) * 0.45, Math.sin(ang)).normalize();
-            }
-          }
-
-          // Clamped explosion distance in normalized world units so ZERO parts fly out of frame
-          const maxWorldShift = extracted.length > 10 ? 0.32 : 0.36;
-          const worldShift =
-            axis === 'radial'
-              ? maxWorldShift
-              : Math.min(maxWorldShift * 1.25, Math.max(0.10, dir.length() * 0.28));
-          const offset = dir.clone().normalize().multiplyScalar(worldShift / normScale);
-
+          const offset = solvedOffsets[idx];
           ex.group.position.copy(offset).multiplyScalar(explodeRef.current);
           asmRoot.add(ex.group);
 
+          // Color-tinted trajectory guide line (70% part anatomical color + 30% soft white)
+          const tintColor = new THREE.Color(ex.color).lerp(new THREE.Color('#f1f5f9'), 0.30);
           const lineGeo = new THREE.BufferGeometry().setFromPoints([
             ex.center.clone(),
             ex.center.clone().addScaledVector(offset, explodeRef.current)
           ]);
           disposableGeos.push(lineGeo);
           const lineMat = new THREE.LineDashedMaterial({
-            color: 0x94a3b8,
-            dashSize: 0.032 / normScale,
-            gapSize: 0.026 / normScale,
+            color: tintColor,
+            dashSize: 0.036 / normScale,
+            gapSize: 0.024 / normScale,
             transparent: true,
-            opacity: 0.58
+            opacity: 0.48
           });
           disposableMats.push(lineMat);
           const line = new THREE.Line(lineGeo, lineMat);
           line.computeLineDistances();
           asmRoot.add(line);
 
+          // Small origin marker dot at the assembled centroid so movement paths are immediately legible
+          const dotMat = new THREE.MeshBasicMaterial({
+            color: tintColor,
+            transparent: true,
+            opacity: 0.65
+          });
+          disposableMats.push(dotMat);
+          const dot = new THREE.Mesh(dotGeo, dotMat);
+          dot.position.copy(ex.center);
+          asmRoot.add(dot);
+
           entries.push({
             id: ex.id,
             obj: ex.group,
             offset,
             anchor: ex.center.clone(),
-            line
+            line,
+            lineMat,
+            dot,
+            dotMat
           });
           infos.push({
             id: ex.id,
@@ -474,16 +597,17 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
           });
         });
 
-        // Auto-frame camera cleanly to the normalized exploded bounding sphere
+        // Auto-frame camera cleanly to the normalized bounding sphere at current explode state
         asmRoot.updateMatrixWorld(true);
         const framedBox = new THREE.Box3().setFromObject(asmRoot);
         const sphere = framedBox.getBoundingSphere(new THREE.Sphere());
         const fovRad = THREE.MathUtils.degToRad(camera.fov);
-        const fitDist = Math.max(1.45, Math.min(3.85, (sphere.radius / Math.sin(fovRad / 2)) * 1.2));
+        const fitDist = Math.max(1.55, Math.min(4.2, (sphere.radius / Math.sin(fovRad / 2)) * 1.22));
         const camDir = new THREE.Vector3(...spec.cameraDir).normalize();
         const camPos = camDir.multiplyScalar(fitDist);
         camera.position.copy(camPos);
         defaultCamPosRef.current.copy(camPos);
+        lastCamExplodeRef.current = explodeRef.current;
         controls.target.set(0, 0, 0);
         controls.update();
 
@@ -502,18 +626,45 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
 
     loadScene();
 
-    // Raycast click to select any scanned 3D component
+    // Raycast click & subtle hover feedback for trajectory brightening
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let dx = 0;
     let dy = 0;
+    let dragging = false;
+    let lastHoverCheck = 0;
+
     const onDown = (e: PointerEvent) => {
       dx = e.clientX;
       dy = e.clientY;
+      dragging = true;
       renderer.domElement.style.cursor = 'grabbing';
     };
-    const onUp = (e: PointerEvent) => {
+    const onMove = (e: PointerEvent) => {
+      if (dragging) return;
+      const now = performance.now();
+      if (now - lastHoverCheck < 55) return;
+      lastHoverCheck = now;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(
+        partsObjRef.current.map((en) => en.obj),
+        true
+      );
+      const hitId = hits.length > 0 && hits[0].object.userData?.partId ? (hits[0].object.userData.partId as string) : '';
+      hoveredPartIdRef.current = hitId;
+      renderer.domElement.style.cursor = hitId ? 'pointer' : 'grab';
+    };
+    const onLeave = () => {
+      dragging = false;
+      hoveredPartIdRef.current = '';
       renderer.domElement.style.cursor = 'grab';
+    };
+    const onUp = (e: PointerEvent) => {
+      dragging = false;
+      renderer.domElement.style.cursor = hoveredPartIdRef.current ? 'pointer' : 'grab';
       if (Math.hypot(e.clientX - dx, e.clientY - dy) > 6) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -528,6 +679,8 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
       }
     };
     renderer.domElement.addEventListener('pointerdown', onDown);
+    renderer.domElement.addEventListener('pointermove', onMove);
+    renderer.domElement.addEventListener('pointerleave', onLeave);
     renderer.domElement.addEventListener('pointerup', onUp);
 
     const ro = new ResizeObserver(() => {
@@ -540,17 +693,42 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
     });
     ro.observe(container);
 
+    const camOffsetVec = new THREE.Vector3();
     let raf = 0;
     const render = () => {
       raf = requestAnimationFrame(render);
       const ex = explodeRef.current;
       const sel = selectedRef.current;
+      const hov = hoveredPartIdRef.current;
       const solo = soloRef.current;
 
+      // Smooth proportional camera pull-back along user's current orbit ray (never fights user orbit!)
+      if (Math.abs(ex - lastCamExplodeRef.current) > 0.0005 && partsObjRef.current.length > 0) {
+        const prevScale = 1 + lastCamExplodeRef.current * 0.32;
+        const nextScale = 1 + ex * 0.32;
+        const ratio = nextScale / prevScale;
+        camOffsetVec.subVectors(camera.position, controls.target);
+        const curLen = camOffsetVec.length();
+        const nextLen = THREE.MathUtils.clamp(curLen * ratio, controls.minDistance, controls.maxDistance);
+        if (curLen > 0.001) {
+          camOffsetVec.multiplyScalar(nextLen / curLen);
+          camera.position.copy(controls.target).add(camOffsetVec);
+        }
+        lastCamExplodeRef.current = ex;
+      }
+
       partsObjRef.current.forEach((en) => {
+        // Strictly linear motion along each part's straight trajectory vector
         en.obj.position.copy(en.offset).multiplyScalar(ex);
-        en.line.visible = ex > 0.04 && !solo;
-        if (en.line.visible) {
+
+        const isSel = en.id === sel;
+        const isHighlighted = isSel || en.id === hov;
+        const showGuide = ex > 0.03 && (!solo || isSel);
+
+        en.line.visible = showGuide;
+        en.dot.visible = showGuide;
+
+        if (showGuide) {
           const lp = en.line.geometry.attributes.position as THREE.BufferAttribute;
           lp.setXYZ(0, en.anchor.x, en.anchor.y, en.anchor.z);
           lp.setXYZ(
@@ -561,9 +739,10 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
           );
           lp.needsUpdate = true;
           en.line.computeLineDistances();
+          en.lineMat.opacity = isHighlighted ? 0.95 : 0.48;
+          en.dotMat.opacity = isHighlighted ? 0.98 : 0.62;
         }
 
-        const isSel = en.id === sel;
         en.obj.traverse((child) => {
           if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial) {
             if (solo) {
@@ -576,8 +755,8 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
               child.material.opacity = child.userData.origOpacity as number;
             }
             if ('emissive' in child.material) {
-              child.material.emissive.setHex(isSel ? 0x453400 : 0x000000);
-              child.material.emissiveIntensity = isSel ? 0.42 : 0;
+              child.material.emissive.setHex(isSel ? 0x453400 : en.id === hov ? 0x261d00 : 0x000000);
+              child.material.emissiveIntensity = isSel ? 0.42 : en.id === hov ? 0.22 : 0;
             }
           }
         });
@@ -593,6 +772,8 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
       cancelAnimationFrame(raf);
       ro.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onDown);
+      renderer.domElement.removeEventListener('pointermove', onMove);
+      renderer.domElement.removeEventListener('pointerleave', onLeave);
       renderer.domElement.removeEventListener('pointerup', onUp);
       controls.dispose();
       disposableMats.forEach((m) => m.dispose());
@@ -603,10 +784,12 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
 
   const animateExplode = (target: number) => {
     cancelAnimationFrame(animRef.current);
-    const start = explode;
+    const start = explodeRef.current;
     const t0 = performance.now();
+    const duration = 560;
     const tick = (now: number) => {
-      const p = Math.max(0, Math.min(1, (now - t0) / 500));
+      const p = Math.max(0, Math.min(1, (now - t0) / duration));
+      // Smooth easeInOutCubic for natural, non-snappy mechanical feel
       const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       setExplode(start + (target - start) * e);
       if (p < 1) animRef.current = requestAnimationFrame(tick);
@@ -616,7 +799,9 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
 
   const resetCamera = () => {
     if (!cameraRef.current || !controlsRef.current) return;
-    cameraRef.current.position.copy(defaultCamPosRef.current);
+    const scaleRatio = (1 + explodeRef.current * 0.32) / (1 + 0.50 * 0.32);
+    cameraRef.current.position.copy(defaultCamPosRef.current).multiplyScalar(scaleRatio);
+    lastCamExplodeRef.current = explodeRef.current;
     controlsRef.current.target.set(0, 0, 0);
     controlsRef.current.update();
   };
@@ -700,7 +885,10 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
             min={0}
             max={100}
             value={Math.round(explode * 100)}
-            onChange={(e) => setExplode(Number(e.target.value) / 100)}
+            onChange={(e) => {
+              cancelAnimationFrame(animRef.current);
+              setExplode(Number(e.target.value) / 100);
+            }}
             aria-label="3D-Zerlegungsgrad"
           />
           <span style={{ fontFamily: 'var(--font-mono)', minWidth: 38 }}>

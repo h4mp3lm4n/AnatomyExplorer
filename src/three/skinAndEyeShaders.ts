@@ -11,16 +11,56 @@ export interface FacialSkinLandmarks {
 }
 
 /**
+ * Computes the true eyeball optical center directly from a GLB eye mesh's anterior corneal cap
+ * (averaging vertices within 3 mm of maxZ and stepping back by the ~11.5 mm eyeball radius).
+ * Guarantees straight-ahead +Z conjugate gaze on BOTH eye_l and eye_r across Male & Female!
+ */
+function computeEyeballCenterFromMesh(mesh: THREE.Mesh | undefined): THREE.Vector3 | null {
+  if (!mesh) return null;
+  const pos = mesh.geometry.attributes.position;
+  if (!pos || pos.count === 0) return null;
+
+  mesh.updateMatrixWorld(true);
+  const mw = mesh.matrixWorld;
+  const v = new THREE.Vector3();
+
+  let maxZ = -Infinity;
+  const step = Math.max(1, Math.floor(pos.count / 3000));
+  for (let i = 0; i < pos.count; i += step) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(mw);
+    if (v.z > maxZ) maxZ = v.z;
+  }
+  if (!Number.isFinite(maxZ)) return null;
+
+  let sx = 0;
+  let sy = 0;
+  let cnt = 0;
+  for (let i = 0; i < pos.count; i += step) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(mw);
+    if (v.z >= maxZ - 0.0032) {
+      sx += v.x;
+      sy += v.y;
+      cnt++;
+    }
+  }
+  if (cnt === 0) return null;
+
+  return new THREE.Vector3(sx / cnt, sy / cnt, maxZ - 0.0118);
+}
+
+/**
  * Extracts exact anatomical facial landmarks from the loaded GLB scene
  * so our UV-free world-space skin & eyeball shaders align accurately on BOTH Male and Female!
  */
 export function extractFacialLandmarks(root: THREE.Object3D): FacialSkinLandmarks {
   root.updateMatrixWorld(true);
   const boxes = new Map<string, THREE.Box3>();
+  const meshes = new Map<string, THREE.Mesh>();
   root.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) return;
     const key = node.userData.meshKey || node.name || node.parent?.name || '';
     if (!['skull', 'mandible', 'teeth', 'eye_l', 'eye_r'].includes(key)) return;
+    if (!meshes.has(key)) meshes.set(key, node);
     const box = boxes.get(key) ?? new THREE.Box3();
     box.expandByObject(node);
     boxes.set(key, box);
@@ -29,7 +69,6 @@ export function extractFacialLandmarks(root: THREE.Object3D): FacialSkinLandmark
   const skullBox = boxes.get('skull');
   const mandBox = boxes.get('mandible');
   const teethBox = boxes.get('teeth');
-  const eyeLBox = boxes.get('eye_l');
 
   const headCenter = skullBox
     ? skullBox.getCenter(new THREE.Vector3())
@@ -42,15 +81,16 @@ export function extractFacialLandmarks(root: THREE.Object3D): FacialSkinLandmark
   const headHeight = Math.max(0.18, (skullBox ? skullBox.max.y : 1.71) - chinY);
   const headHalfWidth = skullSize.x * 0.5;
 
-  // Symmetric conjugate-gaze eye centers derived from clean eye_l (avoids GLB eye_r optic-tail skew)
-  const eyeLPos = eyeLBox
-    ? new THREE.Vector3(
-        Math.max(0.024, eyeLBox.getCenter(new THREE.Vector3()).x),
-        eyeLBox.getCenter(new THREE.Vector3()).y,
-        eyeLBox.max.z - 0.012
-      )
-    : new THREE.Vector3(0.030, headCenter.y - skullSize.y * 0.14, frontZ - 0.025);
-  const eyeRPos = new THREE.Vector3(-eyeLPos.x, eyeLPos.y, eyeLPos.z);
+  // Compute exact corneal-cap-aligned optical centers for BOTH left and right eyeballs!
+  const eyeLComputed = computeEyeballCenterFromMesh(meshes.get('eye_l'));
+  const eyeRComputed = computeEyeballCenterFromMesh(meshes.get('eye_r'));
+
+  const eyeLPos =
+    eyeLComputed ??
+    new THREE.Vector3(0.024, headCenter.y - skullSize.y * 0.14, frontZ - 0.025);
+  const eyeRPos =
+    eyeRComputed ??
+    new THREE.Vector3(-Math.abs(eyeLPos.x), eyeLPos.y, eyeLPos.z);
 
   const mouthY = teethBox
     ? teethBox.min.y + (teethBox.max.y - teethBox.min.y) * 0.58
@@ -72,7 +112,7 @@ export function extractFacialLandmarks(root: THREE.Object3D): FacialSkinLandmark
 }
 
 /**
- * Creates a lifelike, UV-free human skin material shared by body `skin` and outer `ear_auricle_l/r`:
+ * Creates a lifelike, UV-free human skin material:
  * - Natural matte epidermis (clearcoat=0, roughness=0.68, soft velvety sheen)
  * - 3D tri-planar procedural micro-grain (subtle pore & tone variation, zero plastic look)
  * - Soft feathered anatomical facial shading (natural lips, cheek/nose/ear warmth, subtle orbital depth)
@@ -97,7 +137,7 @@ export function createLifelikeSkinMaterial(
     clipShadows: true
   });
 
-  mat.customProgramCacheKey = () => 'lifelike-human-skin-v3';
+  mat.customProgramCacheKey = () => 'lifelike-human-skin-v4';
 
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uMouthPos = { value: landmarks.mouthPos.clone() };
@@ -194,10 +234,10 @@ export function createLifelikeSkinMaterial(
         warmSkin *= (1.0 - orbitShadow * 0.14);
 
         // Soft natural brow line subtly above orbits
-        vec3 dBrowL = (vAeWorldPos - (uEyeLPos + vec3(0.0, 0.019, 0.008))) / vec3(0.024, 0.0055, 0.024);
-        vec3 dBrowR = (vAeWorldPos - (uEyeRPos + vec3(0.0, 0.019, 0.008))) / vec3(0.024, 0.0055, 0.024);
+        vec3 dBrowL = (vAeWorldPos - (uEyeLPos + vec3(0.0, 0.018, 0.008))) / vec3(0.023, 0.0052, 0.024);
+        vec3 dBrowR = (vAeWorldPos - (uEyeRPos + vec3(0.0, 0.018, 0.008))) / vec3(0.023, 0.0052, 0.024);
         float browMask = (1.0 - smoothstep(0.55, 1.18, min(length(dBrowL), length(dBrowR)))) * frontFacing * faceMask;
-        warmSkin = mix(warmSkin, vec3(0.30, 0.21, 0.16), browMask * 0.34);
+        warmSkin = mix(warmSkin, vec3(0.30, 0.21, 0.16), browMask * 0.32);
 
         diffuseColor.rgb = warmSkin;`
       )
@@ -208,7 +248,6 @@ export function createLifelikeSkinMaterial(
         vec3 aeN = normalize(vAeWorldNormal);
         vec3 aeKeyDir = normalize(vec3(0.45, 0.62, 0.65));
         float ndl = dot(aeN, aeKeyDir);
-        // Peak warm red-peach subsurface scatter right across the shadow terminator (ndl ~ 0)
         float sssBand = smoothstep(-0.45, 0.12, ndl) * (1.0 - smoothstep(0.10, 0.72, ndl));
         float viewGrazing = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.2);
         reflectedLight.directDiffuse += vec3(0.79, 0.36, 0.28) * diffuseColor.rgb * (sssBand * 0.24 + viewGrazing * 0.10);`
@@ -220,8 +259,9 @@ export function createLifelikeSkinMaterial(
 
 /**
  * Creates a lifelike front-facing anatomical eyeball material for `eye_l` / `eye_r` (UV-free!):
+ * - Straight-ahead +Z conjugate gaze centered on each eyeball's true corneal apex
  * - Warm natural ivory sclera with subtle equatorial warmth
- * - Dark limbal ring + striated warm hazel-brown iris + jet-black pupil centered along +Z gaze axis
+ * - Crisp natural-proportioned striated hazel-brown iris (r=0.36) + dark limbal ring + pupil (r=0.145)
  * - Glossy wet corneal clearcoat catchlight!
  */
 export function createLifelikeEyeMaterial(
@@ -239,7 +279,7 @@ export function createLifelikeEyeMaterial(
     clipShadows: true
   });
 
-  mat.customProgramCacheKey = () => 'lifelike-human-eye-v3';
+  mat.customProgramCacheKey = () => 'lifelike-human-eye-v4';
 
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uEyeCenter = { value: eyeCenterWorld.clone() };
@@ -267,29 +307,29 @@ export function createLifelikeEyeMaterial(
         '#include <color_fragment>',
         `#include <color_fragment>
         vec3 rel = normalize(vEyeWorldPos - uEyeCenter);
-        // Front-facing (+Z) optical axis polar coordinates
+        // Straight-ahead (+Z) optical axis polar coordinates
         float fwd = rel.z;
         float r = length(rel.xy);
         float ang = atan(rel.y, rel.x);
 
         // Warm natural ivory sclera with subtle vascular periphery
-        vec3 scleraCol = mix(vec3(0.94, 0.91, 0.88), vec3(0.86, 0.72, 0.69), smoothstep(0.45, 0.96, r));
+        vec3 scleraCol = mix(vec3(0.94, 0.91, 0.88), vec3(0.86, 0.72, 0.69), smoothstep(0.42, 0.96, r));
 
-        if (fwd > 0.25) {
-          // Striated hazel-brown iris with collarette & dark limbal ring
-          float fibers = 0.5 + 0.5 * sin(ang * 38.0 + sin(ang * 13.0) * 2.0 + r * 22.0);
+        if (fwd > 0.35) {
+          // Natural human iris proportions (iris outer r≈0.36, pupil r≈0.145)
+          float fibers = 0.5 + 0.5 * sin(ang * 38.0 + sin(ang * 13.0) * 2.0 + r * 26.0);
           vec3 irisInner = vec3(0.49, 0.32, 0.17);
           vec3 irisMid = vec3(0.28, 0.19, 0.12);
-          vec3 irisLimbus = vec3(0.12, 0.09, 0.08);
-          float irisFrac = clamp((r - 0.16) / 0.28, 0.0, 1.0);
+          vec3 irisLimbus = vec3(0.11, 0.08, 0.07);
+          float irisFrac = clamp((r - 0.14) / 0.22, 0.0, 1.0);
           vec3 irisCol = mix(irisInner, irisMid, smoothstep(0.0, 0.65, irisFrac));
-          irisCol = mix(irisCol, irisLimbus, smoothstep(0.72, 1.0, irisFrac));
+          irisCol = mix(irisCol, irisLimbus, smoothstep(0.74, 1.0, irisFrac));
           irisCol *= (0.86 + 0.28 * fibers);
 
           vec3 pupilCol = vec3(0.025, 0.03, 0.045);
 
-          float inIris = 1.0 - smoothstep(0.41, 0.46, r);
-          float inPupil = 1.0 - smoothstep(0.155, 0.185, r);
+          float inIris = 1.0 - smoothstep(0.34, 0.385, r);
+          float inPupil = 1.0 - smoothstep(0.135, 0.16, r);
           vec3 eyeCol = mix(scleraCol, irisCol, inIris);
           eyeCol = mix(eyeCol, pupilCol, inPupil);
           diffuseColor.rgb = eyeCol;

@@ -80,10 +80,8 @@ export function hasValidUVs(geometry?: THREE.BufferGeometry | null): boolean {
 
 /** Maps every single open-anatomy-3d mesh key (147 nodes) to our 8 layers, German organ IDs, and realistic PBR styling */
 export const MESH_KEY_MAP: Record<string, MeshMeta> = {
-  // === SKIN (Body surface + outer ear auricles) ===
+  // === SKIN (Body surface — open-anatomy-3d skin already includes the 2 outer ears!) ===
   skin: { layer: 'skin', organId: 'haut', color: '#dda889', roughness: 0.68, clearcoat: 0.0, sheen: 0.26, sheenColor: '#f7d5c2' },
-  ear_auricle_l: { layer: 'skin', organId: 'ohr', color: '#dda889', roughness: 0.68, clearcoat: 0.0, sheen: 0.26, sheenColor: '#f7d5c2' },
-  ear_auricle_r: { layer: 'skin', organId: 'ohr', color: '#dda889', roughness: 0.68, clearcoat: 0.0, sheen: 0.26, sheenColor: '#f7d5c2' },
 
   // === NERVES ===
   spinal_cord: { layer: 'nerves', organId: 'rueckenmark', color: '#facc15', roughness: 0.32 },
@@ -252,7 +250,7 @@ export const ORGAN_TO_MESH_KEYS: Record<string, string[]> = {
   rueckenmark: ['spinal_cord_full'],
   'periphere-nerven': ['cranial_nerves', 'peripheral_nerves'],
   auge: ['eye_l', 'eye_r'],
-  ohr: ['ear_auricle_l', 'ear_auricle_r', 'ear_inner_l', 'ear_inner_r', 'ear_nerve_l', 'ear_nerve_r'],
+  ohr: ['ear_inner_l', 'ear_inner_r', 'ear_nerve_l', 'ear_nerve_r'],
   zunge: ['tongue'],
 
   // Digestive & Urinary
@@ -317,6 +315,7 @@ export const ORGAN_TO_MESH_KEYS: Record<string, string[]> = {
     'trapezius_r',
     'upper_arm_muscles_l',
     'upper_arm_muscles_r',
+    'female_thigh_muscles',
     'facial_muscles'
   ],
 
@@ -332,7 +331,7 @@ export const ORGAN_TO_MESH_KEYS: Record<string, string[]> = {
   'immunabwehr-mechanismen': ['lymph_nodes_system', 'thymus', 'spleen'],
 
   // Skin & Reproductive
-  haut: ['skin', 'ear_auricle_l', 'ear_auricle_r'],
+  haut: ['skin'],
   'fortpflanzung-w': ['uterus', 'fallopian_tubes', 'ovary_l', 'ovary_r', 'vagina'],
   'fortpflanzung-m': ['prostate', 'reproductive']
 };
@@ -355,6 +354,7 @@ export function doesMeshMatchOrgan(meshKey: string, targetOrganId: string, prima
   if (keys) {
     if (keys.includes(meshKey)) return true;
     if (meshKey.startsWith('facial_') && keys.includes('facial_muscles')) return true;
+    if (meshKey.startsWith('female_thigh_') && keys.includes('female_thigh_muscles')) return true;
     if (meshKey.startsWith('capillary_bed') && keys.includes('capillary_beds')) return true;
     if (meshKey.startsWith('lymph_') && keys.includes('lymph_nodes_system')) return true;
     return false;

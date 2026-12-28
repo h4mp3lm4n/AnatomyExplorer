@@ -110,10 +110,11 @@ const HTML_CONTENT = `<!doctype html>
           if (isSkin) {
             mat = baseSkinMat;
           } else if (isEye) {
-            const eb = new THREE.Box3().setFromObject(obj);
-            const ec = new THREE.Vector3();
-            eb.getCenter(ec);
-            mat = createLifelikeEyeMaterial(ec, clippingPlanes);
+            obj.position.z -= 0.0015;
+            const isLeft = origKey.includes('eye_l') || (obj.parent?.name || '').includes('eye_l');
+            const eyeCenter = (isLeft ? landmarks.eyeLPos : landmarks.eyeRPos).clone();
+            eyeCenter.z -= 0.0015;
+            mat = createLifelikeEyeMaterial(eyeCenter, clippingPlanes);
           } else {
             mat = buildRealisticMaterial(meta, clippingPlanes);
             mat.side = THREE.DoubleSide;
@@ -155,17 +156,18 @@ const HTML_CONTENT = `<!doctype html>
         wrapper.add(aug.group);
         wrapper.updateMatrixWorld(true);
         const bodyBox = new THREE.Box3().setFromObject(root.getObjectByName('skin') || root);
-        return { wrapper, items, bodyBox, baseSkinMat, ghostSkinMat, ghostBoneMat };
+        return { wrapper, items, bodyBox, baseSkinMat, ghostSkinMat, ghostBoneMat, sex };
       }
 
       function applyMode(prep, mode) {
-        const { items, baseSkinMat, ghostSkinMat, ghostBoneMat } = prep;
+        const { items, baseSkinMat, ghostSkinMat, ghostBoneMat, sex } = prep;
         baseSkinMat.opacity = 1.0;
         baseSkinMat.transparent = false;
         baseSkinMat.depthWrite = true;
         baseSkinMat.needsUpdate = true;
 
         for (const it of items) {
+          const isAugmented = it.isAugmented;
           it.mesh.material = it.origMat;
           it.mesh.visible = false;
           if (it.origMat !== baseSkinMat && it.origMat !== ghostSkinMat && it.origMat !== ghostBoneMat) {
@@ -174,6 +176,9 @@ const HTML_CONTENT = `<!doctype html>
             it.origMat.depthWrite = !it.origTransparent;
           }
 
+          if (!isAugmented && sex === 'female' && (it.key === 'quadriceps_l' || it.key === 'quadriceps_r' || it.key === 'gluteal_l' || it.key === 'gluteal_r')) {
+            continue;
+          }
           if (mode === 'skin') {
             if (it.isSkinMesh || it.organId === 'auge') {
               it.mesh.visible = true;

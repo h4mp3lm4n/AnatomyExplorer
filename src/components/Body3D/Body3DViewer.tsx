@@ -399,8 +399,12 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         const heartNodes: { node: THREE.Object3D; baseScale: THREE.Vector3 }[] = [];
 
         // Hide corrupted open-anatomy-3d larynx (stray chest triangles y=1.18..1.52),
-        // pharynx, and tiny 3.5cm spinal_cord stub — replaced with real BodyParts3D & Z-Anatomy scans!
-        const REPLACED_BASE_NODES = new Set<string>(['larynx', 'pharynx', 'spinal_cord']);
+        // pharynx, tiny 3.5cm spinal_cord stub, and corrupted female thigh-hand spike muscles!
+        const REPLACED_BASE_NODES = new Set<string>(
+          sex === 'female'
+            ? ['larynx', 'pharynx', 'spinal_cord', 'quadriceps_l', 'quadriceps_r', 'gluteal_l', 'gluteal_r']
+            : ['larynx', 'pharynx', 'spinal_cord']
+        );
 
         // Pre-tag meshKey on base nodes so extractFacialLandmarks reads exact skull/eye/teeth boxes
         clone.traverse((node) => {
@@ -445,8 +449,10 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
             // Lifelike human skin with world-space SSS, micro-grain & subtle facial warmth
             mat = createLifelikeSkinMaterial(facialLandmarks, [clipPlaneRef.current]);
           } else if (metaKey === 'eye_l' || metaKey === 'eye_r') {
-            // Lifelike anatomical eyeball (ivory sclera, striated hazel iris, dark pupil, wet cornea)
-            const eyeCtr = metaKey === 'eye_l' ? facialLandmarks.eyeLPos : facialLandmarks.eyeRPos;
+            // Slightly inset eyeballs 1.5mm on Z so they sit naturally within the eyelids
+            node.position.z -= 0.0015;
+            const eyeCtr = (metaKey === 'eye_l' ? facialLandmarks.eyeLPos : facialLandmarks.eyeRPos).clone();
+            eyeCtr.z -= 0.0015;
             mat = createLifelikeEyeMaterial(eyeCtr, [clipPlaneRef.current]);
           } else {
             const meshHasUVs = hasValidUVs(node.geometry);
