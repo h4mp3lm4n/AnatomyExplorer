@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, ChevronDown, ChevronRight } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { BODY_SYSTEMS, REGION_META } from '../data/systemsMeta';
 import type { BiologicalSex, BodyRegion, KnowledgeLevel, OrganData, ThemeMode } from '../types/anatomy';
 
@@ -11,6 +11,8 @@ interface ExplorerSidebarProps {
   sex: BiologicalSex;
   theme: ThemeMode;
   discoveredIds: string[];
+  drawerOpen?: boolean;
+  onClose?: () => void;
 }
 
 const REGION_ORDER: Exclude<BodyRegion, 'ganzkoerper'>[] = [
@@ -28,7 +30,9 @@ export const ExplorerSidebar: React.FC<ExplorerSidebarProps> = ({
   level,
   sex,
   theme,
-  discoveredIds
+  discoveredIds,
+  drawerOpen = false,
+  onClose
 }) => {
   const [groupMode, setGroupMode] = useState<'system' | 'region'>('system');
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
@@ -62,23 +66,38 @@ export const ExplorerSidebar: React.FC<ExplorerSidebarProps> = ({
   };
 
   return (
-    <aside className="sidebar" aria-label="Anatomie-Verzeichnis">
+    <aside
+      className={`sidebar ${drawerOpen ? 'drawer-open' : ''}`}
+      aria-label="Anatomie-Verzeichnis"
+    >
       <div className="sidebar-top">
-        <div className="mode-toggle" role="tablist">
-          <button
-            type="button"
-            className={groupMode === 'system' ? 'active' : ''}
-            onClick={() => setGroupMode('system')}
-          >
-            Nach System
-          </button>
-          <button
-            type="button"
-            className={groupMode === 'region' ? 'active' : ''}
-            onClick={() => setGroupMode('region')}
-          >
-            Kopf bis Fuß
-          </button>
+        <div className="sidebar-top-row">
+          <div className="mode-toggle" role="tablist" style={{ flex: 1 }}>
+            <button
+              type="button"
+              className={groupMode === 'system' ? 'active' : ''}
+              onClick={() => setGroupMode('system')}
+            >
+              Nach System
+            </button>
+            <button
+              type="button"
+              className={groupMode === 'region' ? 'active' : ''}
+              onClick={() => setGroupMode('region')}
+            >
+              Kopf bis Fuß
+            </button>
+          </div>
+          {onClose && (
+            <button
+              type="button"
+              className="sidebar-close-btn"
+              onClick={onClose}
+              aria-label="Verzeichnis schließen"
+            >
+              <X size={15} />
+            </button>
+          )}
         </div>
         <div className="sidebar-summary">
           <span>{organs.length} Strukturen</span>

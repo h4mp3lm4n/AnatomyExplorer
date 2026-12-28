@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   Box,
@@ -28,6 +29,8 @@ interface DetailPanelProps {
   sex: BiologicalSex;
   theme: ThemeMode;
   onSelectOrgan: (id: string) => void;
+  className?: string;
+  onBackToAtlas?: () => void;
 }
 
 type TabKey = 'explain' | 'plate' | 'explode3d' | 'animation' | 'processes';
@@ -189,7 +192,9 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
   level,
   sex,
   theme,
-  onSelectOrgan
+  onSelectOrgan,
+  className = '',
+  onBackToAtlas
 }) => {
   const [tab, setTab] = useState<TabKey>('explain');
   const [explodeScope, setExplodeScope] = useState<ExplodedScope>('organ');
@@ -220,8 +225,17 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
   }, [organ.id]);
 
   return (
-    <aside className="detail-panel" aria-label="Medizinische Detailansicht">
+    <aside className={`detail-panel ${className}`.trim()} aria-label="Medizinische Detailansicht">
       <div className="detail-header">
+        {onBackToAtlas && (
+          <button
+            type="button"
+            className="mobile-back-atlas-btn"
+            onClick={onBackToAtlas}
+          >
+            <ArrowLeft size={13} /> Zurück zum Atlas
+          </button>
+        )}
         <div className="detail-badges">
           <span className="badge" style={{ borderColor: systemColor, color: systemColor }}>
             <span className="color-dot" style={{ background: systemColor }} />

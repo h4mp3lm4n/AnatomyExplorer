@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Check, Eye, Layers, Loader2, RotateCcw, ScanEye, Scissors } from 'lucide-react';
+import { Check, ChevronDown, Eye, Layers, Loader2, RotateCcw, ScanEye, Scissors, X } from 'lucide-react';
 import { LAYER_META, REGION_META, SYSTEM_MAP } from '../../data/systemsMeta';
 import { loadAnatomyGLTF } from '../../three/anatomyModelCache';
 import {
@@ -14,6 +14,11 @@ import {
   resolveMeshMeta,
   type MuscleSubLayer
 } from '../../three/anatomyMeshMap';
+import {
+  createLifelikeEyeMaterial,
+  createLifelikeSkinMaterial,
+  extractFacialLandmarks
+} from '../../three/skinAndEyeShaders';
 import { makeBrainTextures, makeFatTextures, makeMuscleTextures } from '../../three/tissueMaterials';
 import { buildAnatomicalAugmentsFromGLB } from './builders/buildAnatomicalAugments';
 import type { BiologicalSex, BodyRegion, KnowledgeLevel, LayerKey, OrganData, ThemeMode } from '../../types/anatomy';
@@ -33,6 +38,7 @@ interface Body3DViewerProps {
 }
 
 type SliceAxis = 'none' | 'y' | 'x' | 'z';
+type ViewAngle = 'front' | 'side' | 'back';
 
 interface SceneMeshEntry {
   mesh: THREE.Mesh;
@@ -80,12 +86,15 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
   onToggleLayer
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [skinOpacity, setSkinOpacity] = useState<number>(0.18);
   const [isolateOrgan, setIsolateOrgan] = useState<boolean>(false);
   const [smartFocus, setSmartFocus] = useState<boolean>(true);
   const [focusActive, setFocusActive] = useState<boolean>(false);
+  const [controlsOpen, setControlsOpen] = useState<boolean>(false);
+  const [viewAngle, setViewAngleState] = useState<ViewAngle>('front');
   const [muscleSubLayers, setMuscleSubLayers] = useState<Record<MuscleSubLayer, boolean>>({
     superficial: true,
     deep: true,
@@ -144,8 +153,32 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
     [organs, selectedOrganId]
   );
 
+  const activeLayerCount = useMemo(
+    () => LAYER_META.filter((l) => activeLayers[l.key]).length,
+    [activeLayers]
+  );
+
   // Unused prop kept for interface compatibility
   void discoveredIds;
+
+  // Close floating Schichten & Schnitt popover on outside click or Escape
+  useEffect(() => {
+    if (!controlsOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (toolbarRef.current && !toolbarRef.current.contains(e.target as Node)) {
+        setControlsOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setControlsOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [controlsOpen]);
 
   // === Initialize WebGL scene once ===
   useEffect(() => {
@@ -164,7 +197,7 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
     renderer.setSize(container.clientWidth || 640, container.clientHeight || 620);
     renderer.localClippingEnabled = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.08;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
     renderer.domElement.style.touchAction = 'none';
@@ -192,17 +225,17 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
       camAnimRef.current = null;
     });
 
-    // Medical Studio 3-Point Lighting (highlights normal curvature cleanly without UV textures)
-    scene.add(new THREE.HemisphereLight(0xfffaf5, 0x1e293b, 1.2));
-    const key = new THREE.DirectionalLight(0xfff7ed, 2.35);
-    key.position.set(2.2, 3.4, 2.8);
+    // Natural Human Portrait Studio 3-Point Lighting (warm key, soft neutral fill, gentle warm rim)
+    scene.add(new THREE.HemisphereLight(0xfff6ec, 0x2d3544, 1.15));
+    const key = new THREE.DirectionalLight(0xfff3e4, 2.15);
+    key.position.set(1.9, 3.1, 2.9);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x60a5fa, 1.05);
-    rim.position.set(-2.5, 2.0, -2.2);
-    scene.add(rim);
-    const fill = new THREE.DirectionalLight(0xe2e8f0, 0.95);
-    fill.position.set(-2.2, 0.6, 2.4);
+    const fill = new THREE.DirectionalLight(0xdce8fa, 0.95);
+    fill.position.set(-2.3, 1.2, 2.2);
     scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xffedd5, 0.85);
+    rim.position.set(-1.6, 2.4, -2.5);
+    scene.add(rim);
 
     // Subtle floor ring at feet (y = 0)
     const ring = new THREE.Mesh(
@@ -344,7 +377,7 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
     };
   }, []);
 
-  // === Load real open-anatomy-3d GLB whenever Sex changes ===
+  // === Load real open-anatomy-3d GLB + real medical 3D scan augmentations whenever Sex changes ===
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -369,10 +402,25 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         // pharynx, and tiny 3.5cm spinal_cord stub — replaced with real BodyParts3D & Z-Anatomy scans!
         const REPLACED_BASE_NODES = new Set<string>(['larynx', 'pharynx', 'spinal_cord']);
 
+        // Pre-tag meshKey on base nodes so extractFacialLandmarks reads exact skull/eye/teeth boxes
         clone.traverse((node) => {
           if (!(node instanceof THREE.Mesh)) return;
-          // Resolve anatomical identity from node name or parent chain
           let metaKey = node.name;
+          let p: THREE.Object3D | null = node.parent;
+          while (p && p !== clone) {
+            if (metaKey.startsWith('Mesh') || metaKey === '' || metaKey.includes('Object_')) {
+              metaKey = p.name;
+            }
+            p = p.parent;
+          }
+          node.userData.meshKey = metaKey;
+        });
+
+        const facialLandmarks = extractFacialLandmarks(clone);
+
+        clone.traverse((node) => {
+          if (!(node instanceof THREE.Mesh)) return;
+          let metaKey = (node.userData.meshKey as string) || node.name;
           let p: THREE.Object3D | null = node.parent;
           let parentGroupName = '';
           while (p && p !== clone) {
@@ -381,9 +429,6 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
               ['skin', 'muscles', 'skeleton', 'organs', 'vessels', 'nerves', 'joints'].includes(p.name)
             ) {
               parentGroupName = p.name;
-            }
-            if (metaKey.startsWith('Mesh') || metaKey === '' || metaKey.includes('Object_')) {
-              metaKey = p.name;
             }
             p = p.parent;
           }
@@ -395,17 +440,26 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
             return;
           }
 
-          // IMPORTANT: Only apply UV CanvasTextures if the geometry actually has valid UVs!
-          // Quantized open-anatomy-3d GLB meshes have ZERO UVs -> prevents stretched/smeared textures.
-          const meshHasUVs = hasValidUVs(node.geometry);
-          const mat = buildRealisticMaterial(
-            meta,
-            [clipPlaneRef.current],
-            muscleTex,
-            brainTex,
-            fatTex,
-            meshHasUVs
-          );
+          let mat: THREE.MeshPhysicalMaterial;
+          if (meta.layer === 'skin') {
+            // Lifelike human skin with world-space SSS, micro-grain & subtle facial warmth
+            mat = createLifelikeSkinMaterial(facialLandmarks, [clipPlaneRef.current]);
+          } else if (metaKey === 'eye_l' || metaKey === 'eye_r') {
+            // Lifelike anatomical eyeball (ivory sclera, striated hazel iris, dark pupil, wet cornea)
+            const eyeCtr = metaKey === 'eye_l' ? facialLandmarks.eyeLPos : facialLandmarks.eyeRPos;
+            mat = createLifelikeEyeMaterial(eyeCtr, [clipPlaneRef.current]);
+          } else {
+            const meshHasUVs = hasValidUVs(node.geometry);
+            mat = buildRealisticMaterial(
+              meta,
+              [clipPlaneRef.current],
+              muscleTex,
+              brainTex,
+              fatTex,
+              meshHasUVs
+            );
+          }
+
           node.material = mat;
           node.userData.organId = meta.organId;
           node.userData.layer = meta.layer;
@@ -430,7 +484,7 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         });
 
         // Subtle golden subcutaneous fat shell inside skin mesh (UV-safe!)
-        const skinEntry = entries.find((e) => e.layer === 'skin');
+        const skinEntry = entries.find((e) => e.meshKey === 'skin');
         if (skinEntry) {
           const fatClone = skinEntry.mesh.clone();
           const fatMat = buildRealisticMaterial(
@@ -458,15 +512,8 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
           });
         }
 
-        // Load and register ALL real medical 3D scan augmentations (BodyParts3D & Z-Anatomy):
-        // 1. 25 real facial/head/platysma muscles (muscles.glb)
-        // 2. Bilateral real 3D ears with auricle + ossicles + cochlea (ear.glb)
-        // 3. 17 real solid bronchopulmonary lung segments (lungs.glb)
-        // 4. Clean BodyParts3D larynx + thyroid gland (larynx.glb) & pharynx (pharynx.glb) — ZERO chest artifacts!
-        // 5. 158 real Z-Anatomy lymph nodes & ducts (z-lymphatic.glb)
-        // 6. 250+ real Z-Anatomy spinal cord + peripheral nerves (z-nervous.glb)
-        // 7. 150+ real Z-Anatomy fine distal microvasculature branches (z-cardiovascular.glb)
-        const augments = await buildAnatomicalAugmentsFromGLB(clone, sex, [clipPlaneRef.current]);
+        // Load and register ALL real medical 3D scan augmentations (BodyParts3D & Z-Anatomy)
+        const augments = await buildAnatomicalAugmentsFromGLB(clone, sex, facialLandmarks, [clipPlaneRef.current]);
         if (cancelled) return;
         clone.add(augments.group);
         entries.push(...augments.entries);
@@ -476,8 +523,7 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         meshEntriesRef.current = entries;
         heartNodesRef.current = heartNodes;
         applyVisualState();
-        // If an organ selection triggered this sex GLB swap (e.g. fortpflanzung-w/m) or is focused,
-        // fly directly to the newly loaded organ's bounding box now that its meshes exist!
+
         const targetFlyId = pendingFlyOrganRef.current ?? (focusActiveRef.current ? selectedIdRef.current : null);
         if (targetFlyId) {
           pendingFlyOrganRef.current = null;
@@ -533,12 +579,13 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
       if (solo) {
         if (isSelected) {
           mesh.visible = true;
-          mat.transparent = meshKey.startsWith('lung_parenchyma_');
-          mat.opacity = meshKey.startsWith('lung_parenchyma_') ? 0.92 : 1;
+          const keepTranslucent = meshKey.startsWith('lung_parenchyma_');
+          mat.transparent = keepTranslucent;
+          mat.opacity = keepTranslucent ? 0.92 : 1;
           mat.depthWrite = true;
           mat.color.copy(origColor);
-          mat.emissive.setHex(0x523904);
-          mat.emissiveIntensity = 0.45;
+          mat.emissive.setHex(layer === 'skin' ? 0x35220a : 0x523904);
+          mat.emissiveIntensity = layer === 'skin' ? 0.20 : 0.45;
           mesh.renderOrder = 2;
         } else {
           mesh.visible = layer !== 'skin' && layer !== 'fat' && layerOn;
@@ -553,17 +600,31 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         return;
       }
 
-      // === Skin Layer ===
+      // === Skin Layer (body skin AND outer ear auricles share exact skin visibility & opacity!) ===
       if (layer === 'skin') {
+        const isAuricle = meshKey.startsWith('ear_auricle_');
         if (selId === 'haut') {
           mesh.visible = layerOn && skinAlpha > 0.02;
           mat.transparent = skinAlpha < 0.99;
           mat.opacity = Math.max(skinAlpha, 0.45);
           mat.depthWrite = mat.opacity >= 0.96;
           mat.color.copy(origColor);
+          mat.emissive.setHex(0x2e1d08);
+          mat.emissiveIntensity = 0.14;
+          mesh.renderOrder = 0;
+          return;
+        }
+        // When Ohr is selected and skin layer is on, keep auricles softly visible around inner ear
+        if (isAuricle && selId === 'ohr' && layerOn) {
+          const earAlpha = xrayFocus ? Math.max(skinAlpha, 0.34) : Math.max(skinAlpha, 0.45);
+          mesh.visible = earAlpha > 0.02;
+          mat.transparent = earAlpha < 0.99;
+          mat.opacity = earAlpha;
+          mat.depthWrite = earAlpha >= 0.96;
+          mat.color.copy(origColor);
           mat.emissive.setHex(0x3a250a);
           mat.emissiveIntensity = 0.18;
-          mesh.renderOrder = 0;
+          mesh.renderOrder = 1;
           return;
         }
         const effectiveSkinAlpha = xrayFocus ? Math.min(skinAlpha, 0.10) : skinAlpha;
@@ -571,7 +632,7 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         mat.transparent = effectiveSkinAlpha < 0.99;
         mat.opacity = effectiveSkinAlpha;
         mat.depthWrite = effectiveSkinAlpha >= 0.96;
-        mat.polygonOffset = true;
+        mat.polygonOffset = !isAuricle;
         mat.polygonOffsetFactor = -1;
         mat.color.copy(origColor);
         mat.emissive.setHex(0x000000);
@@ -580,7 +641,8 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         return;
       }
 
-      if (hiddenUnderNaturalSkin) {
+      // Keep natural eyes visible even when skin is fully opaque so the human face looks genuinely alive!
+      if (hiddenUnderNaturalSkin && meshKey !== 'eye_l' && meshKey !== 'eye_r') {
         mesh.visible = false;
         return;
       }
@@ -599,18 +661,13 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         return;
       }
 
-      // === Mode 2: Smart X-Ray Focus (automatically makes obstructing outer layers semi-transparent) ===
+      // === Mode 2: Smart X-Ray Focus ===
       if (xrayFocus) {
-        if (!layerOn) {
-          mesh.visible = false;
-          return;
-        }
-        if (layer === 'fat') {
+        if (!layerOn || layer === 'fat') {
           mesh.visible = false;
           return;
         }
 
-        // Compute smart X-Ray ghost opacity based on depth relative to selected organ's layer
         let ghostOpacity = 0.18;
         if (selPrimaryLayer === 'muscles') {
           ghostOpacity = layer === 'skeleton' ? 0.55 : 0.22;
@@ -624,11 +681,9 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
           else if (layer === 'organs') ghostOpacity = 0.16;
           else ghostOpacity = 0.20;
         } else {
-          // Deep internal organs / endocrine / immune: part muscles, ribs, and neighboring organs cleanly!
           if (layer === 'muscles') ghostOpacity = 0.10;
           else if (layer === 'skeleton') ghostOpacity = 0.20;
           else if (layer === 'organs') {
-            // Keep trachea/bronchi gently visible when inspecting lungs
             ghostOpacity = selId === 'lunge' && (meshKey === 'trachea' || meshKey === 'bronchi') ? 0.52 : 0.20;
           } else if (layer === 'vessels') ghostOpacity = 0.18;
           else ghostOpacity = 0.16;
@@ -645,8 +700,8 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         return;
       }
 
-      // === Mode 3: Standard Full-Body View (all active layers crisp & realistic) ===
-      mesh.visible = layerOn;
+      // === Mode 3: Standard Full-Body View ===
+      mesh.visible = layerOn || (hiddenUnderNaturalSkin && (meshKey === 'eye_l' || meshKey === 'eye_r'));
       mat.transparent = origTransparent;
       mat.opacity = origOpacity;
       mat.depthWrite = !origTransparent || origOpacity >= 0.88;
@@ -714,16 +769,7 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
     if (matching.length === 0) return false;
 
     const box = new THREE.Box3();
-    matching.forEach((e) => {
-      // Skip GLB larynx stray lower triangles when framing kehlkopf
-      if (organId === 'kehlkopf' && e.meshKey === 'larynx') {
-        const b = new THREE.Box3().setFromObject(e.mesh);
-        b.min.y = Math.max(b.min.y, b.max.y - 0.12);
-        box.union(b);
-      } else {
-        box.expandByObject(e.mesh);
-      }
-    });
+    matching.forEach((e) => box.expandByObject(e.mesh));
     if (box.isEmpty()) return false;
 
     const center = box.getCenter(new THREE.Vector3());
@@ -744,12 +790,10 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
     prevSelectedIdRef.current = selectedOrganId;
     lastOrganSelectTimeRef.current = performance.now();
 
-    // 1. Auto-Reveal required layer if currently hidden!
     const requiredLayer = getPrimaryLayerForOrgan(selectedOrganId);
     if (!activeLayersRef.current[requiredLayer]) {
       onToggleLayerRef.current(requiredLayer);
     }
-    // Ensure required muscle sub-layer is on when selecting diaphragm or skeletal musculature
     if (selectedOrganId === 'zwerchfell' && !muscleSubLayersRef.current.deep) {
       setMuscleSubLayers((prev) => ({ ...prev, deep: true }));
     } else if (
@@ -760,23 +804,18 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
     ) {
       setMuscleSubLayers({ superficial: true, deep: true, facial: true });
     }
-    // If skin is fully opaque and user selects an internal organ, soften skin automatically
     if (selectedOrganId !== 'haut' && skinOpacityRef.current >= 0.92) {
       setSkinOpacity(0.18);
     }
 
-    // 2. Enable Smart X-Ray Focus automatically when inspecting any organ
     setFocusActive(selectedOrganId !== 'haut');
 
-    // 3. Fly directly to the real 3D bounding box of the selected organ meshes
-    // If meshes aren't in the current GLB yet (e.g. sex swap for fortpflanzung-w/m), queue fly-to for post-load!
     const flew = flyToSelectedOrgan(selectedOrganId);
     pendingFlyOrganRef.current = flew ? null : selectedOrganId;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedOrganId]);
 
   useEffect(() => {
-    // If this region change happened in the same tick as selecting an organ, let the organ fly-to win!
     if (performance.now() - lastOrganSelectTimeRef.current < 120) return;
     const preset = REGION_CAMERA[activeRegion];
     if (activeRegion === 'ganzkoerper') {
@@ -786,7 +825,8 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeRegion]);
 
-  const setViewAngle = (angle: 'front' | 'back' | 'side') => {
+  const setViewAngle = (angle: ViewAngle) => {
+    setViewAngleState(angle);
     const ctrl = controlsRef.current;
     const cam = cameraRef.current;
     if (ctrl && cam) {
@@ -805,6 +845,15 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
     if (angle === 'side') flyTo([tx + dist, ty + 0.04, tz], [tx, ty, tz]);
   };
 
+  const resetView = () => {
+    setViewAngleState('front');
+    onRegionChange('ganzkoerper');
+    setSliceAxis('none');
+    setIsolateOrgan(false);
+    setFocusActive(false);
+    flyTo(REGION_CAMERA.ganzkoerper.pos, REGION_CAMERA.ganzkoerper.target);
+  };
+
   const toggleMuscleSubLayer = (sub: MuscleSubLayer) => {
     setMuscleSubLayers((prev) => ({ ...prev, [sub]: !prev[sub] }));
   };
@@ -813,27 +862,47 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
 
   return (
     <section className="map-stage" aria-label="Interaktiver 3D-Ganzkörper-Atlas">
-      <div className="map-toolbar">
-        <div className="region-pills">
-          {REGION_KEYS.map((rk) => (
-            <button
-              key={rk}
-              className={`pill-btn ${activeRegion === rk ? 'active' : ''}`}
-              onClick={() => {
-                if (rk === 'ganzkoerper') setFocusActive(false);
-                onRegionChange(rk);
-              }}
-              type="button"
-            >
-              {REGION_META[rk].name}
-            </button>
-          ))}
+      {/* Compact Single-Row Mobile-Friendly 3D Toolbar */}
+      <div className="stage-compact-bar" ref={toolbarRef}>
+        <div className="stage-compact-group">
+          <select
+            className="stage-select"
+            aria-label="Körperregion wählen"
+            value={activeRegion}
+            onChange={(e) => {
+              const rk = e.target.value as BodyRegion;
+              if (rk === 'ganzkoerper') setFocusActive(false);
+              onRegionChange(rk);
+            }}
+          >
+            {REGION_KEYS.map((rk) => (
+              <option key={rk} value={rk}>
+                {REGION_META[rk].name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="stage-select"
+            aria-label="Kameraperspektive wählen"
+            value={viewAngle}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val === 'reset') {
+                resetView();
+              } else {
+                setViewAngle(val as ViewAngle);
+              }
+            }}
+          >
+            <option value="front">Vorne</option>
+            <option value="side">Seite</option>
+            <option value="back">Hinten</option>
+            <option value="reset">Zurücksetzen</option>
+          </select>
         </div>
 
-        <div className="zoom-controls">
-          <button type="button" className="pill-btn" onClick={() => setViewAngle('front')}>Vorne</button>
-          <button type="button" className="pill-btn" onClick={() => setViewAngle('side')}>Seite</button>
-          <button type="button" className="pill-btn" onClick={() => setViewAngle('back')}>Hinten</button>
+        <div className="stage-compact-group">
           <button
             className={`pill-btn ${isXrayActive ? 'active' : ''}`}
             type="button"
@@ -852,6 +921,7 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
           >
             <ScanEye size={13} /> Röntgen
           </button>
+
           <button
             className={`pill-btn ${isolateOrgan ? 'active' : ''}`}
             type="button"
@@ -861,119 +931,187 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
           >
             <Eye size={13} /> {isolateOrgan ? 'Alle' : 'Isolieren'}
           </button>
+
+          <button
+            className={`pill-btn ${controlsOpen || sliceAxis !== 'none' ? 'active' : ''}`}
+            type="button"
+            aria-expanded={controlsOpen}
+            aria-label="Schichten und Schnitt öffnen"
+            onClick={() => setControlsOpen((v) => !v)}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+          >
+            <Layers size={13} />
+            <span>Schichten &amp; Schnitt ({activeLayerCount})</span>
+            <ChevronDown size={13} style={{ transform: controlsOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.16s ease' }} />
+          </button>
+
           <button
             className="zoom-btn"
             type="button"
             title="3D-Ansicht zurücksetzen"
-            onClick={() => {
-              onRegionChange('ganzkoerper');
-              setSliceAxis('none');
-              setIsolateOrgan(false);
-              setFocusActive(false);
-              flyTo(REGION_CAMERA.ganzkoerper.pos, REGION_CAMERA.ganzkoerper.target);
-            }}
+            onClick={resetView}
           >
             <RotateCcw size={14} />
           </button>
         </div>
-      </div>
 
-      {/* Dissection Bar: Skin Opacity + Muscle Sub-Layers + Real 3D Slicing Plane */}
-      <div className="cutaway-bar" style={{ justifyContent: 'space-between', rowGap: 6 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          <span className="cutaway-label">Haut:</span>
-          <button
-            type="button"
-            className={`cutaway-step-btn ${skinOpacity >= 0.95 ? 'active' : ''}`}
-            onClick={() => {
-              setFocusActive(false);
-              setSkinOpacity(1);
-            }}
-          >
-            Natürlich
-          </button>
-          <button
-            type="button"
-            className={`cutaway-step-btn ${skinOpacity > 0.05 && skinOpacity < 0.95 ? 'active' : ''}`}
-            onClick={() => setSkinOpacity(0.18)}
-          >
-            Transp.
-          </button>
-          <button
-            type="button"
-            className={`cutaway-step-btn ${skinOpacity <= 0.05 ? 'active' : ''}`}
-            onClick={() => setSkinOpacity(0)}
-          >
-            Aus
-          </button>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={Math.round(skinOpacity * 100)}
-            onChange={(e) => setSkinOpacity(Number(e.target.value) / 100)}
-            style={{ width: 64, accentColor: '#e5b899' }}
-            aria-label="Haut-Deckkraft"
-          />
-        </div>
-
-        {/* Selectable Muscular Sub-Layers (Superficial / Deep / Facial & Head) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }} role="group" aria-label="Muskel-Ebenen">
-          <span className="cutaway-label">Muskeln:</span>
-          {MUSCLE_SUBLAYER_META.map((sub) => {
-            const isOn = activeLayers.muscles && muscleSubLayers[sub.key];
-            return (
+        {/* Collapsible Schichten & Schnitt Popover (desktop dropdown / mobile bottom sheet) */}
+        {controlsOpen && (
+          <div className="stage-popover-panel" role="dialog" aria-label="Schichten, Haut, Muskeln und 3D-Schnitt">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+              <span className="stage-popover-title" style={{ margin: 0 }}>Schichten &amp; Schnitt</span>
               <button
-                key={sub.key}
                 type="button"
-                className={`cutaway-step-btn ${isOn ? 'active' : ''}`}
-                title={sub.description}
-                onClick={() => {
-                  if (!activeLayers.muscles) {
-                    onToggleLayer('muscles');
-                    setMuscleSubLayers((prev) => ({ ...prev, [sub.key]: true }));
-                  } else {
-                    toggleMuscleSubLayer(sub.key);
-                  }
-                }}
+                className="zoom-btn"
+                style={{ width: 24, height: 24 }}
+                aria-label="Menü schließen"
+                onClick={() => setControlsOpen(false)}
               >
-                {sub.label}
+                <X size={13} />
               </button>
-            );
-          })}
-        </div>
+            </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          <span className="cutaway-label">
-            <Scissors size={12} /> Schnitt:
-          </span>
-          {([['none', 'Aus'], ['y', 'Y'], ['x', 'X'], ['z', 'Z']] as [SliceAxis, string][]).map(([ax, label]) => (
-            <button
-              key={ax}
-              type="button"
-              className={`cutaway-step-btn ${sliceAxis === ax ? 'active' : ''}`}
-              onClick={() => {
-                setSliceAxis(ax);
-                setSliceValue(ax === 'y' ? 0.35 : 0.0);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-          {sliceAxis !== 'none' && (
-            <input
-              type="range"
-              min={-100}
-              max={100}
-              value={Math.round(sliceValue * 100)}
-              onChange={(e) => setSliceValue(Number(e.target.value) / 100)}
-              style={{ width: 78, accentColor: '#f59e0b' }}
-              aria-label="Schnittposition"
-            />
-          )}
-        </div>
+            {/* Haut (inkl. Ohrmuscheln) */}
+            <div className="stage-popover-section">
+              <div className="stage-popover-title">Haut &amp; Oberfläche (inkl. Ohrmuscheln)</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className={`cutaway-step-btn ${skinOpacity >= 0.95 ? 'active' : ''}`}
+                  onClick={() => {
+                    if (!activeLayers.skin) onToggleLayer('skin');
+                    setFocusActive(false);
+                    setSkinOpacity(1);
+                  }}
+                >
+                  Natürlich
+                </button>
+                <button
+                  type="button"
+                  className={`cutaway-step-btn ${skinOpacity > 0.05 && skinOpacity < 0.95 ? 'active' : ''}`}
+                  onClick={() => {
+                    if (!activeLayers.skin) onToggleLayer('skin');
+                    setSkinOpacity(0.18);
+                  }}
+                >
+                  Transp.
+                </button>
+                <button
+                  type="button"
+                  className={`cutaway-step-btn ${skinOpacity <= 0.05 ? 'active' : ''}`}
+                  onClick={() => setSkinOpacity(0)}
+                >
+                  Aus
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(skinOpacity * 100)}
+                  onChange={(e) => {
+                    const val = Number(e.target.value) / 100;
+                    if (val > 0.02 && !activeLayers.skin) onToggleLayer('skin');
+                    setSkinOpacity(val);
+                  }}
+                  style={{ flex: 1, minWidth: 72, accentColor: '#dda889' }}
+                  aria-label="Haut-Deckkraft"
+                />
+              </div>
+            </div>
+
+            {/* Muskel-Ebenen */}
+            <div className="stage-popover-section">
+              <div className="stage-popover-title">Muskel-Ebenen</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }} role="group" aria-label="Muskel-Ebenen">
+                {MUSCLE_SUBLAYER_META.map((sub) => {
+                  const isOn = activeLayers.muscles && muscleSubLayers[sub.key];
+                  return (
+                    <button
+                      key={sub.key}
+                      type="button"
+                      className={`cutaway-step-btn ${isOn ? 'active' : ''}`}
+                      title={sub.description}
+                      onClick={() => {
+                        if (!activeLayers.muscles) {
+                          onToggleLayer('muscles');
+                          setMuscleSubLayers((prev) => ({ ...prev, [sub.key]: true }));
+                        } else {
+                          toggleMuscleSubLayer(sub.key);
+                        }
+                      }}
+                    >
+                      {sub.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 8 Körperschichten (2-column compact grid) */}
+            <div className="stage-popover-section">
+              <div className="stage-popover-title">Körperschichten</div>
+              <div className="stage-popover-grid" role="group" aria-label="Anatomische Schichten">
+                {LAYER_META.map((layer) => {
+                  const isOn = activeLayers[layer.key];
+                  return (
+                    <button
+                      key={layer.key}
+                      type="button"
+                      className={`layer-chip ${isOn ? 'on' : ''}`}
+                      title={layer.key === 'skin' ? 'Haut inkl. äußere Ohrmuscheln' : layer.label}
+                      onClick={() => onToggleLayer(layer.key)}
+                    >
+                      <span
+                        className="color-dot"
+                        style={{ background: isOn ? layer.color : 'var(--text-muted)', opacity: isOn ? 1 : 0.4 }}
+                      />
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {layer.label}
+                      </span>
+                      {isOn && <Check size={12} style={{ marginLeft: 'auto', opacity: 0.75, flexShrink: 0 }} />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 3D-Schnittebene */}
+            <div className="stage-popover-section">
+              <div className="stage-popover-title" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <Scissors size={12} /> 3D-Schnitt
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+                {([['none', 'Aus'], ['y', 'Y'], ['x', 'X'], ['z', 'Z']] as [SliceAxis, string][]).map(([ax, label]) => (
+                  <button
+                    key={ax}
+                    type="button"
+                    className={`cutaway-step-btn ${sliceAxis === ax ? 'active' : ''}`}
+                    onClick={() => {
+                      setSliceAxis(ax);
+                      setSliceValue(ax === 'y' ? 0.35 : 0.0);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+                {sliceAxis !== 'none' && (
+                  <input
+                    type="range"
+                    min={-100}
+                    max={100}
+                    value={Math.round(sliceValue * 100)}
+                    onChange={(e) => setSliceValue(Number(e.target.value) / 100)}
+                    style={{ flex: 1, minWidth: 84, accentColor: '#f59e0b' }}
+                    aria-label="Schnittposition"
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
+      {/* Maximized 3D Viewport (~90% of stage!) */}
       <div className="map-canvas-wrap webgl-wrap">
         <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
 
@@ -1010,31 +1148,6 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
             <span>{level === 'grundschule' ? hoveredOrgan.everydayName : hoveredOrgan.latinName}</span>
           </div>
         )}
-      </div>
-
-      {/* 8-Layer Bar */}
-      <div className="layer-bar" role="group" aria-label="Anatomische Schichten">
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.73rem', color: 'var(--text-muted)', marginRight: 4 }}>
-          <Layers size={14} /> Schichten:
-        </span>
-        {LAYER_META.map((layer) => {
-          const isOn = activeLayers[layer.key];
-          return (
-            <button
-              key={layer.key}
-              type="button"
-              className={`layer-chip ${isOn ? 'on' : ''}`}
-              onClick={() => onToggleLayer(layer.key)}
-            >
-              <span
-                className="color-dot"
-                style={{ background: isOn ? layer.color : 'var(--text-muted)', opacity: isOn ? 1 : 0.4 }}
-              />
-              {layer.label}
-              {isOn && <Check size={12} style={{ opacity: 0.7 }} />}
-            </button>
-          );
-        })}
       </div>
     </section>
   );

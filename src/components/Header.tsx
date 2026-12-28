@@ -4,8 +4,11 @@ import {
   BookOpen,
   Compass,
   FlaskConical,
+  Menu,
   Microscope,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Sun,
   X
@@ -25,6 +28,9 @@ interface HeaderProps {
   discoveredCount: number;
   labOpen: boolean;
   onToggleLab: () => void;
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
+  isMobile: boolean;
 }
 
 const LEVELS: KnowledgeLevel[] = ['grundschule', 'matura', 'uni'];
@@ -40,10 +46,14 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectOrgan,
   discoveredCount,
   labOpen,
-  onToggleLab
+  onToggleLab,
+  sidebarOpen,
+  onToggleSidebar,
+  isMobile
 }) => {
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -64,152 +74,238 @@ export const Header: React.FC<HeaderProps> = ({
 
   const progressPct = Math.round((discoveredCount / Math.max(1, organs.length)) * 100);
 
-  return (
-    <header className="app-header">
-      <div className="brand">
-        <div className="brand-icon" aria-hidden="true">
-          <Activity size={20} />
+  const handlePickOrgan = (id: string) => {
+    onSelectOrgan(id);
+    setQuery('');
+    setFocused(false);
+    setMobileSearchOpen(false);
+  };
+
+  const renderSearchDropdown = () => (
+    <div className="search-results" role="listbox">
+      {searchResults.length === 0 ? (
+        <div style={{ padding: '10px', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+          Keine Struktur gefunden für „{query}“.
         </div>
-        <div className="brand-text">
-          <h1>KörperAtlas</h1>
-          <span>Medizinisches Kompendium · Kopf bis Fuß</span>
-        </div>
-      </div>
-
-      {/* Level Switcher */}
-      <div className="level-switch" role="group" aria-label="Vertiefungsstufe wählen">
-        {LEVELS.map((lv) => (
-          <button
-            key={lv}
-            type="button"
-            data-level={lv}
-            className={`level-btn ${level === lv ? 'active' : ''}`}
-            onClick={() => onLevelChange(lv)}
-            title={LEVEL_LABELS[lv].description}
-          >
-            {lv === 'grundschule' && <Compass size={13} />}
-            {lv === 'matura' && <BookOpen size={13} />}
-            {lv === 'uni' && <Microscope size={13} />}
-            <span>{LEVEL_LABELS[lv].short}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Biological Sex Switcher */}
-      <div className="sex-switch" role="group" aria-label="Anatomisches Modell wählen">
-        <button
-          type="button"
-          className={`sex-btn ${sex === 'male' ? 'active' : ''}`}
-          onClick={() => onSexChange('male')}
-          title="Männliches Anatomiemodell"
-        >
-          ♂ Mann
-        </button>
-        <button
-          type="button"
-          className={`sex-btn ${sex === 'female' ? 'active' : ''}`}
-          onClick={() => onSexChange('female')}
-          title="Weibliches Anatomiemodell"
-        >
-          ♀ Frau
-        </button>
-      </div>
-
-      {/* Search */}
-      <div className="search-wrapper">
-        <div className="search-input-box">
-          <Search size={15} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onFocus={() => setFocused(true)}
-            onBlur={() => window.setTimeout(() => setFocused(false), 180)}
-            placeholder="Suche Organ, Latein (z. B. Cor, Hepar)…"
-            aria-label="Organ oder Fachbegriff suchen"
-          />
-          {query && (
+      ) : (
+        searchResults.map((o) => {
+          const sys = SYSTEM_MAP[o.systemId];
+          const color = theme === 'dark' ? sys.color : sys.colorLight;
+          return (
             <button
+              key={o.id}
               type="button"
-              className="search-clear"
-              onClick={() => setQuery('')}
-              aria-label="Suche leeren"
+              className="search-item"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                handlePickOrgan(o.id);
+              }}
             >
-              <X size={14} />
+              <div className="search-item-meta">
+                <strong>{o.name}</strong>
+                <span>
+                  {level === 'grundschule' ? o.everydayName : o.latinName} · {sys.name}
+                </span>
+              </div>
+              <span className="color-dot" style={{ background: color }} />
             </button>
-          )}
+          );
+        })
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      <header className="app-header">
+        {!labOpen && (
+          <button
+            type="button"
+            className={`header-sidebar-btn ${sidebarOpen ? 'active' : ''}`}
+            onClick={onToggleSidebar}
+            title={sidebarOpen ? 'Organverzeichnis ausblenden' : 'Organverzeichnis einblenden'}
+            aria-label={sidebarOpen ? 'Organverzeichnis schließen' : 'Organverzeichnis öffnen'}
+            aria-expanded={sidebarOpen}
+          >
+            {isMobile ? (
+              <Menu size={16} />
+            ) : sidebarOpen ? (
+              <PanelLeftClose size={16} />
+            ) : (
+              <PanelLeftOpen size={16} />
+            )}
+            <span className="header-sidebar-label">Organe</span>
+          </button>
+        )}
+
+        <div className="brand" title="KörperAtlas — Medizinisches Kompendium">
+          <div className="brand-icon" aria-label="KörperAtlas">
+            <Activity size={18} />
+          </div>
+          <div className="brand-text">
+            <h1>KörperAtlas</h1>
+            <span>Medizinisches Kompendium</span>
+          </div>
         </div>
 
-        {focused && query.trim().length > 0 && (
-          <div className="search-results" role="listbox">
-            {searchResults.length === 0 ? (
-              <div style={{ padding: '10px', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                Keine Struktur gefunden für „{query}“.
-              </div>
-            ) : (
-              searchResults.map((o) => {
-                const sys = SYSTEM_MAP[o.systemId];
-                const color = theme === 'dark' ? sys.color : sys.colorLight;
-                return (
-                  <button
-                    key={o.id}
-                    type="button"
-                    className="search-item"
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      onSelectOrgan(o.id);
-                      setQuery('');
-                      setFocused(false);
-                    }}
-                  >
-                    <div className="search-item-meta">
-                      <strong>{o.name}</strong>
-                      <span>
-                        {level === 'grundschule' ? o.everydayName : o.latinName} · {sys.name}
-                      </span>
-                    </div>
-                    <span className="color-dot" style={{ background: color }} />
-                  </button>
-                );
-              })
+        {/* Desktop Level Switcher */}
+        <div className="level-switch" role="group" aria-label="Vertiefungsstufe wählen">
+          {LEVELS.map((lv) => (
+            <button
+              key={lv}
+              type="button"
+              data-level={lv}
+              className={`level-btn ${level === lv ? 'active' : ''}`}
+              onClick={() => onLevelChange(lv)}
+              title={LEVEL_LABELS[lv].description}
+            >
+              {lv === 'grundschule' && <Compass size={13} />}
+              {lv === 'matura' && <BookOpen size={13} />}
+              {lv === 'uni' && <Microscope size={13} />}
+              <span>{LEVEL_LABELS[lv].short}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Mobile Compact Level Dropdown */}
+        <select
+          className="level-select-mobile"
+          value={level}
+          onChange={(e) => onLevelChange(e.target.value as KnowledgeLevel)}
+          aria-label="Vertiefungsstufe wählen"
+        >
+          {LEVELS.map((lv) => (
+            <option key={lv} value={lv}>
+              {LEVEL_LABELS[lv].short}
+            </option>
+          ))}
+        </select>
+
+        {/* Biological Sex Switcher */}
+        <div className="sex-switch" role="group" aria-label="Anatomisches Modell wählen">
+          <button
+            type="button"
+            className={`sex-btn ${sex === 'male' ? 'active' : ''}`}
+            onClick={() => onSexChange('male')}
+            title="Männliches Anatomiemodell"
+            aria-label="Männliches Anatomiemodell"
+          >
+            ♂<span className="sex-btn-label"> Mann</span>
+          </button>
+          <button
+            type="button"
+            className={`sex-btn ${sex === 'female' ? 'active' : ''}`}
+            onClick={() => onSexChange('female')}
+            title="Weibliches Anatomiemodell"
+            aria-label="Weibliches Anatomiemodell"
+          >
+            ♀<span className="sex-btn-label"> Frau</span>
+          </button>
+        </div>
+
+        {/* Desktop Search */}
+        <div className="search-wrapper">
+          <div className="search-input-box">
+            <Search size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => window.setTimeout(() => setFocused(false), 180)}
+              placeholder="Suche Organ, Latein (z. B. Cor, Hepar)…"
+              aria-label="Organ oder Fachbegriff suchen"
+            />
+            {query && (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={() => setQuery('')}
+                aria-label="Suche leeren"
+              >
+                <X size={13} />
+              </button>
             )}
           </div>
-        )}
-      </div>
-
-      {/* Actions */}
-      <div className="header-actions">
-        <div
-          className="progress-pill"
-          title={`${discoveredCount} von ${organs.length} Strukturen erkundet`}
-        >
-          <span>
-            {discoveredCount}/{organs.length} erkundet
-          </span>
-          <div className="progress-bar-mini">
-            <div style={{ width: `${progressPct}%` }} />
-          </div>
+          {focused && query.trim().length > 0 && renderSearchDropdown()}
         </div>
 
-        <button
-          type="button"
-          className={`icon-action-btn ${labOpen ? 'active-accent' : ''}`}
-          onClick={onToggleLab}
-        >
-          <FlaskConical size={15} />
-          <span>{labOpen ? 'Zurück zum Atlas' : 'Funktions-Labor'}</span>
-        </button>
+        {/* Actions */}
+        <div className="header-actions">
+          <button
+            type="button"
+            className={`icon-action-btn mobile-search-toggle ${mobileSearchOpen ? 'active-accent' : ''}`}
+            onClick={() => setMobileSearchOpen((v) => !v)}
+            title="Struktur suchen"
+            aria-label="Struktur suchen"
+          >
+            {mobileSearchOpen ? <X size={15} /> : <Search size={15} />}
+          </button>
 
-        <button
-          type="button"
-          className="icon-action-btn icon-only-btn"
-          onClick={onToggleTheme}
-          title={theme === 'dark' ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'}
-          aria-label={theme === 'dark' ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'}
-        >
-          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-        </button>
-      </div>
-    </header>
+          <div
+            className="progress-pill"
+            title={`${discoveredCount} von ${organs.length} Strukturen erkundet`}
+          >
+            <span>
+              {discoveredCount}/{organs.length} erkundet
+            </span>
+            <div className="progress-bar-mini">
+              <div style={{ width: `${progressPct}%` }} />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className={`icon-action-btn header-lab-btn ${labOpen ? 'active-accent' : ''}`}
+            onClick={onToggleLab}
+            title={labOpen ? 'Zurück zum Atlas' : 'Funktions-Labor öffnen'}
+            aria-label={labOpen ? 'Zurück zum Atlas' : 'Funktions-Labor öffnen'}
+          >
+            <FlaskConical size={15} />
+            <span className="header-lab-label">{labOpen ? 'Atlas' : 'Labor'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="icon-action-btn icon-only-btn"
+            onClick={onToggleTheme}
+            title={theme === 'dark' ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'}
+            aria-label={theme === 'dark' ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'}
+          >
+            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+          </button>
+        </div>
+      </header>
+
+      {/* Expandable Mobile Search Bar */}
+      {mobileSearchOpen && (
+        <div className="mobile-search-bar">
+          <div className="search-input-box">
+            <Search size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+            <input
+              type="text"
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => window.setTimeout(() => setFocused(false), 180)}
+              placeholder="Suche Organ, Latein (z. B. Cor, Hepar)…"
+              aria-label="Organ oder Fachbegriff suchen"
+            />
+            {query && (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={() => setQuery('')}
+                aria-label="Suche leeren"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+          {query.trim().length > 0 && renderSearchDropdown()}
+        </div>
+      )}
+    </>
   );
 };

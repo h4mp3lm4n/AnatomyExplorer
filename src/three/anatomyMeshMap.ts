@@ -80,14 +80,18 @@ export function hasValidUVs(geometry?: THREE.BufferGeometry | null): boolean {
 
 /** Maps every single open-anatomy-3d mesh key (147 nodes) to our 8 layers, German organ IDs, and realistic PBR styling */
 export const MESH_KEY_MAP: Record<string, MeshMeta> = {
-  // === SKIN ===
-  skin: { layer: 'skin', organId: 'haut', color: '#dfb294', roughness: 0.56, clearcoat: 0.06, sheen: 0.34, sheenColor: '#ffe0cc' },
+  // === SKIN (Body surface + outer ear auricles) ===
+  skin: { layer: 'skin', organId: 'haut', color: '#dda889', roughness: 0.68, clearcoat: 0.0, sheen: 0.26, sheenColor: '#f7d5c2' },
+  ear_auricle_l: { layer: 'skin', organId: 'ohr', color: '#dda889', roughness: 0.68, clearcoat: 0.0, sheen: 0.26, sheenColor: '#f7d5c2' },
+  ear_auricle_r: { layer: 'skin', organId: 'ohr', color: '#dda889', roughness: 0.68, clearcoat: 0.0, sheen: 0.26, sheenColor: '#f7d5c2' },
 
   // === NERVES ===
   spinal_cord: { layer: 'nerves', organId: 'rueckenmark', color: '#facc15', roughness: 0.32 },
   spinal_cord_full: { layer: 'nerves', organId: 'rueckenmark', color: '#facc15', roughness: 0.32 },
   cranial_nerves: { layer: 'nerves', organId: 'periphere-nerven', color: '#fde047', roughness: 0.32 },
   peripheral_nerves: { layer: 'nerves', organId: 'periphere-nerven', color: '#facc15', roughness: 0.32 },
+  ear_nerve_l: { layer: 'nerves', organId: 'ohr', color: '#facc15', roughness: 0.32 },
+  ear_nerve_r: { layer: 'nerves', organId: 'ohr', color: '#facc15', roughness: 0.32 },
 
   // === ORGANS (Brain, Sensory, Cardio, Resp, GI, Urinary, Endocrine, Immune, Repro) ===
   brain: { layer: 'organs', organId: 'grosshirn', color: '#dfa69b', roughness: 0.44, clearcoat: 0.24, sheen: 0.32, sheenColor: '#f7d8d0' },
@@ -95,10 +99,10 @@ export const MESH_KEY_MAP: Record<string, MeshMeta> = {
   brainstem: { layer: 'organs', organId: 'hirnstamm', color: '#d4a398', roughness: 0.46, clearcoat: 0.18 },
   pituitary: { layer: 'lymphEndocrine', organId: 'hypothalamus-hypophyse', color: '#c084fc', roughness: 0.36, clearcoat: 0.28 },
   thyroid_gland: { layer: 'lymphEndocrine', organId: 'schilddruese', color: '#c06c84', roughness: 0.40, clearcoat: 0.26, sheen: 0.22, sheenColor: '#f5b8c8' },
-  eye_l: { layer: 'organs', organId: 'auge', color: '#edf2f7', roughness: 0.10, clearcoat: 0.88 },
-  eye_r: { layer: 'organs', organId: 'auge', color: '#edf2f7', roughness: 0.10, clearcoat: 0.88 },
-  ear_l: { layer: 'organs', organId: 'ohr', color: '#dfb294', roughness: 0.44, clearcoat: 0.16 },
-  ear_r: { layer: 'organs', organId: 'ohr', color: '#dfb294', roughness: 0.44, clearcoat: 0.16 },
+  eye_l: { layer: 'organs', organId: 'auge', color: '#f2ece4', roughness: 0.14, clearcoat: 1.0 },
+  eye_r: { layer: 'organs', organId: 'auge', color: '#f2ece4', roughness: 0.14, clearcoat: 1.0 },
+  ear_inner_l: { layer: 'organs', organId: 'ohr', color: '#e2b27c', roughness: 0.34, clearcoat: 0.28 },
+  ear_inner_r: { layer: 'organs', organId: 'ohr', color: '#e2b27c', roughness: 0.34, clearcoat: 0.28 },
   tongue: { layer: 'organs', organId: 'zunge', color: '#cf646d', roughness: 0.36, clearcoat: 0.34, sheen: 0.25, sheenColor: '#f6a8b0' },
   salivary_glands: { layer: 'organs', organId: 'mundhoehle', color: '#e3a588', roughness: 0.48, clearcoat: 0.18 },
   pharynx: { layer: 'organs', organId: 'rachen', color: '#ce7570', roughness: 0.44, clearcoat: 0.24, sheen: 0.22, sheenColor: '#f2b8b4' },
@@ -248,7 +252,7 @@ export const ORGAN_TO_MESH_KEYS: Record<string, string[]> = {
   rueckenmark: ['spinal_cord_full'],
   'periphere-nerven': ['cranial_nerves', 'peripheral_nerves'],
   auge: ['eye_l', 'eye_r'],
-  ohr: ['ear_l', 'ear_r'],
+  ohr: ['ear_auricle_l', 'ear_auricle_r', 'ear_inner_l', 'ear_inner_r', 'ear_nerve_l', 'ear_nerve_r'],
   zunge: ['tongue'],
 
   // Digestive & Urinary
@@ -328,7 +332,7 @@ export const ORGAN_TO_MESH_KEYS: Record<string, string[]> = {
   'immunabwehr-mechanismen': ['lymph_nodes_system', 'thymus', 'spleen'],
 
   // Skin & Reproductive
-  haut: ['skin'],
+  haut: ['skin', 'ear_auricle_l', 'ear_auricle_r'],
   'fortpflanzung-w': ['uterus', 'fallopian_tubes', 'ovary_l', 'ovary_r', 'vagina'],
   'fortpflanzung-m': ['prostate', 'reproductive']
 };
@@ -593,10 +597,11 @@ export function buildRealisticMaterial(
   if (meta.layer === 'skin') {
     mat.transparent = true;
     mat.opacity = 1.0;
-    mat.sheen = 0.34;
-    mat.sheenRoughness = 0.62;
-    mat.sheenColor = new THREE.Color('#ffe0cc');
-    mat.roughness = 0.56;
+    mat.clearcoat = 0.0;
+    mat.sheen = 0.26;
+    mat.sheenRoughness = 0.85;
+    mat.sheenColor = new THREE.Color('#f7d5c2');
+    mat.roughness = 0.68;
   } else if (meta.layer === 'muscles') {
     if (hasUVs && muscleTex) {
       mat.map = muscleTex.map;
