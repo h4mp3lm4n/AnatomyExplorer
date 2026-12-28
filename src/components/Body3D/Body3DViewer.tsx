@@ -15,10 +15,7 @@ import {
   type MuscleSubLayer
 } from '../../three/anatomyMeshMap';
 import { makeBrainTextures, makeFatTextures, makeMuscleTextures } from '../../three/tissueMaterials';
-import {
-  buildAnatomicalAugmentsFromGLB,
-  type NeuralImpulse
-} from './builders/buildAnatomicalAugments';
+import { buildAnatomicalAugmentsFromGLB } from './builders/buildAnatomicalAugments';
 import type { BiologicalSex, BodyRegion, KnowledgeLevel, LayerKey, OrganData, ThemeMode } from '../../types/anatomy';
 
 interface Body3DViewerProps {
@@ -105,7 +102,6 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
   const modelRootRef = useRef<THREE.Group | null>(null);
   const meshEntriesRef = useRef<SceneMeshEntry[]>([]);
   const extraNervesRef = useRef<THREE.Group | null>(null);
-  const impulseRef = useRef<NeuralImpulse[]>([]);
   const heartNodesRef = useRef<{ node: THREE.Object3D; baseScale: THREE.Vector3 }[]>([]);
   const clipPlaneRef = useRef<THREE.Plane>(new THREE.Plane(new THREE.Vector3(0, -1, 0), 10));
   const camAnimRef = useRef<{
@@ -312,15 +308,6 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         }
       });
 
-      // Neural impulse sparks traveling along GLB-aligned spinal cord, brachial & sciatic nerves
-      if (extraNervesRef.current?.visible) {
-        impulseRef.current.forEach((p) => {
-          const raw = (sec * p.speed + p.offset) % 1;
-          const u = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw < 0 ? raw + 1 : raw)) : 0;
-          p.curve.getPointAt(u, p.mesh.position);
-        });
-      }
-
       // Smooth 2-stage Zoom-Out -> Pan -> Zoom-In camera transition
       const anim = camAnimRef.current;
       if (anim) {
@@ -368,7 +355,7 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
     const fatTex = makeFatTextures();
 
     loadAnatomyGLTF(sex)
-      .then((gltf) => {
+      .then(async (gltf) => {
         if (cancelled) return;
         const root = modelRootRef.current;
         if (!root) return;
@@ -377,6 +364,10 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         const clone = gltf.scene.clone(true);
         const entries: SceneMeshEntry[] = [];
         const heartNodes: { node: THREE.Object3D; baseScale: THREE.Vector3 }[] = [];
+
+        // Hide corrupted open-anatomy-3d larynx (stray chest triangles y=1.18..1.52),
+        // pharynx, and tiny 3.5cm spinal_cord stub — replaced with real BodyParts3D & Z-Anatomy scans!
+        const REPLACED_BASE_NODES = new Set<string>(['larynx', 'pharynx', 'spinal_cord']);
 
         clone.traverse((node) => {
           if (!(node instanceof THREE.Mesh)) return;
@@ -399,7 +390,7 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
           const meta =
             resolveMeshMeta(metaKey, parentGroupName) ??
             resolveMeshMeta(node.parent?.name ?? '', parentGroupName);
-          if (!meta || parentGroupName === 'joints') {
+          if (!meta || parentGroupName === 'joints' || REPLACED_BASE_NODES.has(metaKey)) {
             node.visible = false;
             return;
           }
@@ -467,16 +458,19 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
           });
         }
 
-        // Build GLB-fitted anatomical augmentations:
-        // 1. Full 3D sculpted lung lobes (Pulmo dexter 3 lobes, Pulmo sinister 2 lobes + cardiac notch)
-        // 2. Sculpted facial & cranial musculature (Frontalis, Orbicularis oculi/oris, Zygomaticus, Masseter, Temporalis, Nasalis, Platysma)
-        // 3. Complete spinal cord + peripheral nerves aligned directly to GLB spine, arm/leg arteries & ribs
-        // 4. Capillary beds (kapillaren), thyroid, lymph node chains, nasal cavity & inner ear landmarks
-        const augments = buildAnatomicalAugmentsFromGLB(clone, [clipPlaneRef.current]);
+        // Load and register ALL real medical 3D scan augmentations (BodyParts3D & Z-Anatomy):
+        // 1. 25 real facial/head/platysma muscles (muscles.glb)
+        // 2. Bilateral real 3D ears with auricle + ossicles + cochlea (ear.glb)
+        // 3. 17 real solid bronchopulmonary lung segments (lungs.glb)
+        // 4. Clean BodyParts3D larynx + thyroid gland (larynx.glb) & pharynx (pharynx.glb) — ZERO chest artifacts!
+        // 5. 158 real Z-Anatomy lymph nodes & ducts (z-lymphatic.glb)
+        // 6. 250+ real Z-Anatomy spinal cord + peripheral nerves (z-nervous.glb)
+        // 7. 150+ real Z-Anatomy fine distal microvasculature branches (z-cardiovascular.glb)
+        const augments = await buildAnatomicalAugmentsFromGLB(clone, sex, [clipPlaneRef.current]);
+        if (cancelled) return;
         clone.add(augments.group);
         entries.push(...augments.entries);
         extraNervesRef.current = augments.nerveGroup;
-        impulseRef.current = augments.impulses;
 
         root.add(clone);
         meshEntriesRef.current = entries;
@@ -525,12 +519,6 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
     if (extraNervesRef.current) {
       const nerveNeeded = layers.nerves || selId === 'rueckenmark' || selId === 'periphere-nerven';
       extraNervesRef.current.visible = nerveNeeded && !hiddenUnderNaturalSkin;
-      // Hide neural sparks if isolated to a non-nerve organ
-      extraNervesRef.current.children.forEach((child) => {
-        if (child.userData?.isPulse) {
-          child.visible = !solo && (!xrayFocus || selPrimaryLayer === 'nerves');
-        }
-      });
     }
 
     meshEntriesRef.current.forEach((entry) => {
@@ -1003,7 +991,7 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
         )}
 
         <div className="hint-badge-3d">
-          BodyParts3D © DBCLS · HuBMAP · open-anatomy-3d · Fokus: {selectedOrgan.name}
+          BodyParts3D © DBCLS · Z-Anatomy · OrganUI · open-anatomy-3d · Fokus: {selectedOrgan.name}
           {isXrayActive ? ' (Röntgen-Fokus)' : ''}
         </div>
 

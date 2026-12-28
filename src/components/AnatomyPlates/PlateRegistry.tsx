@@ -9,6 +9,7 @@ import { HeartPlate } from './HeartPlate';
 import { KidneyPlate } from './KidneyPlate';
 import { LungsPlate } from './LungsPlate';
 import { MusculoskeletalPlate } from './MusculoskeletalPlate';
+import { NervousVesselsPlate } from './NervousVesselsPlate';
 import { SkinPlate } from './SkinPlate';
 
 interface PlateRendererProps {
@@ -18,6 +19,16 @@ interface PlateRendererProps {
 }
 
 export const PlateRenderer: React.FC<PlateRendererProps> = ({ plateId, level, organId }) => {
+  if (
+    organId === 'arterien' ||
+    organId === 'venen' ||
+    organId === 'kapillaren' ||
+    organId === 'periphere-nerven' ||
+    organId === 'rueckenmark'
+  ) {
+    return <NervousVesselsPlate level={level} />;
+  }
+
   switch (plateId) {
     case 'brain':
       return <BrainPlate level={level} />;

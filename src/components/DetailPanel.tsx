@@ -286,8 +286,8 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
           className={`tab-btn ${tab === 'explode3d' ? 'active' : ''}`}
           onClick={() => setTab('explode3d')}
         >
-          <Box size={13} />
-          <span>3D-Expl.</span>
+          <Box size={14} />
+          <span>3D-Zerlegung</span>
         </button>
         <button
           type="button"
@@ -376,7 +376,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
                 <Layers size={14} /> 2D-Tafel
               </button>
               <button type="button" className="sim-btn primary" onClick={() => setTab('explode3d')}>
-                <Box size={14} /> 3D-Explosion
+                <Box size={14} /> 3D-Zerlegung
               </button>
               <button type="button" className="sim-btn" onClick={() => setTab('animation')}>
                 <PlayCircle size={14} /> Funktion
@@ -414,7 +414,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
           <div className="tab-stack">
             <div className="scope-bar scope-bar-interactive">
               <div className="scope-bar-meta">
-                <span className="scope-label">3D-Explosionsansicht (CAD)</span>
+                <span className="scope-label">Anatomische 3D-Zerlegung</span>
                 <strong>
                   {explodeScope === 'organ' ? organ.name : system.name}
                 </strong>

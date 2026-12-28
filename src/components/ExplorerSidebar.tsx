@@ -150,6 +150,10 @@ export const ExplorerSidebar: React.FC<ExplorerSidebarProps> = ({
           );
         })}
       </div>
+
+      <footer className="sidebar-attribution" aria-label="Quellen und Lizenzen">
+        <span>3D-Daten: BodyParts3D (© DBCLS, CC BY 4.0 / CC BY-SA 2.1 JP) · Z-Anatomy (CC BY-SA 4.0) · OrganUI · open-anatomy-3d (CC BY 4.0)</span>
+      </footer>
     </aside>
   );
 };

@@ -97,13 +97,14 @@ export const MESH_KEY_MAP: Record<string, MeshMeta> = {
   thyroid_gland: { layer: 'lymphEndocrine', organId: 'schilddruese', color: '#c06c84', roughness: 0.40, clearcoat: 0.26, sheen: 0.22, sheenColor: '#f5b8c8' },
   eye_l: { layer: 'organs', organId: 'auge', color: '#edf2f7', roughness: 0.10, clearcoat: 0.88 },
   eye_r: { layer: 'organs', organId: 'auge', color: '#edf2f7', roughness: 0.10, clearcoat: 0.88 },
-  ear_inner_l: { layer: 'organs', organId: 'ohr', color: '#e5b887', roughness: 0.36, clearcoat: 0.25 },
-  ear_inner_r: { layer: 'organs', organId: 'ohr', color: '#e5b887', roughness: 0.36, clearcoat: 0.25 },
-  nasal_cavity_sculpt: { layer: 'organs', organId: 'nase', color: '#d98a84', roughness: 0.44, clearcoat: 0.24 },
+  ear_l: { layer: 'organs', organId: 'ohr', color: '#dfb294', roughness: 0.44, clearcoat: 0.16 },
+  ear_r: { layer: 'organs', organId: 'ohr', color: '#dfb294', roughness: 0.44, clearcoat: 0.16 },
   tongue: { layer: 'organs', organId: 'zunge', color: '#cf646d', roughness: 0.36, clearcoat: 0.34, sheen: 0.25, sheenColor: '#f6a8b0' },
   salivary_glands: { layer: 'organs', organId: 'mundhoehle', color: '#e3a588', roughness: 0.48, clearcoat: 0.18 },
   pharynx: { layer: 'organs', organId: 'rachen', color: '#ce7570', roughness: 0.44, clearcoat: 0.24, sheen: 0.22, sheenColor: '#f2b8b4' },
+  pharynx_real: { layer: 'organs', organId: 'rachen', color: '#ce7570', roughness: 0.44, clearcoat: 0.24, sheen: 0.22, sheenColor: '#f2b8b4' },
   larynx: { layer: 'organs', organId: 'kehlkopf', color: '#b7cde0', roughness: 0.34, clearcoat: 0.22 },
+  larynx_real: { layer: 'organs', organId: 'kehlkopf', color: '#b7cde0', roughness: 0.34, clearcoat: 0.22 },
   trachea: { layer: 'organs', organId: 'luftroehre', color: '#c2d3e0', roughness: 0.36, clearcoat: 0.18 },
   bronchi: { layer: 'organs', organId: 'luftroehre', color: '#adc5d4', roughness: 0.38, clearcoat: 0.16 },
   // Note: GLB lung_l / lung_r are intrapulmonary bronchial branches; lung_parenchyma_l/r are full sculpted lobes
@@ -233,9 +234,9 @@ export const ORGAN_TO_MESH_KEYS: Record<string, string[]> = {
   kapillaren: ['capillary_beds'],
 
   // Respiratory
-  nase: ['nasal_cavity_sculpt'],
-  rachen: ['pharynx'],
-  kehlkopf: ['larynx'],
+  nase: ['facial_nasalis', 'facial_depressor_septi_nasi', 'facial_procerus', 'pharynx_real'],
+  rachen: ['pharynx_real'],
+  kehlkopf: ['larynx_real'],
   luftroehre: ['trachea', 'bronchi'],
   lunge: ['lung_parenchyma_l', 'lung_parenchyma_r', 'lung_l', 'lung_r'],
   zwerchfell: ['diaphragm'],
@@ -244,10 +245,10 @@ export const ORGAN_TO_MESH_KEYS: Record<string, string[]> = {
   grosshirn: ['brain'],
   kleinhirn: ['cerebellum'],
   hirnstamm: ['brainstem'],
-  rueckenmark: ['spinal_cord', 'spinal_cord_full'],
+  rueckenmark: ['spinal_cord_full'],
   'periphere-nerven': ['cranial_nerves', 'peripheral_nerves'],
   auge: ['eye_l', 'eye_r'],
-  ohr: ['ear_inner_l', 'ear_inner_r'],
+  ohr: ['ear_l', 'ear_r'],
   zunge: ['tongue'],
 
   // Digestive & Urinary
@@ -460,7 +461,7 @@ export function resolveMeshMeta(nodeName: string, parentName?: string): MeshMeta
   return null;
 }
 
-/** Extracts real MRI-segmented GLB node names for each 3D CAD Exploded Assembly */
+/** Extracts real MRI-segmented GLB node names for each anatomical 3D exploded assembly */
 export function getAssemblyMeshKeys(plateId: PlateId, organId?: string): { key: string; label: string; latin: string; color: string }[] {
   switch (plateId) {
     case 'heart':

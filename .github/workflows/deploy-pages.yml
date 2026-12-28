@@ -34,11 +34,18 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
-      - name: Verify GLB models in dist
+      - name: Verify GLB models and Draco decoder in dist
         run: |
           test -f dist/models/anatomy-male.glb
           test -f dist/models/anatomy-female.glb
-          ls -lh dist/models/
+          test -f dist/draco/draco_decoder.js
+          test -f dist/draco/draco_decoder.wasm
+          test -f dist/draco/draco_wasm_wrapper.js
+          count=$(find dist/models/medical -maxdepth 1 -name '*.glb' | wc -l)
+          echo "Found $count medical GLBs in dist/models/medical/"
+          test "$count" -eq 32
+          ls -lh dist/models/ dist/draco/
+          ls -lh dist/models/medical/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

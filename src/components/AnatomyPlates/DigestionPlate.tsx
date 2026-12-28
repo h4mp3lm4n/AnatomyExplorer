@@ -1,46 +1,67 @@
 import React from 'react';
 import type { KnowledgeLevel } from '../../types/anatomy';
-import { PlateShell, type PlatePart } from './PlateShell';
+import { InteractiveAtlasPlate, type AtlasPin } from './InteractiveAtlasPlate';
 
-const PARTS: PlatePart[] = [
+const PINS: AtlasPin[] = [
+  {
+    id: 'nose',
+    label: 'Nasenhöhle & Nasenmuscheln',
+    latin: 'Cavitas nasi & Conchae nasales',
+    color: '#38bdf8',
+    x: 44,
+    y: 14,
+    desc: {
+      grundschule: 'Wärmt, befeuchtet und reinigt die Luft, während sie deine Riechfühler mit Düften füttert.',
+      matura: 'Respiratorisches Epithel klimatisiert die Luft; in der oberen Regio olfactoria sitzen die Riechsinneszellen.',
+      uni: 'Drei Nasenmuscheln, Nasennebenhöhlen (Sinus) und Lamina cribrosa für die Fila olfactoria (N. I).'
+    }
+  },
+  {
+    id: 'tongue',
+    label: 'Mundhöhle & Zunge',
+    latin: 'Cavitas oris & Lingua',
+    color: '#fb7185',
+    x: 45,
+    y: 21,
+    desc: {
+      grundschule: 'Zähne mahlen, Speichel macht alles rutschig, die Zunge schmeckt und formt den Bissen.',
+      matura: 'Geschmacksknospen (5 Qualitäten), Bolusformung und Start der Stärkespaltung durch α-Amylase.',
+      uni: 'Intrinsische/extrinsische Zungenmuskeln (N. XII), Parotis/Submandibularis/Sublingualis, Lysozym & sIgA.'
+    }
+  },
   {
     id: 'esophagus',
     label: 'Speiseröhre',
     latin: 'Oesophagus',
-    color: '#c4745c',
+    color: '#f59e0b',
+    x: 51,
+    y: 35,
     desc: {
-      grundschule: 'Der Muskelschlauch schiebt dein Essen in Wellen bis in den Magen.',
-      matura: 'Ca. 25 cm langer Schlauch mit Peristaltik und unterem Sphinkter gegen Reflux.',
-      uni: 'Plattenepithel → Z-Linie; Auerbach-Plexus (NO/VIP) steuert Sphinkter-Relaxation.'
-    }
-  },
-  {
-    id: 'stomach',
-    label: 'Magen (mit Falten)',
-    latin: 'Gaster (Plicae gastricae)',
-    color: '#d97757',
-    desc: {
-      grundschule: 'Knetet alles zu Brei und macht Keime mit starker Magensäure unschädlich.',
-      matura: 'Belegzellen (HCl, Intrinsic Factor), Hauptzellen (Pepsinogen), Nebenzellen (Schutzschleim).',
-      uni: 'Drei Muskelschichten; H⁺/K⁺-ATPase, Gastrin/Histamin (H₂)/ACh (M₃) und Schleim-HCO₃⁻-Barriere.'
+      grundschule: 'Der Muskelschlauch schiebt dein Essen in kräftigen Wellen bis in den Magen.',
+      matura: 'Ca. 25 cm lang; 3 Schluckphasen & Peristaltik (4–8 s) mit unterem Ösophagussphinkter.',
+      uni: 'Plattenepithel → Z-Linie; Auerbach-Plexus (NO/VIP) steuert Sphinkter-Relaxation; 3 Engstellen.'
     }
   },
   {
     id: 'liver',
     label: 'Leber',
     latin: 'Hepar',
-    color: '#9b3a29',
+    color: '#b91c1c',
+    x: 44,
+    y: 49,
     desc: {
       grundschule: 'Die große rote Fabrik rechts im Bauch – entgiftet, speichert und macht Galle.',
       matura: 'Größte Stoffwechselzentrale (~1,5 kg) mit doppelter Blutversorgung (A. hepatica + Pfortader).',
-      uni: '8 Couinaud-Segmente, Glisson-Trias, Sinusoide, Kupffer- & Ito-Zellen, CYP450-Biotransformation.'
+      uni: '8 Couinaud-Segmente, sechseckige Leberläppchen (Glisson-Trias), Kupffer-/Ito-Zellen & CYP450.'
     }
   },
   {
     id: 'gallbladder',
     label: 'Gallenblase & Gang',
     latin: 'Vesica biliaris & Ductus choledochus',
-    color: '#22a559',
+    color: '#22c55e',
+    x: 43,
+    y: 56,
     desc: {
       grundschule: 'Hebt die Galle auf und spritzt sie wie Spülmittel auf fettiges Essen.',
       matura: 'Dickt Galle bis 10-fach ein; CCK löst die Entleerung über die Papilla Vateri aus.',
@@ -48,10 +69,25 @@ const PARTS: PlatePart[] = [
     }
   },
   {
+    id: 'stomach',
+    label: 'Magen (mit Falten)',
+    latin: 'Gaster (Plicae gastricae)',
+    color: '#ef4444',
+    x: 56,
+    y: 56,
+    desc: {
+      grundschule: 'Knetet alles zu Brei und macht Keime mit starker Magensäure unschädlich.',
+      matura: 'Belegzellen (HCl, Intrinsic Factor), Hauptzellen (Pepsinogen), Nebenzellen (Schutzschleim).',
+      uni: 'Drei Muskelschichten; H⁺/K⁺-ATPase, Gastrin/Histamin (H₂)/ACh (M₃) und Schleim-HCO₃⁻-Barriere.'
+    }
+  },
+  {
     id: 'pancreas',
     label: 'Bauchspeicheldrüse',
     latin: 'Pancreas',
-    color: '#e5b869',
+    color: '#eab308',
+    x: 50,
+    y: 63,
     desc: {
       grundschule: 'Schickt Verdauungs-Helfer in den Darm UND regelt mit Insulin deinen Blutzucker.',
       matura: 'Exokrin (HCO₃⁻, Amylase, Lipase, Proteasen) und endokrin (Insulin & Glukagon).',
@@ -60,20 +96,24 @@ const PARTS: PlatePart[] = [
   },
   {
     id: 'small-int',
-    label: 'Dünndarm (Zotten)',
+    label: 'Dünndarm',
     latin: 'Intestinum tenue',
-    color: '#e09a73',
+    color: '#fb923c',
+    x: 50,
+    y: 74,
     desc: {
-      grundschule: 'Ein langer Schlauch voller kleiner Finger, die deine Energie aufsaugen.',
+      grundschule: 'Ein langer Schlauch voller kleiner Finger (Zotten), die deine Energie aufsaugen.',
       matura: 'Duodenum, Jejunum, Ileum; Falten + Zotten + Mikrovilli vergrößern die Fläche auf ~30–40 m².',
       uni: 'SGLT1/GLUT2, PEPT1, Chylomikronen; Brunner-Drüsen (Duodenum) und Peyer-Plaques (Ileum).'
     }
   },
   {
     id: 'colon',
-    label: 'Dickdarm & Appendix',
-    latin: 'Intestinum crassum',
-    color: '#b8764b',
+    label: 'Dickdarm & Blinddarm',
+    latin: 'Intestinum crassum & Appendix',
+    color: '#a16207',
+    x: 42,
+    y: 68,
     desc: {
       grundschule: 'Spart das Wasser aus dem Essen und beherbergt Milliarden Helfer-Bakterien!',
       matura: 'Haustren, Tänien, Wasser-/Elektrolytresorption und Fermentation durch das Mikrobiom.',
@@ -84,95 +124,17 @@ const PARTS: PlatePart[] = [
 
 export const DigestionPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) => {
   return (
-    <PlateShell
-      title="Verdauungssystem — Organ-Explosion"
+    <InteractiveAtlasPlate
+      title="Verdauungssystem — Gesamtübersicht (Tafel)"
       subtitle={{
-        grundschule: 'Ziehe alle Bauch-Organe auseinander und schau, wer zusammenarbeitet!',
-        matura: 'Ober- und Unterbauchorgane, Gallen- & Pankreasgang im Zusammenhang',
+        grundschule: 'Vom ersten Bissen bis zum Dickdarm – alle Bauch-Organe auf einen Blick!',
+        matura: 'Kopf-, Brust- und Bauchabschnitt mit Leber, Galle, Magen, Pankreas & Darm',
         uni: 'Systema digestorium: topografische Beziehungen & Ausführungsgänge'
       }}
+      imageFile="digestion.jpg"
+      imageAlt="Medizinische Lehrbuchtafel des gesamten menschlichen Verdauungssystems"
       level={level}
-      parts={PARTS}
-    >
-      {({ explode, selectedPartId, onSelectPart }) => {
-        const hl = (id: string, fallbackStroke = '#3e1e12', fallbackWidth = 1.3) => ({
-          stroke: selectedPartId === id ? '#facc15' : fallbackStroke,
-          strokeWidth: selectedPartId === id ? 2.8 : fallbackWidth,
-          cursor: 'pointer'
-        });
-
-        return (
-          <svg viewBox="0 0 420 280" aria-label="Verdauungssystem Explosionsmodell">
-            <defs>
-              <radialGradient id="plateLiverGrad" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stopColor="#b85038" />
-                <stop offset="60%" stopColor="#7c2d1f" />
-                <stop offset="100%" stopColor="#4a1811" />
-              </radialGradient>
-              <radialGradient id="plateStomachGrad" cx="35%" cy="35%" r="68%">
-                <stop offset="0%" stopColor="#f3b08e" />
-                <stop offset="60%" stopColor="#c46b4b" />
-                <stop offset="100%" stopColor="#7f3822" />
-              </radialGradient>
-            </defs>
-
-            {/* Esophagus */}
-            <g transform={`translate(0, ${-explode * 26})`} onClick={() => onSelectPart('esophagus')}>
-              <rect x="216" y="18" width="14" height="58" rx="6" fill="#c4745c" {...hl('esophagus')} />
-            </g>
-
-            {/* Liver */}
-            <g transform={`translate(${-explode * 48}, ${-explode * 18})`} onClick={() => onSelectPart('liver')}>
-              <path d="M108 66 Q164 52 204 72 Q196 108 134 128 Q102 106 108 66 Z" fill="url(#plateLiverGrad)" {...hl('liver')} />
-              <line x1="168" y1="62" x2="160" y2="114" stroke="#f5d0c5" strokeWidth="1.8" opacity="0.6" pointerEvents="none" />
-              <text x="144" y="92" textAnchor="middle" fill="#fee2e2" fontSize="8" fontWeight="800" pointerEvents="none">Leber</text>
-            </g>
-
-            {/* Gallbladder */}
-            <g transform={`translate(${-explode * 30}, ${explode * 6})`} onClick={() => onSelectPart('gallbladder')}>
-              <ellipse cx="166" cy="126" rx="9" ry="15" fill="#22a559" {...hl('gallbladder')} />
-              <path d="M172 134 L198 156" fill="none" stroke="#16a34a" strokeWidth="3.2" pointerEvents="none" />
-              <text x="128" y="138" textAnchor="end" fill="#4ade80" fontSize="7.2" fontWeight="700">Gallenblase</text>
-            </g>
-
-            {/* Stomach */}
-            <g transform={`translate(${explode * 40}, ${-explode * 16})`} onClick={() => onSelectPart('stomach')}>
-              <path d="M222 72 C272 62 300 94 282 132 C264 156 218 152 208 128 C230 120 238 92 222 72 Z" fill="url(#plateStomachGrad)" {...hl('stomach')} />
-              <text x="256" y="114" textAnchor="middle" fill="#fff" fontSize="8" fontWeight="800" pointerEvents="none">Magen</text>
-            </g>
-
-            {/* Pancreas */}
-            <g transform={`translate(${explode * 10}, ${explode * 4})`} onClick={() => onSelectPart('pancreas')}>
-              <path d="M188 144 Q228 130 274 140 Q270 156 226 154 Q188 158 188 144 Z" fill="#e5b869" {...hl('pancreas')} />
-              <line x1="194" y1="147" x2="266" y2="145" stroke="#fef3c7" strokeWidth="1.6" strokeDasharray="3 2" pointerEvents="none" />
-              <text x="298" y="150" fill="#fbbf24" fontSize="7.2" fontWeight="700">Pankreas</text>
-            </g>
-
-            {/* Large intestine (haustrated frame) */}
-            <g transform={`translate(0, ${explode * 28})`} onClick={() => onSelectPart('colon')}>
-              <path
-                d="M126 236 L126 178 Q126 160 152 164 Q210 172 268 164 Q294 160 294 178 L294 226 Q294 242 256 244 L210 258"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                {...hl('colon', '#b8764b', 22)}
-              />
-              {/* Appendix */}
-              <path d="M126 236 Q116 250 124 258" fill="none" stroke="#a3623a" strokeWidth="7" strokeLinecap="round" pointerEvents="none" />
-            </g>
-
-            {/* Small intestine (coiled inside) */}
-            <g transform={`translate(0, ${explode * 16})`} onClick={() => onSelectPart('small-int')}>
-              <path
-                d="M156 188 Q210 176 264 190 Q210 202 156 208 Q210 220 264 224 Q210 238 156 236"
-                fill="none"
-                strokeLinecap="round"
-                {...hl('small-int', '#e09a73', 13)}
-              />
-            </g>
-          </svg>
-        );
-      }}
-    </PlateShell>
+      pins={PINS}
+    />
   );
 };

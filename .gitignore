@@ -17,5 +17,7 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 .DS_Store
-# Real open-anatomy-3d GLB models are copied automatically by scripts/copy-models.mjs on npm install
+# Real open-anatomy-3d, BodyParts3D/Z-Anatomy medical GLBs, and Draco decoders are populated by scripts/copy-models.mjs on npm install
 public/models/*.glb
+public/models/medical/*.glb
+public/draco/*
