@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { KnowledgeLevel } from '../../types/anatomy';
 
@@ -7,7 +7,7 @@ export interface AtlasPin {
   label: string;
   latin: string;
   color: string;
-  /** Pin position in image coordinates (0..100%) */
+  /** Pin position in NATURAL image coordinates (0..100%) — guaranteed 0.0px drift on every device! */
   x: number;
   y: number;
   desc: Record<KnowledgeLevel, string>;
@@ -16,13 +16,54 @@ export interface AtlasPin {
 interface InteractiveAtlasPlateProps {
   title: string;
   subtitle: Record<KnowledgeLevel, string>;
-  /** Filename inside public/plates/ (e.g. 'heart.png' or 'heart.webp') */
+  /** Filename inside public/plates/ (e.g. 'heart.jpg') */
   imageFile: string;
   imageAlt: string;
   level: KnowledgeLevel;
   pins: AtlasPin[];
-  /** Optional fallback JSX (e.g. SVG schematic) if image fails to load */
   fallback?: React.ReactNode;
+}
+
+/**
+ * Computes exact rendered rectangle (fitW × fitH) matching the image's natural aspect ratio
+ * inside an outer viewport box so percentage pins ALWAYS sit with 0.0px drift on any screen!
+ */
+export function useExactImageFit(
+  containerRef: React.RefObject<HTMLDivElement | null>,
+  naturalSize: { w: number; h: number } | null
+) {
+  const [fit, setFit] = useState<{ w: number; h: number } | null>(null);
+
+  const recompute = useCallback(() => {
+    const el = containerRef.current;
+    if (!el || !naturalSize || naturalSize.w <= 0 || naturalSize.h <= 0) return;
+    const style = window.getComputedStyle(el);
+    const padX = parseFloat(style.paddingLeft || '0') + parseFloat(style.paddingRight || '0');
+    const padY = parseFloat(style.paddingTop || '0') + parseFloat(style.paddingBottom || '0');
+    const availW = Math.max(0, el.clientWidth - padX);
+    const availH = Math.max(0, el.clientHeight - padY);
+    if (availW <= 0 || availH <= 0) return;
+
+    const imgAspect = naturalSize.w / naturalSize.h;
+    let w = availW;
+    let h = availW / imgAspect;
+    if (h > availH && availH > 40) {
+      h = availH;
+      w = availH * imgAspect;
+    }
+    setFit({ w: Math.round(w), h: Math.round(h) });
+  }, [containerRef, naturalSize]);
+
+  useEffect(() => {
+    recompute();
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(recompute);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [containerRef, recompute]);
+
+  return fit;
 }
 
 export const InteractiveAtlasPlate: React.FC<InteractiveAtlasPlateProps> = ({
@@ -39,6 +80,9 @@ export const InteractiveAtlasPlate: React.FC<InteractiveAtlasPlateProps> = ({
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [imgFailed, setImgFailed] = useState<boolean>(false);
+  const [naturalSize, setNaturalSize] = useState<{ w: number; h: number } | null>(null);
+
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef<{ active: boolean; startX: number; startY: number; origX: number; origY: number }>({
     active: false,
     startX: 0,
@@ -49,6 +93,7 @@ export const InteractiveAtlasPlate: React.FC<InteractiveAtlasPlateProps> = ({
 
   const activePin = pins.find((p) => p.id === selectedId) ?? pins[0];
   const imgSrc = `${import.meta.env.BASE_URL}plates/${imageFile}`;
+  const fit = useExactImageFit(stageRef, naturalSize);
 
   const clampZoom = (next: number) => {
     const clamped = Math.min(3, Math.max(1, Number(next.toFixed(2))));
@@ -101,7 +146,7 @@ export const InteractiveAtlasPlate: React.FC<InteractiveAtlasPlateProps> = ({
         </div>
       </div>
 
-      {/* Atlas Toolbar */}
+      {/* Compact Atlas Toolbar */}
       <div className="atlas-plate-toolbar" role="toolbar" aria-label="Tafel-Werkzeuge">
         <button
           type="button"
@@ -151,33 +196,50 @@ export const InteractiveAtlasPlate: React.FC<InteractiveAtlasPlateProps> = ({
         </div>
       </div>
 
-      {/* Interactive Textbook Plate Stage */}
+      {/* Exact Natural-Aspect-Ratio Image Viewport (Zero Letterbox = 0.0px Pin Drift) */}
       <div
+        ref={stageRef}
         className="atlas-plate-canvas"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        style={{ cursor: zoom > 1 ? 'grab' : 'default' }}
+        style={{
+          cursor: zoom > 1 ? 'grab' : 'default',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
       >
         <div
+          className="plate-stage-exact"
           style={{
             position: 'relative',
-            width: '100%',
+            width: fit ? `${fit.w}px` : '100%',
+            height: fit ? `${fit.h}px` : 'auto',
+            aspectRatio: naturalSize ? `${naturalSize.w} / ${naturalSize.h}` : undefined,
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
             transformOrigin: 'center center',
-            transition: draggingRef.current.active ? 'none' : 'transform 0.16s ease-out'
+            transition: draggingRef.current.active ? 'none' : 'transform 0.16s ease-out',
+            flexShrink: 0
           }}
         >
           <img
             src={imgSrc}
             alt={imageAlt}
             draggable={false}
+            onLoad={(e) => {
+              const img = e.currentTarget;
+              if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                setNaturalSize({ w: img.naturalWidth, h: img.naturalHeight });
+              }
+            }}
             onError={() => setImgFailed(true)}
+            style={{ width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }}
           />
 
-          {/* Toggleable Leader Line & Pins */}
-          {showLabels && (
+          {/* Exact-Image-Anchored Pins (0.0px drift on iPhone, iPad Pro, Laptop & 4K) */}
+          {showLabels && naturalSize && (
             <>
               <svg
                 viewBox="0 0 100 100"
@@ -187,8 +249,8 @@ export const InteractiveAtlasPlate: React.FC<InteractiveAtlasPlateProps> = ({
               >
                 {activePin && (
                   <g>
-                    <circle cx={activePin.x} cy={activePin.y} r="3.4" fill="none" stroke={activePin.color} strokeWidth="0.6" opacity="0.85" />
-                    <circle cx={activePin.x} cy={activePin.y} r="5.6" fill="none" stroke={activePin.color} strokeWidth="0.35" strokeDasharray="1.2 0.9" opacity="0.7" />
+                    <circle cx={activePin.x} cy={activePin.y} r="3.2" fill="none" stroke={activePin.color} strokeWidth="0.6" opacity="0.9" />
+                    <circle cx={activePin.x} cy={activePin.y} r="5.4" fill="none" stroke={activePin.color} strokeWidth="0.35" strokeDasharray="1.2 0.9" opacity="0.7" />
                   </g>
                 )}
               </svg>

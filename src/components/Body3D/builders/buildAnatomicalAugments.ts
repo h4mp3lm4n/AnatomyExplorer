@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import {
   buildRealisticMaterial,
   hasValidUVs,
-  type MeshMeta,
-  type MuscleSubLayer
+  type MeshMeta
 } from '../../../three/anatomyMeshMap';
 import { loadMedicalGLB } from '../../../three/anatomyModelCache';
-import type { FacialSkinLandmarks } from '../../../three/skinAndEyeShaders';
+import {
+  createLifelikeEyeMaterial,
+  type FacialSkinLandmarks
+} from '../../../three/skinAndEyeShaders';
 import type { BiologicalSex, LayerKey } from '../../../types/anatomy';
 
 export interface AugmentedMeshEntry {
@@ -14,7 +16,6 @@ export interface AugmentedMeshEntry {
   meshKey: string;
   layer: LayerKey;
   organId: string;
-  muscleSubLayer?: MuscleSubLayer;
   origOpacity: number;
   origTransparent: boolean;
   origColor: THREE.Color;
@@ -49,7 +50,6 @@ function indexGLB(root: THREE.Object3D): GLBIndex {
   return { meshes, boxes };
 }
 
-/** Computes a tight Box3 across an explicit list of meshes in their current scene graph */
 function computeMeshesBox(root: THREE.Object3D, meshes: THREE.Mesh[]): THREE.Box3 {
   root.updateMatrixWorld(true);
   const box = new THREE.Box3();
@@ -64,14 +64,12 @@ function formatBox(b: THREE.Box3): string {
 }
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(1e-6, edge1 - edge0)));
+  const denom = edge1 - edge0;
+  if (Math.abs(denom) < 1e-6) return x >= edge1 ? 1 : 0;
+  const t = Math.max(0, Math.min(1, (x - edge0) / denom));
   return t * t * (3 - 2 * t);
 }
 
-/**
- * Fits a wrapper Group via affine scale + translation so `srcBox` maps cleanly onto `dstBox`
- * WITHOUT mutating quantized/Draco buffer geometries!
- */
 function applyAffineBoxFit(
   wrapper: THREE.Group,
   srcBox: THREE.Box3,
@@ -100,7 +98,6 @@ function applyAffineBoxFit(
   wrapper.updateMatrixWorld(true);
 }
 
-/** Removes any meshes not in `keepSet` from a cloned GLB scene without disturbing parent transforms */
 function pruneUnkeptMeshes(scene: THREE.Object3D, keepSet: Set<THREE.Mesh>) {
   const toRemove: THREE.Object3D[] = [];
   scene.traverse((node) => {
@@ -138,25 +135,18 @@ function registerScanMesh(
   mesh.userData.organId = meta.organId;
   mesh.userData.layer = meta.layer;
   mesh.userData.meshKey = meshKey;
-  if (meta.muscleSubLayer) mesh.userData.muscleSubLayer = meta.muscleSubLayer;
 
   entries.push({
     mesh,
     meshKey,
     layer: meta.layer,
     organId: meta.organId,
-    muscleSubLayer: meta.muscleSubLayer,
     origOpacity: mat.opacity,
     origTransparent: mat.transparent,
     origColor: mat.color.clone()
   });
 }
 
-/**
- * Safely dequantizes any geometry's POSITION attribute (e.g. KHR_mesh_quantization Int16)
- * into a fresh Float32BufferAttribute on a cloned geometry so arbitrary floating-point
- * vertex projections NEVER truncate to integers!
- */
 function cloneWithFloat32Positions(mesh: THREE.Mesh): THREE.Float32BufferAttribute {
   const cloned = mesh.geometry.clone();
   const oldPos = cloned.attributes.position;
@@ -174,7 +164,7 @@ function cloneWithFloat32Positions(mesh: THREE.Mesh): THREE.Float32BufferAttribu
   return floatAttr;
 }
 
-// === FAST SPHERICAL RADIAL-MAX BONE-CLEARANCE MAP (keeps ALL superficial facial muscles outside skull & mandible!) ===
+// === FAST SPHERICAL RADIAL-MAX BONE-CLEARANCE MAP ===
 const SPH_THETA = 160;
 const SPH_PHI = 96;
 
@@ -202,8 +192,8 @@ function buildSphericalMaxRadiusMap(
     const dz = pt.z - origin.z;
     const r = Math.hypot(dx, dy, dz);
     if (r < 0.008) return;
-    const theta = Math.atan2(dx, dz); // -PI..PI
-    const phi = Math.asin(Math.max(-1, Math.min(1, dy / r))); // -PI/2..PI/2
+    const theta = Math.atan2(dx, dz);
+    const phi = Math.asin(Math.max(-1, Math.min(1, dy / r)));
     const it = Math.min(SPH_THETA - 1, Math.max(0, Math.floor(((theta + Math.PI) / (Math.PI * 2)) * SPH_THETA)));
     const ip = Math.min(SPH_PHI - 1, Math.max(0, Math.floor(((phi + Math.PI * 0.5) / Math.PI) * SPH_PHI)));
     const idx = ip * SPH_THETA + it;
@@ -223,7 +213,6 @@ function buildSphericalMaxRadiusMap(
       recordPoint(v);
     }
 
-    // Also sample triangle centroids & edge midpoints so large flat bone faces never have angular holes
     if (index) {
       const triStep = Math.max(1, Math.floor(index.count / 3 / 18000)) * 3;
       for (let i = 0; i + 2 < index.count; i += triStep) {
@@ -242,7 +231,6 @@ function buildSphericalMaxRadiusMap(
     }
   }
 
-  // Conservative 3x3 max dilation so no bone ridge falls between angular bins
   const dilated = new Float32Array(SPH_THETA * SPH_PHI);
   for (let ip = 0; ip < SPH_PHI; ip++) {
     for (let it = 0; it < SPH_THETA; it++) {
@@ -291,7 +279,7 @@ function sampleSphericalMap(map: SphericalSurfaceMap, pt: THREE.Vector3): number
   return top + (bot - top) * up;
 }
 
-// === UPPER-LIMB VERTEX REGISTRATION (keeps EVERY arm/forearm/hand nerve & vessel strictly INSIDE GLB limbs/hands!) ===
+// === LIMB SLICE ENVELOPE UTILITIES (Upper Limb Hands + Lower Limb Feet!) ===
 interface LimbSliceEnvelope {
   cx: number;
   cz: number;
@@ -300,13 +288,11 @@ interface LimbSliceEnvelope {
   valid: boolean;
 }
 
-const SLICE_COUNT = 12;
-
-function sampleGLBArmProfile(
+function sampleGLBLimbProfile(
   glb: GLBIndex,
-  side: 'l' | 'r'
+  keys: string[],
+  sliceCount: number
 ): { topY: number; botY: number; slices: LimbSliceEnvelope[] } | null {
-  const keys = [`humerus_${side}`, `forearm_${side}`, `hand_${side}`, `arteries_arm_${side}`, `hand_muscles_${side}`];
   const refMeshes: THREE.Mesh[] = [];
   const totalBox = new THREE.Box3();
   keys.forEach((k) => {
@@ -323,11 +309,11 @@ function sampleGLBArmProfile(
   const botY = totalBox.min.y;
   const spanY = Math.max(0.1, topY - botY);
 
-  const minX = new Array<number>(SLICE_COUNT).fill(Infinity);
-  const maxX = new Array<number>(SLICE_COUNT).fill(-Infinity);
-  const minZ = new Array<number>(SLICE_COUNT).fill(Infinity);
-  const maxZ = new Array<number>(SLICE_COUNT).fill(-Infinity);
-  const counts = new Array<number>(SLICE_COUNT).fill(0);
+  const minX = new Array<number>(sliceCount).fill(Infinity);
+  const maxX = new Array<number>(sliceCount).fill(-Infinity);
+  const minZ = new Array<number>(sliceCount).fill(Infinity);
+  const maxZ = new Array<number>(sliceCount).fill(-Infinity);
+  const counts = new Array<number>(sliceCount).fill(0);
 
   const v = new THREE.Vector3();
   for (const m of refMeshes) {
@@ -339,7 +325,7 @@ function sampleGLBArmProfile(
     for (let i = 0; i < pos.count; i += step) {
       v.fromBufferAttribute(pos, i).applyMatrix4(mw);
       const u = Math.max(0, Math.min(0.9999, (topY - v.y) / spanY));
-      const idx = Math.floor(u * SLICE_COUNT);
+      const idx = Math.floor(u * sliceCount);
       if (v.x < minX[idx]) minX[idx] = v.x;
       if (v.x > maxX[idx]) maxX[idx] = v.x;
       if (v.z < minZ[idx]) minZ[idx] = v.z;
@@ -349,7 +335,7 @@ function sampleGLBArmProfile(
   }
 
   const slices: LimbSliceEnvelope[] = [];
-  for (let i = 0; i < SLICE_COUNT; i++) {
+  for (let i = 0; i < sliceCount; i++) {
     if (counts[i] > 0) {
       slices.push({
         cx: (minX[i] + maxX[i]) * 0.5,
@@ -362,11 +348,11 @@ function sampleGLBArmProfile(
       slices.push({ cx: 0, cz: 0, hx: 0.02, hz: 0.02, valid: false });
     }
   }
-  for (let i = 0; i < SLICE_COUNT; i++) {
+  for (let i = 0; i < sliceCount; i++) {
     if (slices[i].valid) continue;
     let best = -1;
     let bestDist = 999;
-    for (let j = 0; j < SLICE_COUNT; j++) {
+    for (let j = 0; j < sliceCount; j++) {
       if (slices[j].valid && Math.abs(j - i) < bestDist) {
         best = j;
         bestDist = Math.abs(j - i);
@@ -379,9 +365,10 @@ function sampleGLBArmProfile(
 }
 
 function interpolateSlice(slices: LimbSliceEnvelope[], u: number): LimbSliceEnvelope {
-  const f = Math.max(0, Math.min(SLICE_COUNT - 1, u * (SLICE_COUNT - 1)));
+  const n = slices.length;
+  const f = Math.max(0, Math.min(n - 1, u * (n - 1)));
   const i0 = Math.floor(f);
-  const i1 = Math.min(SLICE_COUNT - 1, i0 + 1);
+  const i1 = Math.min(n - 1, i0 + 1);
   const t = f - i0;
   const a = slices[i0];
   const b = slices[i1];
@@ -394,6 +381,10 @@ function interpolateSlice(slices: LimbSliceEnvelope[], u: number): LimbSliceEnve
   };
 }
 
+const ARM_SLICES = 12;
+const LEG_SLICES = 14;
+
+/** Conforms upper-limb & hand nerves/vessels strictly INSIDE GLB humerus/forearm/hand */
 function conformUpperLimbVerticesToGLB(
   wrapper: THREE.Group,
   meshes: THREE.Mesh[],
@@ -405,8 +396,8 @@ function conformUpperLimbVerticesToGLB(
   const handLBox = glb.boxes.get('hand_l');
   const handRBox = glb.boxes.get('hand_r');
 
-  const profileL = sampleGLBArmProfile(glb, 'l');
-  const profileR = sampleGLBArmProfile(glb, 'r');
+  const profileL = sampleGLBLimbProfile(glb, ['humerus_l', 'forearm_l', 'hand_l', 'arteries_arm_l', 'hand_muscles_l'], ARM_SLICES);
+  const profileR = sampleGLBLimbProfile(glb, ['humerus_r', 'forearm_r', 'hand_r', 'arteries_arm_r', 'hand_muscles_r'], ARM_SLICES);
   if (!profileL || !profileR || !handLBox || !handRBox) return 'skipped';
 
   const ribOuterL = ribsL ? ribsL.max.x : 0.135;
@@ -418,29 +409,16 @@ function conformUpperLimbVerticesToGLB(
 
   const v = new THREE.Vector3();
   const meshBox = new THREE.Box3();
-  const sideStats: Record<
-    'l' | 'r',
-    { minY: number; maxY: number; minX: number[]; maxX: number[]; minZ: number[]; maxZ: number[]; cnt: number[] }
-  > = {
-    l: {
-      minY: Infinity,
-      maxY: -Infinity,
-      minX: new Array(SLICE_COUNT).fill(Infinity),
-      maxX: new Array(SLICE_COUNT).fill(-Infinity),
-      minZ: new Array(SLICE_COUNT).fill(Infinity),
-      maxZ: new Array(SLICE_COUNT).fill(-Infinity),
-      cnt: new Array(SLICE_COUNT).fill(0)
-    },
-    r: {
-      minY: Infinity,
-      maxY: -Infinity,
-      minX: new Array(SLICE_COUNT).fill(Infinity),
-      maxX: new Array(SLICE_COUNT).fill(-Infinity),
-      minZ: new Array(SLICE_COUNT).fill(Infinity),
-      maxZ: new Array(SLICE_COUNT).fill(-Infinity),
-      cnt: new Array(SLICE_COUNT).fill(0)
-    }
-  };
+  const makeStats = () => ({
+    minY: Infinity,
+    maxY: -Infinity,
+    minX: new Array(ARM_SLICES).fill(Infinity),
+    maxX: new Array(ARM_SLICES).fill(-Infinity),
+    minZ: new Array(ARM_SLICES).fill(Infinity),
+    maxZ: new Array(ARM_SLICES).fill(-Infinity),
+    cnt: new Array(ARM_SLICES).fill(0)
+  });
+  const sideStats = { l: makeStats(), r: makeStats() };
 
   const NON_ARM_EXCLUDE =
     /femoral|sciatic|gluteal|pudendal|obturator|tibial|fibular|peroneal|saphenous|sural|plantar|iliac|inguinal|genitofemoral|iliohypogastric|sacral|lumbar|intercostal|subcostal|thoracic|splanchnic|vagus|phrenic|renal|mesenteric|colic|hepatic|splenic|gastric|gonadal|uterine|vesical|prostatic|foot|toe|tarsal|metatarsal|calcaneal|malleolar|genicular|popliteal|pelvi/i;
@@ -453,13 +431,10 @@ function conformUpperLimbVerticesToGLB(
     if (meshBox.isEmpty()) continue;
     if (meshBox.max.y < upperLimbMinYFloor) continue;
     if (meshBox.min.y > Math.max(profileL.topY, profileR.topY) + 0.08) continue;
-    if (meshBox.max.x > ribOuterL + 0.040) {
-      limbMeshes.push({ mesh: m, side: 'l' });
-    } else if (meshBox.min.x < -(ribOuterR + 0.040)) {
-      limbMeshes.push({ mesh: m, side: 'r' });
-    }
+    if (meshBox.max.x > ribOuterL + 0.040) limbMeshes.push({ mesh: m, side: 'l' });
+    else if (meshBox.min.x < -(ribOuterR + 0.040)) limbMeshes.push({ mesh: m, side: 'r' });
   }
-  if (limbMeshes.length === 0) return 'no-limb-meshes';
+  if (limbMeshes.length === 0) return 'no-arm-meshes';
 
   for (const { mesh, side } of limbMeshes) {
     const pos = mesh.geometry.attributes.position;
@@ -490,7 +465,7 @@ function conformUpperLimbVerticesToGLB(
       v.fromBufferAttribute(pos, i).applyMatrix4(mw);
       if (v.x * sign > ribOuter + 0.012 && v.y >= st.minY && v.y <= st.maxY) {
         const u = Math.max(0, Math.min(0.9999, (st.maxY - v.y) / span));
-        const idx = Math.floor(u * SLICE_COUNT);
+        const idx = Math.floor(u * ARM_SLICES);
         if (v.x < st.minX[idx]) st.minX[idx] = v.x;
         if (v.x > st.maxX[idx]) st.maxX[idx] = v.x;
         if (v.z < st.minZ[idx]) st.minZ[idx] = v.z;
@@ -503,7 +478,7 @@ function conformUpperLimbVerticesToGLB(
   const buildSrcSlices = (side: 'l' | 'r'): LimbSliceEnvelope[] => {
     const st = sideStats[side];
     const slices: LimbSliceEnvelope[] = [];
-    for (let i = 0; i < SLICE_COUNT; i++) {
+    for (let i = 0; i < ARM_SLICES; i++) {
       if (st.cnt[i] > 0) {
         slices.push({
           cx: (st.minX[i] + st.maxX[i]) * 0.5,
@@ -516,11 +491,11 @@ function conformUpperLimbVerticesToGLB(
         slices.push({ cx: 0, cz: 0, hx: 0.025, hz: 0.025, valid: false });
       }
     }
-    for (let i = 0; i < SLICE_COUNT; i++) {
+    for (let i = 0; i < ARM_SLICES; i++) {
       if (slices[i].valid) continue;
       let best = -1;
       let bestD = 999;
-      for (let j = 0; j < SLICE_COUNT; j++) {
+      for (let j = 0; j < ARM_SLICES; j++) {
         if (slices[j].valid && Math.abs(j - i) < bestD) {
           best = j;
           bestD = Math.abs(j - i);
@@ -533,20 +508,14 @@ function conformUpperLimbVerticesToGLB(
 
   const srcSlicesL = buildSrcSlices('l');
   const srcSlicesR = buildSrcSlices('r');
-
   const invMw = new THREE.Matrix4();
   const handVerifyL = new THREE.Box3();
-  const handVerifyR = new THREE.Box3();
 
   for (const { mesh, side } of limbMeshes) {
-    const posAttr = mesh.geometry.attributes.position;
-    if (!posAttr || !(posAttr instanceof THREE.BufferAttribute)) continue;
     const st = sideStats[side];
     if (!Number.isFinite(st.minY) || st.maxY - st.minY < 0.05) continue;
 
-    mesh.geometry = mesh.geometry.clone();
-    const pos = mesh.geometry.attributes.position as THREE.BufferAttribute;
-
+    const pos = cloneWithFloat32Positions(mesh);
     const dstProfile = side === 'l' ? profileL : profileR;
     const srcSlices = side === 'l' ? srcSlicesL : srcSlicesR;
     const handBox = side === 'l' ? handLBox : handRBox;
@@ -592,8 +561,227 @@ function conformUpperLimbVerticesToGLB(
       const ny = v.y + (targetY - v.y) * w;
       const nz = v.z + (targetZ - v.z) * w;
 
-      if (ny <= handBox.max.y) {
-        (side === 'l' ? handVerifyL : handVerifyR).expandByPoint(new THREE.Vector3(nx, ny, nz));
+      if (side === 'l' && ny <= handBox.max.y) handVerifyL.expandByPoint(new THREE.Vector3(nx, ny, nz));
+
+      v.set(nx, ny, nz).applyMatrix4(invMw);
+      pos.setXYZ(i, v.x, v.y, v.z);
+      modified = true;
+    }
+    if (modified) {
+      pos.needsUpdate = true;
+      mesh.geometry.computeBoundingBox();
+      mesh.geometry.computeBoundingSphere();
+    }
+  }
+
+  return `handL=${formatBox(handVerifyL)}`;
+}
+
+/**
+ * Conforms ALL lower-limb, calf, ankle & foot nerves/vessels (`z-nervous.glb`, `z-cardiovascular.glb`)
+ * strictly INSIDE GLB `femur_l/r`, `lower_leg_l/r`, `calf_l/r`, `shin_muscles_l/r`, `foot_l/r`, and
+ * `arteries_leg_l/r` on BOTH Male and Female — handled PER-VERTEX by `v.x >= 0 ? 'l' : 'r'` so even
+ * bilateral merged meshes or unnamed medial saphenous/sural branches NEVER float between female calves/ankles!
+ */
+function conformLowerLimbVerticesToGLB(
+  wrapper: THREE.Group,
+  meshes: THREE.Mesh[],
+  glb: GLBIndex
+): string {
+  const pelvisBox = glb.boxes.get('pelvis');
+  const footLBox = glb.boxes.get('foot_l');
+  const footRBox = glb.boxes.get('foot_r');
+  const femurLBox = glb.boxes.get('femur_l');
+  const handLBox = glb.boxes.get('hand_l');
+
+  const profileL = sampleGLBLimbProfile(
+    glb,
+    ['femur_l', 'lower_leg_l', 'calf_l', 'shin_muscles_l', 'foot_l', 'arteries_leg_l', 'foot_muscles_l'],
+    LEG_SLICES
+  );
+  const profileR = sampleGLBLimbProfile(
+    glb,
+    ['femur_r', 'lower_leg_r', 'calf_r', 'shin_muscles_r', 'foot_r', 'arteries_leg_r', 'foot_muscles_r'],
+    LEG_SLICES
+  );
+  if (!profileL || !profileR || !footLBox || !footRBox) return 'skipped';
+
+  const hipBlendTopY = pelvisBox ? pelvisBox.max.y - 0.03 : femurLBox ? femurLBox.max.y + 0.04 : 0.94;
+  const hipBlendBotY = pelvisBox ? pelvisBox.min.y - 0.02 : 0.80;
+  // Lateral cutoff so forearm/hand vertices hanging at hip height are never mistaken for thigh vertices
+  const hipOuterX = Math.max(
+    pelvisBox ? Math.max(Math.abs(pelvisBox.min.x), Math.abs(pelvisBox.max.x)) : 0.135,
+    femurLBox ? femurLBox.max.x : 0.15
+  );
+  const handMinY = handLBox ? handLBox.min.y - 0.02 : 0.65;
+
+  wrapper.updateMatrixWorld(true);
+
+  const v = new THREE.Vector3();
+  const meshBox = new THREE.Box3();
+  const makeStats = () => ({
+    minY: Infinity,
+    maxY: -Infinity,
+    minX: new Array(LEG_SLICES).fill(Infinity),
+    maxX: new Array(LEG_SLICES).fill(-Infinity),
+    minZ: new Array(LEG_SLICES).fill(Infinity),
+    maxZ: new Array(LEG_SLICES).fill(-Infinity),
+    cnt: new Array(LEG_SLICES).fill(0)
+  });
+  const sideStats = { l: makeStats(), r: makeStats() };
+
+  const ARM_EXCLUDE =
+    /brachial|axillary|musculocutaneous|median|ulnar|radial|antebrachial|interosseous|palmar|metacarpal|carpal|cubital|hand|finger/i;
+
+  const isLowerLimbVertex = (pt: THREE.Vector3): boolean => {
+    if (pt.y > hipBlendTopY) return false;
+    // Exclude hands/forearms that hang lateral to the hips
+    if (pt.y >= handMinY && Math.abs(pt.x) > hipOuterX + 0.028) return false;
+    return true;
+  };
+
+  // Include EVERY mesh (single-sided OR bilateral merged!) that reaches below the pelvis!
+  const candidateMeshes: THREE.Mesh[] = [];
+  for (const m of meshes) {
+    const name = resolveNodeName(m);
+    if (ARM_EXCLUDE.test(name)) continue;
+    meshBox.setFromObject(m);
+    if (meshBox.isEmpty()) continue;
+    if (meshBox.min.y >= hipBlendTopY) continue;
+    // Skip purely lateral hand/forearm meshes if somehow unnamed
+    if (meshBox.min.y >= handMinY && (meshBox.min.x > hipOuterX + 0.025 || meshBox.max.x < -(hipOuterX + 0.025))) {
+      continue;
+    }
+    candidateMeshes.push(m);
+  }
+  if (candidateMeshes.length === 0) return 'no-leg-meshes';
+
+  // Pass 1: find true source lower-limb Y span per side (per-vertex!)
+  for (const mesh of candidateMeshes) {
+    const pos = mesh.geometry.attributes.position;
+    if (!pos) continue;
+    const mw = mesh.matrixWorld;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(mw);
+      if (!isLowerLimbVertex(v)) continue;
+      const st = v.x >= 0 ? sideStats.l : sideStats.r;
+      if (v.y < st.minY) st.minY = v.y;
+      if (v.y > st.maxY) st.maxY = v.y;
+    }
+  }
+
+  // Pass 2: sample source lower-limb slice envelopes per side (per-vertex!)
+  for (const mesh of candidateMeshes) {
+    const pos = mesh.geometry.attributes.position;
+    if (!pos) continue;
+    const mw = mesh.matrixWorld;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(mw);
+      if (!isLowerLimbVertex(v)) continue;
+      const st = v.x >= 0 ? sideStats.l : sideStats.r;
+      if (!Number.isFinite(st.minY) || st.maxY - st.minY < 0.1) continue;
+      const u = Math.max(0, Math.min(0.9999, (st.maxY - v.y) / (st.maxY - st.minY)));
+      const idx = Math.floor(u * LEG_SLICES);
+      if (v.x < st.minX[idx]) st.minX[idx] = v.x;
+      if (v.x > st.maxX[idx]) st.maxX[idx] = v.x;
+      if (v.z < st.minZ[idx]) st.minZ[idx] = v.z;
+      if (v.z > st.maxZ[idx]) st.maxZ[idx] = v.z;
+      st.cnt[idx]++;
+    }
+  }
+
+  const buildSrcSlices = (side: 'l' | 'r'): LimbSliceEnvelope[] => {
+    const st = sideStats[side];
+    const slices: LimbSliceEnvelope[] = [];
+    for (let i = 0; i < LEG_SLICES; i++) {
+      if (st.cnt[i] > 0) {
+        slices.push({
+          cx: (st.minX[i] + st.maxX[i]) * 0.5,
+          cz: (st.minZ[i] + st.maxZ[i]) * 0.5,
+          hx: Math.max(0.016, (st.maxX[i] - st.minX[i]) * 0.5),
+          hz: Math.max(0.016, (st.maxZ[i] - st.minZ[i]) * 0.5),
+          valid: true
+        });
+      } else {
+        slices.push({ cx: 0, cz: 0, hx: 0.03, hz: 0.03, valid: false });
+      }
+    }
+    for (let i = 0; i < LEG_SLICES; i++) {
+      if (slices[i].valid) continue;
+      let best = -1;
+      let bestD = 999;
+      for (let j = 0; j < LEG_SLICES; j++) {
+        if (slices[j].valid && Math.abs(j - i) < bestD) {
+          best = j;
+          bestD = Math.abs(j - i);
+        }
+      }
+      if (best >= 0) slices[i] = { ...slices[best] };
+    }
+    return slices;
+  };
+
+  const srcSlicesL = buildSrcSlices('l');
+  const srcSlicesR = buildSrcSlices('r');
+  const invMw = new THREE.Matrix4();
+  const footVerifyL = new THREE.Box3();
+  const calfVerifyL = new THREE.Box3();
+
+  // Pass 3: smoothly conform EVERY lower-limb vertex strictly inside its own side's leg/calf/foot envelope!
+  for (const mesh of candidateMeshes) {
+    const pos = cloneWithFloat32Positions(mesh);
+    const mw = mesh.matrixWorld;
+    invMw.copy(mw).invert();
+
+    let modified = false;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(mw);
+      if (!isLowerLimbVertex(v)) continue;
+
+      const side: 'l' | 'r' = v.x >= 0 ? 'l' : 'r';
+      const st = sideStats[side];
+      if (!Number.isFinite(st.minY) || st.maxY - st.minY < 0.1) continue;
+
+      // Smooth blend: w = 0 at hipBlendTopY, w = 1 at hipBlendBotY - 0.02 and all the way down to the feet!
+      const w = 1 - smoothstep(hipBlendBotY - 0.02, hipBlendTopY, v.y);
+      if (w <= 0.001) continue;
+
+      const dstProfile = side === 'l' ? profileL : profileR;
+      const srcSlices = side === 'l' ? srcSlicesL : srcSlicesR;
+      const footBox = side === 'l' ? footLBox : footRBox;
+
+      const srcSpanY = st.maxY - st.minY;
+      const dstTopY = Math.min(hipBlendTopY, dstProfile.topY);
+      const dstBotY = footBox.min.y + 0.008;
+      const dstSpanY = Math.max(0.2, dstTopY - dstBotY);
+
+      const u = Math.max(0, Math.min(1, (st.maxY - v.y) / srcSpanY));
+      const srcEnv = interpolateSlice(srcSlices, u);
+      const dstEnv = interpolateSlice(dstProfile.slices, u);
+
+      const targetY = dstTopY - u * dstSpanY;
+      const normDx = Math.max(-1, Math.min(1, (v.x - srcEnv.cx) / Math.max(0.016, srcEnv.hx)));
+      const normDz = Math.max(-1, Math.min(1, (v.z - srcEnv.cz) / Math.max(0.016, srcEnv.hz)));
+
+      // Strict per-slice interior fit so ZERO calf/shin/ankle nerves ever float in the medial gap!
+      let targetX = dstEnv.cx + normDx * (dstEnv.hx * 0.72);
+      let targetZ = dstEnv.cz + normDz * (dstEnv.hz * 0.72);
+
+      // Extra strict interior clamp inside foot_l / foot_r box when in ankle/foot zone
+      if (targetY <= footBox.max.y + 0.014) {
+        const footMarginX = Math.min(0.009, (footBox.max.x - footBox.min.x) * 0.14);
+        const footMarginZ = Math.min(0.012, (footBox.max.z - footBox.min.z) * 0.10);
+        targetX = Math.max(footBox.min.x + footMarginX, Math.min(footBox.max.x - footMarginX, targetX));
+        targetZ = Math.max(footBox.min.z + footMarginZ, Math.min(footBox.max.z - footMarginZ, targetZ));
+      }
+
+      const nx = v.x + (targetX - v.x) * w;
+      const ny = v.y + (targetY - v.y) * w;
+      const nz = v.z + (targetZ - v.z) * w;
+
+      if (side === 'l') {
+        if (ny <= footBox.max.y + 0.005) footVerifyL.expandByPoint(new THREE.Vector3(nx, ny, nz));
+        else if (ny <= 0.45) calfVerifyL.expandByPoint(new THREE.Vector3(nx, ny, nz));
       }
 
       v.set(nx, ny, nz).applyMatrix4(invMw);
@@ -607,10 +795,124 @@ function conformUpperLimbVerticesToGLB(
     }
   }
 
-  return `handL=${formatBox(handVerifyL)} (target ${formatBox(handLBox)})`;
+  return `calfL=${formatBox(calfVerifyL)} footL=${formatBox(footVerifyL)} (target ${formatBox(footLBox)})`;
 }
 
-// === 1. REAL FACIAL & CRANIAL MUSCULATURE (25 BodyParts3D meshes + bone-clearance surface projection!) ===
+// === A. SYMMETRIC HIGH-RES ORBITAL EYEBALLS (concentric straight-ahead iris & pupil, zero cross-eye!) ===
+function mountSymmetricEyeballs(
+  landmarks: FacialSkinLandmarks,
+  clippingPlanes: THREE.Plane[],
+  parent: THREE.Group,
+  entries: AugmentedMeshEntry[]
+): { meshCount: number; bounds: string } {
+  const eyeGroup = new THREE.Group();
+  eyeGroup.name = 'symmetric_eyeballs';
+  parent.add(eyeGroup);
+
+  const sphereGeo = new THREE.SphereGeometry(landmarks.eyeRadius, 48, 36);
+  const eyeMeta: MeshMeta = {
+    layer: 'organs',
+    organId: 'auge',
+    color: '#f2ece4',
+    roughness: 0.14,
+    clearcoat: 1.0
+  };
+
+  const meshes: THREE.Mesh[] = [];
+  (
+    [
+      ['eyeball_l', landmarks.eyeLPos],
+      ['eyeball_r', landmarks.eyeRPos]
+    ] as [string, THREE.Vector3][]
+  ).forEach(([key, pos]) => {
+    const mat = createLifelikeEyeMaterial(pos, clippingPlanes);
+    const mesh = new THREE.Mesh(sphereGeo, mat);
+    mesh.name = key;
+    mesh.position.copy(pos);
+    eyeGroup.add(mesh);
+    registerScanMesh(entries, mesh, key, eyeMeta, clippingPlanes, undefined, mat);
+    meshes.push(mesh);
+  });
+
+  return { meshCount: 2, bounds: formatBox(computeMeshesBox(eyeGroup, meshes)) };
+}
+
+// === B. SINGLE UNIFIED BODYPARTS3D JAW (MANDIBLE + 28 TEETH from teeth.glb — ZERO double jaw!) ===
+async function mountSingleCleanJawAndTeeth(
+  glb: GLBIndex,
+  clippingPlanes: THREE.Plane[],
+  parent: THREE.Group,
+  entries: AugmentedMeshEntry[]
+): Promise<{ meshCount: number; bounds: string }> {
+  const mandBox = glb.boxes.get('mandible');
+  if (!mandBox) return { meshCount: 0, bounds: 'missing mandible' };
+
+  // Remove the mismatched open-anatomy-3d mandible & gums-heavy teeth meshes cleanly
+  ['mandible', 'teeth'].forEach((k) => {
+    const bad = glb.meshes.get(k);
+    if (bad) {
+      bad.visible = false;
+      bad.parent?.remove(bad);
+    }
+  });
+
+  const scene = await loadMedicalGLB('teeth.glb');
+  const kept = new Set<THREE.Mesh>();
+  const keptList: { mesh: THREE.Mesh; isMandible: boolean }[] = [];
+  let srcMandibleMesh: THREE.Mesh | null = null;
+
+  scene.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return;
+    const name = resolveNodeName(node);
+    const isMandible = name === 'mandible';
+    const isTooth = /incisor|canine|premolar|molar/.test(name);
+    if (!isMandible && !isTooth) return;
+    kept.add(node);
+    keptList.push({ mesh: node, isMandible });
+    if (isMandible) srcMandibleMesh = node;
+  });
+  pruneUnkeptMeshes(scene, kept);
+  if (!srcMandibleMesh || keptList.length === 0) return { meshCount: 0, bounds: 'empty' };
+
+  // Fit BodyParts3D mandible directly onto open-anatomy-3d mandible bounds (TMJ-to-chin),
+  // so all 28 interlocked teeth naturally align directly underneath the skull's maxilla!
+  const srcMandBox = computeMeshesBox(scene, [srcMandibleMesh]);
+  const wrapper = new THREE.Group();
+  wrapper.name = 'real_single_jaw_teeth';
+  wrapper.add(scene);
+  applyAffineBoxFit(wrapper, srcMandBox, mandBox, false);
+  parent.add(wrapper);
+
+  const mandMeta: MeshMeta = {
+    layer: 'skeleton',
+    organId: 'schaedel',
+    color: '#ece3d0',
+    roughness: 0.48,
+    sheen: 0.14,
+    sheenColor: '#fffaf0'
+  };
+  const toothMeta: MeshMeta = {
+    layer: 'skeleton',
+    organId: 'mundhoehle',
+    color: '#f8fafc',
+    roughness: 0.16,
+    clearcoat: 0.78
+  };
+
+  keptList.forEach(({ mesh, isMandible }) => {
+    registerScanMesh(
+      entries,
+      mesh,
+      isMandible ? 'mandible_real' : 'teeth_real',
+      isMandible ? mandMeta : toothMeta,
+      clippingPlanes
+    );
+  });
+
+  return { meshCount: keptList.length, bounds: formatBox(computeMeshesBox(wrapper, keptList.map((x) => x.mesh))) };
+}
+
+// === 1. REAL FACIAL & CRANIAL MUSCULATURE (25 BodyParts3D meshes -> musclesOuter!) ===
 const STRICT_HEAD_FACE_MUSCLES = new Set<string>([
   'frontalis',
   'occipitalis',
@@ -662,9 +964,7 @@ async function mountRealFacialMuscles(
     if (!ALL_FACIAL_MUSCLES.has(name)) return;
     kept.add(node);
     namedKept.push({ mesh: node, name });
-    if (STRICT_HEAD_FACE_MUSCLES.has(name)) {
-      strictHeadMeshes.push(node);
-    }
+    if (STRICT_HEAD_FACE_MUSCLES.has(name)) strictHeadMeshes.push(node);
   });
   pruneUnkeptMeshes(scene, kept);
   if (strictHeadMeshes.length === 0) return { meshCount: 0, bounds: 'empty' };
@@ -685,8 +985,6 @@ async function mountRealFacialMuscles(
   applyAffineBoxFit(wrapper, srcHeadBox, dstHeadBox, false);
   parent.add(wrapper);
 
-  // Build fast spherical radial-max clearance maps for skull+mandible+teeth AND outer skin
-  // so EVERY superficial facial muscle sits 100% OUTSIDE bone with ZERO skull poke-through!
   const skullCtr = skullBox.getCenter(new THREE.Vector3());
   const headOrigin = new THREE.Vector3(skullCx, (chinY + skullBox.max.y) * 0.50, skullCtr.z + 0.006);
   const boneMap = buildSphericalMaxRadiusMap(
@@ -702,20 +1000,17 @@ async function mountRealFacialMuscles(
   let pushedVerts = 0;
 
   for (const { mesh, name } of namedKept) {
-    // Deep pterygoids genuinely sit behind the mandibular ramus — never project them outward!
     if (DEEP_PTERYGOIDS.has(name)) continue;
 
     mesh.updateMatrixWorld(true);
     const mw = mesh.matrixWorld;
     invMw.copy(mw).invert();
 
-    // Dequantize Int16 -> Float32 before modifying vertex coordinates!
     const pos = cloneWithFloat32Positions(mesh);
     let modified = false;
 
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(mw);
-      // Do not project platysma neck/clavicle fibers below the jaw
       if (name === 'platysma' && v.y < chinY - 0.006) continue;
 
       const rBone = sampleSphericalMap(boneMap, v);
@@ -729,7 +1024,6 @@ async function mountRealFacialMuscles(
       const minTarget = rBone + clearance;
       if (rVert < minTarget) {
         let targetR = minTarget;
-        // Clamp softly inside outer skin silhouette so muscles never poke through opaque skin
         const rSkin = sampleSphericalMap(skinMap, v);
         if (rSkin > rBone + 0.0020) {
           targetR = Math.min(targetR, Math.max(rBone + 0.0024, rSkin - 0.0012));
@@ -744,9 +1038,6 @@ async function mountRealFacialMuscles(
 
     if (modified) {
       pos.needsUpdate = true;
-      // CRITICAL: muscles.glb stores NORMAL as KHR_mesh_quantization Int8BufferAttribute!
-      // Calling computeVertexNormals() into an existing Int8 attribute truncates unit floats (-1..1)
-      // to 0 -> pitch-black patches! Deleting 'normal' forces Three.js to create a fresh Float32BufferAttribute.
       mesh.geometry.deleteAttribute('normal');
       mesh.geometry.computeVertexNormals();
       const normAttr = mesh.geometry.attributes.normal;
@@ -777,15 +1068,15 @@ async function mountRealFacialMuscles(
         : isPlatysma
           ? '#b63c46'
           : '#c44650';
+    // ALL 25 facial muscles belong to `musclesOuter` (Äußere Muskulatur)!
     const meta: MeshMeta = {
-      layer: 'muscles',
+      layer: 'musclesOuter',
       organId: 'skelettmuskulatur',
       color,
       roughness: isAponeurosis ? 0.50 : 0.45,
       clearcoat: isAponeurosis ? 0.08 : 0.16,
       sheen: 0.46,
-      sheenColor: isAponeurosis ? '#f5efe6' : '#f8beb8',
-      muscleSubLayer: 'facial'
+      sheenColor: isAponeurosis ? '#f5efe6' : '#f8beb8'
     };
     const key = `facial_${name.replace(/-/g, '_')}`;
     registerScanMesh(entries, mesh, key, meta, clippingPlanes);
@@ -795,7 +1086,7 @@ async function mountRealFacialMuscles(
   return { meshCount: namedKept.length, bounds: `${formatBox(finalBox)} (projectedVerts=${pushedVerts})` };
 }
 
-// === 1B. CLEAN BODYPARTS3D FEMALE THIGH & GLUTEAL MUSCLES (replaces corrupted MakeHuman thigh-hand spikes!) ===
+// === 1B. CLEAN BODYPARTS3D FEMALE THIGH & GLUTEAL MUSCLES ===
 const CORRUPTED_FEMALE_THIGH_KEYS = ['quadriceps_l', 'quadriceps_r', 'gluteal_l', 'gluteal_r'];
 const CLEAN_THIGH_GLUTEAL_NAMES = new Set<string>([
   'gluteus-maximus',
@@ -822,7 +1113,6 @@ async function mountCleanFemaleThighMuscles(
   const hamLBox = glb.boxes.get('hamstrings_l');
   if (!pelvisBox || !femurLBox || !femurRBox) return { meshCount: 0, bounds: 'missing femur/pelvis' };
 
-  // Hide corrupted female thigh/gluteal meshes directly on the base GLB scene (helps Body3DViewer & 2D renderer!)
   CORRUPTED_FEMALE_THIGH_KEYS.forEach((k) => {
     const bad = glb.meshes.get(k);
     if (bad) {
@@ -847,7 +1137,6 @@ async function mountCleanFemaleThighMuscles(
 
   const srcBox = computeMeshesBox(scene, namedKept.map((x) => x.mesh));
 
-  // Target female hip & thigh envelope strictly inside hands (hand_l starts at x=0.198!)
   const maxLatX = Math.max(femurLBox.max.x + 0.018, hamLBox ? hamLBox.max.x + 0.010 : 0.165);
   const clampedHalfW = Math.min(0.172, maxLatX);
   const botY = patLBox ? patLBox.min.y - 0.018 : femurLBox.min.y - 0.018;
@@ -869,23 +1158,21 @@ async function mountCleanFemaleThighMuscles(
   namedKept.forEach(({ mesh, name }) => {
     const isDeep = name === 'gluteus-minimus' || name === 'vastus-intermedius';
     const meta: MeshMeta = {
-      layer: 'muscles',
+      layer: isDeep ? 'musclesDeep' : 'musclesOuter',
       organId: 'skelettmuskulatur',
       color: isDeep ? '#8d2733' : '#b63d46',
       roughness: isDeep ? 0.50 : 0.46,
       clearcoat: 0.15,
       sheen: 0.46,
-      sheenColor: isDeep ? '#e59a9c' : '#f7bcb8',
-      muscleSubLayer: isDeep ? 'deep' : 'superficial'
+      sheenColor: isDeep ? '#e59a9c' : '#f7bcb8'
     };
     registerScanMesh(entries, mesh, `female_thigh_${name.replace(/-/g, '_')}`, meta, clippingPlanes);
   });
 
-  const finalBox = computeMeshesBox(wrapper, namedKept.map((x) => x.mesh));
-  return { meshCount: namedKept.length, bounds: formatBox(finalBox) };
+  return { meshCount: namedKept.length, bounds: formatBox(computeMeshesBox(wrapper, namedKept.map((x) => x.mesh))) };
 }
 
-// === 2. REAL MIDDLE & INNER EARS ONLY (open-anatomy-3d skin already has the 2 outer ears -> ZERO double ears!) ===
+// === 2. REAL MIDDLE & INNER EARS ONLY (strictly 2 outer ears via skin!) ===
 const AURICLE_EAR_PARTS = new Set<string>([
   'helix',
   'antihelix',
@@ -899,19 +1186,18 @@ const NERVE_EAR_PARTS = new Set<string>(['vestibulocochlear-nerve', 'chorda-tymp
 
 async function mountRealInnerEars(
   boxes: Map<string, THREE.Box3>,
+  landmarks: FacialSkinLandmarks,
   clippingPlanes: THREE.Plane[],
   parent: THREE.Group,
   entries: AugmentedMeshEntry[]
 ): Promise<{ meshCount: number; bounds: string }> {
   const skullBox = boxes.get('skull');
   if (!skullBox) return { meshCount: 0, bounds: 'missing skull' };
-  const eyeLBox = boxes.get('eye_l');
 
   const skullCenter = skullBox.getCenter(new THREE.Vector3());
   const skullSize = skullBox.getSize(new THREE.Vector3());
-  const eyeY = eyeLBox ? eyeLBox.getCenter(new THREE.Vector3()).y : skullCenter.y - skullSize.y * 0.14;
   const earScale = (skullSize.y * 0.34) / 2.79;
-  const earY = eyeY - skullSize.y * 0.095;
+  const earY = landmarks.eyeLPos.y - skullSize.y * 0.095;
   const earZ = skullCenter.z + skullSize.z * 0.035;
   const skullHalfW = skullSize.x * 0.5;
   const anchorEarX = -1.12;
@@ -927,7 +1213,6 @@ async function mountRealInnerEars(
     const sideSign = isLeft ? 1 : -1;
     const earScene = await loadMedicalGLB('ear.glb');
 
-    // STRICTLY PRUNE outer auricle parts so we NEVER create 4 ears over skin's built-in 2 ears!
     const kept = new Set<THREE.Mesh>();
     earScene.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
@@ -955,25 +1240,29 @@ async function mountRealInnerEars(
       const isLabyrinth = name === 'cochlea' || name === 'vestibule';
 
       if (isNerve) {
-        const nerveMeta: MeshMeta = {
-          layer: 'nerves',
-          organId: 'ohr',
-          color: '#facc15',
-          roughness: 0.32,
-          clearcoat: 0.14
-        };
-        registerScanMesh(entries, node, `ear_nerve_${side}`, nerveMeta, clippingPlanes);
+        registerScanMesh(
+          entries,
+          node,
+          `ear_nerve_${side}`,
+          { layer: 'nerves', organId: 'ohr', color: '#facc15', roughness: 0.32, clearcoat: 0.14 },
+          clippingPlanes
+        );
       } else {
-        const innerMeta: MeshMeta = {
-          layer: 'organs',
-          organId: 'ohr',
-          color: isOssicle ? '#f0e6d2' : isLabyrinth ? '#e2b27c' : '#d99e84',
-          roughness: 0.34,
-          clearcoat: 0.28,
-          sheen: 0.14,
-          sheenColor: '#fff7ed'
-        };
-        registerScanMesh(entries, node, `ear_inner_${side}`, innerMeta, clippingPlanes);
+        registerScanMesh(
+          entries,
+          node,
+          `ear_inner_${side}`,
+          {
+            layer: 'organs',
+            organId: 'ohr',
+            color: isOssicle ? '#f0e6d2' : isLabyrinth ? '#e2b27c' : '#d99e84',
+            roughness: 0.34,
+            clearcoat: 0.28,
+            sheen: 0.14,
+            sheenColor: '#fff7ed'
+          },
+          clippingPlanes
+        );
       }
       allMeshes.push(node);
       totalMeshes++;
@@ -983,7 +1272,7 @@ async function mountRealInnerEars(
   return { meshCount: totalMeshes, bounds: formatBox(computeMeshesBox(earsContainer, allMeshes)) };
 }
 
-// === 3. REAL SOLID 3D LUNGS (BodyParts3D lungs.glb — 17 solid bronchopulmonary segments) ===
+// === 3. REAL SOLID 3D LUNGS (BodyParts3D lungs.glb) ===
 const EXCLUDED_LUNG_NODES = new Set<string>(['FMA7394', 'FMA26661', 'FMA26662']);
 const LUNG_SEGMENT_PALETTE = ['#df858b', '#da7f86', '#e38c91', '#d67b82', '#e0898f'];
 
@@ -1057,7 +1346,7 @@ async function mountRealSolidLungs(
   return { meshCount: segMeshes.length, bounds: formatBox(computeMeshesBox(wrapper, segMeshes.map((x) => x.mesh))) };
 }
 
-// === 4. REAL CLEAN LARYNX + THYROID GLAND (BodyParts3D larynx.glb — strictly in neck, ZERO chest artifacts!) ===
+// === 4. REAL CLEAN LARYNX + THYROID GLAND ===
 async function mountRealLarynxAndThyroid(
   boxes: Map<string, THREE.Box3>,
   clippingPlanes: THREE.Plane[],
@@ -1131,7 +1420,7 @@ async function mountRealLarynxAndThyroid(
   return { meshCount: namedKept.length, bounds: formatBox(computeMeshesBox(wrapper, namedKept.map((x) => x.mesh))) };
 }
 
-// === 5. REAL CLEAN PHARYNX (BodyParts3D pharynx.glb — strictly in throat/neck, ZERO chest artifacts!) ===
+// === 5. REAL CLEAN PHARYNX ===
 const PHARYNX_SKIP = new Set<string>(['tongue', 'hyoid-bone', 'thyroid-cartilage', 'cricoid-cartilage']);
 
 async function mountRealPharynx(
@@ -1232,7 +1521,7 @@ function buildZAnatomyBodyTransform(
   };
 }
 
-// === 6. REAL WHOLE-BODY LYMPHATIC SYSTEM (Z-Anatomy z-lymphatic.glb — 158 real nodes & ducts!) ===
+// === 6. REAL WHOLE-BODY LYMPHATIC SYSTEM ===
 async function mountRealLymphatics(
   boxes: Map<string, THREE.Box3>,
   sex: BiologicalSex,
@@ -1272,7 +1561,7 @@ async function mountRealLymphatics(
   return { meshCount: meshes.length, bounds: formatBox(computeMeshesBox(wrapper, meshes)) };
 }
 
-// === 7. REAL WHOLE-BODY NERVOUS SYSTEM (Z-Anatomy z-nervous.glb — with exact hand/arm limb registration!) ===
+// === 7. REAL WHOLE-BODY NERVOUS SYSTEM (with BOTH Upper-Limb Hand AND Lower-Limb Foot Conforming!) ===
 const BRAIN_INTERNAL_EXCLUDE =
   /gyrus|lobe|cortex|cerebell|thalam|hippocamp|amygdala|ventricle|pons|medulla|midbrain|callosum|putamen|caudate|globus|fornix|pineal|pituitary|hypothalam|choroid|nucleus|olive|peduncle|lemniscus|collicul|fascicul|tract|substantia|pia mater|arachnoid|dura mater|falx|tentorium|aqueduct|cuneus|precuneus|insula|opercul|septum pellucidum|stria|habenula|mammillary|genicul|brachium|pyramid|vermis|floccul|tonsil|lingula|culmen|declive|folium|tuber|uvula|nodule/i;
 
@@ -1322,6 +1611,7 @@ async function mountRealNervousSystem(
 
   const allMeshes = keptTagged.map((x) => x.mesh);
   const handFitInfo = conformUpperLimbVerticesToGLB(nerveGroup, allMeshes, glb);
+  const footFitInfo = conformLowerLimbVerticesToGLB(nerveGroup, allMeshes, glb);
 
   keptTagged.forEach(({ mesh, isSpinal }) => {
     const meta: MeshMeta = isSpinal
@@ -1333,11 +1623,11 @@ async function mountRealNervousSystem(
   return {
     nerveGroup,
     meshCount: keptTagged.length,
-    bounds: `${formatBox(computeMeshesBox(nerveGroup, allMeshes))} | ${handFitInfo}`
+    bounds: `${formatBox(computeMeshesBox(nerveGroup, allMeshes))} | ${handFitInfo} | ${footFitInfo}`
   };
 }
 
-// === 8. REAL FINE MICROVASCULATURE / DISTAL VESSEL BRANCHES (Z-Anatomy z-cardiovascular.glb) ===
+// === 8. REAL FINE MICROVASCULATURE (with BOTH Hand AND Foot Conforming!) ===
 const MAJOR_VESSEL_EXCLUDE =
   /aorta|aortic|vena cava|heart|atrium|ventricle|valve|leaflet|papillary|septum|pericard|coronary|pulmonary trunk|pulmonary artery|pulmonary vein|common carotid|subclavian|brachiocephalic|common iliac|external iliac|femoral artery|femoral vein|brachial artery|brachial vein|jugular vein|saphenous vein/i;
 
@@ -1377,6 +1667,7 @@ async function mountRealMicrovasculature(
 
   const allMeshes = keptTagged.map((x) => x.mesh);
   const handFitInfo = conformUpperLimbVerticesToGLB(wrapper, allMeshes, glb);
+  const footFitInfo = conformLowerLimbVerticesToGLB(wrapper, allMeshes, glb);
 
   keptTagged.forEach(({ mesh, isVein }) => {
     const meta: MeshMeta = {
@@ -1391,16 +1682,17 @@ async function mountRealMicrovasculature(
 
   return {
     meshCount: keptTagged.length,
-    bounds: `${formatBox(computeMeshesBox(wrapper, allMeshes))} | ${handFitInfo}`
+    bounds: `${formatBox(computeMeshesBox(wrapper, allMeshes))} | ${handFitInfo} | ${footFitInfo}`
   };
 }
 
 /**
- * Master real-scan augmentation loader (Wave 4):
- * - Strictly 2 ears (outer ears belong to open-anatomy-3d skin; ear.glb mounts ONLY middle/inner ear + nerves)
- * - 25 real facial muscles projected cleanly OUTSIDE skull + mandible + teeth with zero bone poke-through
- * - Clean BodyParts3D female thigh & gluteal muscles replacing corrupted MakeHuman hand-spike meshes
- * - Real solid 17-segment lungs, clean larynx/thyroid & pharynx, 158-mesh lymphatics, and hand-conformed nerves & microvessels
+ * Master real-scan augmentation loader (Wave 5):
+ * - Perfectly symmetric orbital eyeballs with concentric straight-ahead +Z iris & pupil
+ * - Single clean BodyParts3D mandible + 28 interlocked teeth (zero double jaw!)
+ * - Hand AND foot peripheral nerve & fine vessel vertex conforming on both Male & Female
+ * - 9-layer mapping (`musclesOuter` incl. all 25 facial muscles, `musclesDeep` for deep muscles)
+ * - Strictly 2 outer ears (via skin), bone-cleared facial muscles, clean female thighs
  */
 export async function buildAnatomicalAugmentsFromGLB(
   glbScene: THREE.Object3D,
@@ -1408,7 +1700,6 @@ export async function buildAnatomicalAugmentsFromGLB(
   landmarks: FacialSkinLandmarks,
   clippingPlanes: THREE.Plane[]
 ): Promise<AnatomicalAugmentsResult> {
-  void landmarks;
   const glb = indexGLB(glbScene);
   const group = new THREE.Group();
   group.name = 'real_medical_scan_augments';
@@ -1416,9 +1707,22 @@ export async function buildAnatomicalAugmentsFromGLB(
   const metrics: Record<string, { meshCount: number; bounds: string }> = {};
   let nerveGroup = new THREE.Group();
 
+  // Remove asymmetric open-anatomy-3d eye_l/eye_r directly on glbScene
+  ['eye_l', 'eye_r'].forEach((k) => {
+    const bad = glb.meshes.get(k);
+    if (bad) {
+      bad.visible = false;
+      bad.parent?.remove(bad);
+    }
+  });
+
+  // Mount perfectly symmetric high-res eyeballs synchronously
+  metrics.eyeballs = mountSymmetricEyeballs(landmarks, clippingPlanes, group, entries);
+
   const tasks: Promise<{ meshCount: number; bounds: string }>[] = [
     mountRealFacialMuscles(glb, clippingPlanes, group, entries),
-    mountRealInnerEars(glb.boxes, clippingPlanes, group, entries),
+    mountSingleCleanJawAndTeeth(glb, clippingPlanes, group, entries),
+    mountRealInnerEars(glb.boxes, landmarks, clippingPlanes, group, entries),
     mountRealSolidLungs(glb.boxes, clippingPlanes, group, entries),
     mountRealLarynxAndThyroid(glb.boxes, clippingPlanes, group, entries),
     mountRealPharynx(glb.boxes, clippingPlanes, group, entries),
@@ -1436,6 +1740,7 @@ export async function buildAnatomicalAugmentsFromGLB(
 
   const metricKeys = [
     'facialMuscles',
+    'singleJawTeeth',
     'innerEars',
     'lungs',
     'larynxThyroid',

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   BookOpen,
+  Box,
   Compass,
   FlaskConical,
   Menu,
@@ -30,6 +31,8 @@ interface HeaderProps {
   onToggleLab: () => void;
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
+  atlasOpen?: boolean;
+  onToggleAtlas?: () => void;
   isMobile: boolean;
 }
 
@@ -49,6 +52,8 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleLab,
   sidebarOpen,
   onToggleSidebar,
+  atlasOpen = true,
+  onToggleAtlas,
   isMobile
 }) => {
   const [query, setQuery] = useState('');
@@ -253,6 +258,20 @@ export const Header: React.FC<HeaderProps> = ({
               <div style={{ width: `${progressPct}%` }} />
             </div>
           </div>
+
+          {!labOpen && onToggleAtlas && (
+            <button
+              type="button"
+              className={`icon-action-btn header-atlas-btn ${atlasOpen ? 'active-accent' : ''}`}
+              onClick={onToggleAtlas}
+              title={atlasOpen ? 'Begleit-Atlas ausblenden (Details im Vollbild)' : '3D/2D-Atlas einblenden'}
+              aria-label={atlasOpen ? 'Atlas ausblenden' : 'Atlas einblenden'}
+              aria-pressed={atlasOpen}
+            >
+              <Box size={15} />
+              <span className="header-atlas-label">{atlasOpen ? 'Atlas an' : 'Atlas aus'}</span>
+            </button>
+          )}
 
           <button
             type="button"

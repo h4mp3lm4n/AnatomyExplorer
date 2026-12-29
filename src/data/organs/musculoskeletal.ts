@@ -9,7 +9,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
     systemId: 'bewegungsapparat',
     region: 'kopf-hals',
     hotspot: { x: 180, y: 26 },
-    animationId: 'muscle',
+    animationId: 'boneJoint',
     metrics: [
       { label: 'Einzelknochen', value: '22 Knochen' },
       { label: 'Beweglich', value: 'Unterkiefer (1)' },
@@ -112,7 +112,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
     systemId: 'bewegungsapparat',
     region: 'brustkorb',
     hotspot: { x: 180, y: 242 },
-    animationId: 'muscle',
+    animationId: 'boneJoint',
     metrics: [
       { label: 'Wirbel', value: '33 – 34 Stück' },
       { label: 'Bandscheiben', value: '23 Stück' },
@@ -215,7 +215,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
     systemId: 'bewegungsapparat',
     region: 'brustkorb',
     hotspot: { x: 214, y: 205 },
-    animationId: 'lungs',
+    animationId: 'boneJoint',
     metrics: [
       { label: 'Rippenpaare', value: '12 Paare (24)' },
       { label: 'Brustbein', value: '1 Sternum' },
@@ -318,7 +318,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
     systemId: 'bewegungsapparat',
     region: 'arme-haende',
     hotspot: { x: 295, y: 280 },
-    animationId: 'muscle',
+    animationId: 'boneJoint',
     metrics: [
       { label: 'Knochen/Hand', value: '27 Knochen!' },
       { label: 'Schulter', value: 'beweglichstes Gelenk' },
@@ -421,7 +421,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
     systemId: 'bewegungsapparat',
     region: 'bauch-becken',
     hotspot: { x: 180, y: 447 },
-    animationId: 'muscle',
+    animationId: 'boneJoint',
     metrics: [
       { label: 'Teilknochen', value: '2 Hüftbeine + Kreuzbein' },
       { label: 'Kraftübertrag.', value: '100 % Oberkörper' },
@@ -524,7 +524,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
     systemId: 'bewegungsapparat',
     region: 'beine-fuesse',
     hotspot: { x: 204, y: 618 },
-    animationId: 'muscle',
+    animationId: 'boneJoint',
     metrics: [
       { label: 'Größter Knochen', value: 'Femur (~45 cm)' },
       { label: 'Knochen/Fuß', value: '26 Knochen' },
@@ -627,7 +627,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
     systemId: 'bewegungsapparat',
     region: 'beine-fuesse',
     hotspot: { x: 155, y: 558 },
-    animationId: 'muscle',
+    animationId: 'boneJoint',
     metrics: [
       { label: 'Echte Gelenke', value: '> 100 Stück' },
       { label: 'Reibung', value: 'geringer als Eis!' },

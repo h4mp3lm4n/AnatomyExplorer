@@ -9,7 +9,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
     systemId: 'nervensystem',
     region: 'kopf-hals',
     hotspot: { x: 180, y: 42 },
-    animationId: 'neuron',
+    animationId: 'synapse',
     metrics: [
       { label: 'Masse', value: 'ca. 1.200 g' },
       { label: 'Neuronen', value: '~16 Mrd. (Rinde)' },
@@ -116,7 +116,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
     systemId: 'nervensystem',
     region: 'kopf-hals',
     hotspot: { x: 196, y: 69 },
-    animationId: 'neuron',
+    animationId: 'synapse',
     metrics: [
       { label: 'Masse', value: 'ca. 135 g' },
       { label: 'Neuronen', value: '~69 Mrd.!' },
@@ -219,7 +219,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
     systemId: 'nervensystem',
     region: 'kopf-hals',
     hotspot: { x: 175, y: 78 },
-    animationId: 'neuron',
+    animationId: 'synapse',
     metrics: [
       { label: 'Abschnitte', value: '3 Teile' },
       { label: 'Hirnnerven', value: 'Kerne III–XII' },
@@ -322,7 +322,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
     systemId: 'nervensystem',
     region: 'brustkorb',
     hotspot: { x: 180, y: 205 },
-    animationId: 'neuron',
+    animationId: 'synapse',
     metrics: [
       { label: 'Länge', value: 'ca. 45 cm' },
       { label: 'Dicke', value: '~1 cm (Finger)' },
@@ -631,7 +631,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
     systemId: 'sinnesorgane',
     region: 'kopf-hals',
     hotspot: { x: 204, y: 61 },
-    animationId: 'sensory',
+    animationId: 'hearing',
     metrics: [
       { label: 'Hörbereich', value: '20 – 20.000 Hz' },
       { label: 'Kleinster Knochen', value: 'Steigbügel (3 mm)' },

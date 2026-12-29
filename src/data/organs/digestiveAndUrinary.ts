@@ -318,7 +318,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
     systemId: 'verdauung',
     region: 'bauch-becken',
     hotspot: { x: 158, y: 287 },
-    animationId: 'digestion',
+    animationId: 'liver',
     metrics: [
       { label: 'Gewicht', value: 'ca. 1,5 kg' },
       { label: 'Galle/Tag', value: '0,6 – 1 Liter' },
@@ -421,7 +421,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
     systemId: 'verdauung',
     region: 'bauch-becken',
     hotspot: { x: 162, y: 311 },
-    animationId: 'digestion',
+    animationId: 'liver',
     metrics: [
       { label: 'Volumen', value: 'ca. 30 – 50 ml' },
       { label: 'Länge', value: 'ca. 8 – 10 cm' },
@@ -524,7 +524,7 @@ export const DIGESTIVE_AND_URINARY_ORGANS: OrganData[] = [
     systemId: 'verdauung',
     region: 'bauch-becken',
     hotspot: { x: 185, y: 317 },
-    animationId: 'endocrine',
+    animationId: 'liver',
     metrics: [
       { label: 'Länge', value: 'ca. 15 – 20 cm' },
       { label: 'Saft/Tag', value: '1,5 – 2 Liter' },

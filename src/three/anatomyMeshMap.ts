@@ -3,34 +3,6 @@ import type { LayerKey, PlateId } from '../types/anatomy';
 
 export type MuscleSubLayer = 'superficial' | 'deep' | 'facial';
 
-export interface MuscleSubLayerMeta {
-  key: MuscleSubLayer;
-  label: string;
-  color: string;
-  description: string;
-}
-
-export const MUSCLE_SUBLAYER_META: MuscleSubLayerMeta[] = [
-  {
-    key: 'superficial',
-    label: 'Oberflächlich',
-    color: '#c2414b',
-    description: 'Brust, Bauch, Rücken, Deltoid, Arme & Beine'
-  },
-  {
-    key: 'deep',
-    label: 'Tief',
-    color: '#8f2532',
-    description: 'Zwerchfell, Interkostal-, Rotatoren-, Hüftbeuger- & Beckenbodenmuskeln'
-  },
-  {
-    key: 'facial',
-    label: 'Gesicht & Kopf',
-    color: '#d45a60',
-    description: 'Mimische Muskulatur, Kaumuskeln (Masseter, Temporalis) & Platysma'
-  }
-];
-
 export interface MeshMeta {
   layer: LayerKey;
   organId: string;
@@ -40,7 +12,6 @@ export interface MeshMeta {
   metalness?: number;
   sheen?: number;
   sheenColor?: string;
-  muscleSubLayer?: MuscleSubLayer;
 }
 
 const DEEP_MUSCLE_KEYS = new Set<string>([
@@ -57,14 +28,15 @@ const DEEP_MUSCLE_KEYS = new Set<string>([
   'neck_muscles_l',
   'neck_muscles_r',
   'shoulder_muscles_l',
-  'shoulder_muscles_r'
+  'shoulder_muscles_r',
+  'female_thigh_gluteus_minimus',
+  'female_thigh_vastus_intermedius'
 ]);
 
-/** Classifies any muscle mesh key into Superficial, Deep, or Facial & Head sub-layer */
-export function getMuscleSubLayer(meshKey: string): MuscleSubLayer {
-  if (meshKey.startsWith('facial_')) return 'facial';
-  if (DEEP_MUSCLE_KEYS.has(meshKey)) return 'deep';
-  return 'superficial';
+/** Maps any muscle mesh key to its LayerKey: musclesDeep vs musclesOuter (superficial + all 25 facial muscles!) */
+export function getMuscleLayerKey(meshKey: string): 'musclesOuter' | 'musclesDeep' {
+  if (DEEP_MUSCLE_KEYS.has(meshKey)) return 'musclesDeep';
+  return 'musclesOuter';
 }
 
 /**
@@ -78,7 +50,7 @@ export function hasValidUVs(geometry?: THREE.BufferGeometry | null): boolean {
   return Boolean(uv && uv.count > 0);
 }
 
-/** Maps every single open-anatomy-3d mesh key (147 nodes) to our 8 layers, German organ IDs, and realistic PBR styling */
+/** Maps every single open-anatomy-3d mesh key (147 nodes) to our 9 layers, German organ IDs, and realistic PBR styling */
 export const MESH_KEY_MAP: Record<string, MeshMeta> = {
   // === SKIN (Body surface — open-anatomy-3d skin already includes the 2 outer ears!) ===
   skin: { layer: 'skin', organId: 'haut', color: '#dda889', roughness: 0.68, clearcoat: 0.0, sheen: 0.26, sheenColor: '#f7d5c2' },
@@ -91,7 +63,7 @@ export const MESH_KEY_MAP: Record<string, MeshMeta> = {
   ear_nerve_l: { layer: 'nerves', organId: 'ohr', color: '#facc15', roughness: 0.32 },
   ear_nerve_r: { layer: 'nerves', organId: 'ohr', color: '#facc15', roughness: 0.32 },
 
-  // === ORGANS (Brain, Sensory, Cardio, Resp, GI, Urinary, Endocrine, Immune, Repro) ===
+  // === ORGANS ===
   brain: { layer: 'organs', organId: 'grosshirn', color: '#dfa69b', roughness: 0.44, clearcoat: 0.24, sheen: 0.32, sheenColor: '#f7d8d0' },
   cerebellum: { layer: 'organs', organId: 'kleinhirn', color: '#c47e74', roughness: 0.50, clearcoat: 0.16, sheen: 0.24, sheenColor: '#eac2ba' },
   brainstem: { layer: 'organs', organId: 'hirnstamm', color: '#d4a398', roughness: 0.46, clearcoat: 0.18 },
@@ -99,6 +71,8 @@ export const MESH_KEY_MAP: Record<string, MeshMeta> = {
   thyroid_gland: { layer: 'lymphEndocrine', organId: 'schilddruese', color: '#c06c84', roughness: 0.40, clearcoat: 0.26, sheen: 0.22, sheenColor: '#f5b8c8' },
   eye_l: { layer: 'organs', organId: 'auge', color: '#f2ece4', roughness: 0.14, clearcoat: 1.0 },
   eye_r: { layer: 'organs', organId: 'auge', color: '#f2ece4', roughness: 0.14, clearcoat: 1.0 },
+  eyeball_l: { layer: 'organs', organId: 'auge', color: '#f2ece4', roughness: 0.14, clearcoat: 1.0 },
+  eyeball_r: { layer: 'organs', organId: 'auge', color: '#f2ece4', roughness: 0.14, clearcoat: 1.0 },
   ear_inner_l: { layer: 'organs', organId: 'ohr', color: '#e2b27c', roughness: 0.34, clearcoat: 0.28 },
   ear_inner_r: { layer: 'organs', organId: 'ohr', color: '#e2b27c', roughness: 0.34, clearcoat: 0.28 },
   tongue: { layer: 'organs', organId: 'zunge', color: '#cf646d', roughness: 0.36, clearcoat: 0.34, sheen: 0.25, sheenColor: '#f6a8b0' },
@@ -109,7 +83,6 @@ export const MESH_KEY_MAP: Record<string, MeshMeta> = {
   larynx_real: { layer: 'organs', organId: 'kehlkopf', color: '#b7cde0', roughness: 0.34, clearcoat: 0.22 },
   trachea: { layer: 'organs', organId: 'luftroehre', color: '#c2d3e0', roughness: 0.36, clearcoat: 0.18 },
   bronchi: { layer: 'organs', organId: 'luftroehre', color: '#adc5d4', roughness: 0.38, clearcoat: 0.16 },
-  // Note: GLB lung_l / lung_r are intrapulmonary bronchial branches; lung_parenchyma_l/r are full sculpted lobes
   lung_l: { layer: 'organs', organId: 'lunge', color: '#c79796', roughness: 0.46, clearcoat: 0.14 },
   lung_r: { layer: 'organs', organId: 'lunge', color: '#c79796', roughness: 0.46, clearcoat: 0.14 },
   lung_parenchyma_l: { layer: 'organs', organId: 'lunge', color: '#df888e', roughness: 0.48, clearcoat: 0.22, sheen: 0.44, sheenColor: '#ffd4d8' },
@@ -145,7 +118,7 @@ export const MESH_KEY_MAP: Record<string, MeshMeta> = {
   prostate: { layer: 'organs', organId: 'fortpflanzung-m', color: '#d16b85', roughness: 0.42, clearcoat: 0.26 },
   reproductive: { layer: 'organs', organId: 'fortpflanzung-m', color: '#cf7484', roughness: 0.44, clearcoat: 0.24 },
 
-  // === VESSELS (Bilateral Arteries = crimson clearcoat, Veins = deep blue clearcoat, Capillaries = dedicated beds) ===
+  // === VESSELS ===
   aorta: { layer: 'vessels', organId: 'arterien', color: '#dc2626', roughness: 0.26, clearcoat: 0.52 },
   coronary_arteries: { layer: 'vessels', organId: 'herz', color: '#ef4444', roughness: 0.26, clearcoat: 0.52 },
   carotid_l: { layer: 'vessels', organId: 'arterien', color: '#dc2626', roughness: 0.26, clearcoat: 0.48 },
@@ -170,10 +143,12 @@ export const MESH_KEY_MAP: Record<string, MeshMeta> = {
   veins_leg_r: { layer: 'vessels', organId: 'venen', color: '#2563eb', roughness: 0.28, clearcoat: 0.44 },
   capillary_beds: { layer: 'vessels', organId: 'kapillaren', color: '#a83878', roughness: 0.30, clearcoat: 0.42 },
 
-  // === SKELETON (Bilateral femurs both belong to beine-fuesse; knochenmark uses many-to-many mapping!) ===
+  // === SKELETON ===
   skull: { layer: 'skeleton', organId: 'schaedel', color: '#ece3d0', roughness: 0.48, sheen: 0.14, sheenColor: '#fffaf0' },
   mandible: { layer: 'skeleton', organId: 'schaedel', color: '#ece3d0', roughness: 0.48, sheen: 0.14, sheenColor: '#fffaf0' },
+  mandible_real: { layer: 'skeleton', organId: 'schaedel', color: '#ece3d0', roughness: 0.48, sheen: 0.14, sheenColor: '#fffaf0' },
   teeth: { layer: 'skeleton', organId: 'mundhoehle', color: '#f8fafc', roughness: 0.14, clearcoat: 0.85 },
+  teeth_real: { layer: 'skeleton', organId: 'mundhoehle', color: '#f8fafc', roughness: 0.16, clearcoat: 0.78 },
   spine_cervical: { layer: 'skeleton', organId: 'wirbelsaeule', color: '#e6dcc6', roughness: 0.50 },
   spine_thoracic: { layer: 'skeleton', organId: 'wirbelsaeule', color: '#e6dcc6', roughness: 0.50 },
   spine_lumbar: { layer: 'skeleton', organId: 'wirbelsaeule', color: '#e6dcc6', roughness: 0.50 },
@@ -203,8 +178,6 @@ export const MESH_KEY_MAP: Record<string, MeshMeta> = {
 
 /**
  * Many-to-many mapping from German organId -> all mesh keys that represent or highlight for that organ.
- * Solves bilateral symmetry (arteries_arm_l/r, femur_l/r), focused heart (NO neck/hip vessels, NO aorta),
- * bone marrow (femur_l/r + pelvis + sternum + humerus_l/r), and dedicated capillary beds!
  */
 export const ORGAN_TO_MESH_KEYS: Record<string, string[]> = {
   // Cardiovascular
@@ -249,12 +222,12 @@ export const ORGAN_TO_MESH_KEYS: Record<string, string[]> = {
   hirnstamm: ['brainstem'],
   rueckenmark: ['spinal_cord_full'],
   'periphere-nerven': ['cranial_nerves', 'peripheral_nerves'],
-  auge: ['eye_l', 'eye_r'],
+  auge: ['eyeball_l', 'eyeball_r', 'eye_l', 'eye_r'],
   ohr: ['ear_inner_l', 'ear_inner_r', 'ear_nerve_l', 'ear_nerve_r'],
   zunge: ['tongue'],
 
   // Digestive & Urinary
-  mundhoehle: ['teeth', 'salivary_glands', 'tongue'],
+  mundhoehle: ['teeth_real', 'salivary_glands', 'tongue'],
   speiseroehre: ['esophagus'],
   magen: ['stomach'],
   leber: ['liver'],
@@ -266,8 +239,8 @@ export const ORGAN_TO_MESH_KEYS: Record<string, string[]> = {
   harnleiter: ['ureter_l', 'ureter_r'],
   harnblase: ['bladder'],
 
-  // Musculoskeletal (bilateral!)
-  schaedel: ['skull', 'mandible'],
+  // Musculoskeletal
+  schaedel: ['skull', 'mandible_real'],
   wirbelsaeule: ['spine_cervical', 'spine_thoracic', 'spine_lumbar'],
   brustkorb: ['sternum', 'ribs_l', 'ribs_r', 'clavicle_l', 'clavicle_r'],
   becken: ['pelvis'],
@@ -366,7 +339,8 @@ export function doesMeshMatchOrgan(meshKey: string, targetOrganId: string, prima
 export function getPrimaryLayerForOrgan(organId: string): LayerKey {
   if (organId === 'haut') return 'skin';
   if (organId === 'knochenmark') return 'skeleton';
-  if (organId === 'zwerchfell' || organId === 'skelettmuskulatur') return 'muscles';
+  if (organId === 'zwerchfell') return 'musclesDeep';
+  if (organId === 'skelettmuskulatur') return 'musclesOuter';
   if (organId === 'rueckenmark' || organId === 'periphere-nerven') return 'nerves';
   if (organId === 'arterien' || organId === 'venen' || organId === 'kapillaren') return 'vessels';
   if (
@@ -402,26 +376,24 @@ export function resolveMeshMeta(nodeName: string, parentName?: string): MeshMeta
 
   if (nodeName === 'diaphragm') {
     return {
-      layer: 'muscles',
+      layer: 'musclesDeep',
       organId: 'zwerchfell',
       color: '#9e323d',
       roughness: 0.48,
       clearcoat: 0.16,
       sheen: 0.42,
-      sheenColor: '#f2b2ae',
-      muscleSubLayer: 'deep'
+      sheenColor: '#f2b2ae'
     };
   }
   if (nodeName.startsWith('facial_')) {
     return {
-      layer: 'muscles',
+      layer: 'musclesOuter',
       organId: 'skelettmuskulatur',
       color: '#bf454d',
       roughness: 0.46,
       clearcoat: 0.14,
       sheen: 0.45,
-      sheenColor: '#f7bbb6',
-      muscleSubLayer: 'facial'
+      sheenColor: '#f7bbb6'
     };
   }
   if (
@@ -430,17 +402,16 @@ export function resolveMeshMeta(nodeName: string, parentName?: string): MeshMeta
       nodeName
     )
   ) {
-    const sub = getMuscleSubLayer(nodeName);
-    const isDeep = sub === 'deep';
+    const layer = getMuscleLayerKey(nodeName);
+    const isDeep = layer === 'musclesDeep';
     return {
-      layer: 'muscles',
+      layer,
       organId: 'skelettmuskulatur',
       color: isDeep ? '#8d2733' : '#b63d46',
       roughness: isDeep ? 0.50 : 0.46,
       clearcoat: 0.15,
       sheen: 0.46,
-      sheenColor: isDeep ? '#e59a9c' : '#f7bcb8',
-      muscleSubLayer: sub
+      sheenColor: isDeep ? '#e59a9c' : '#f7bcb8'
     };
   }
   if (parentName === 'skeleton') {
@@ -568,9 +539,7 @@ export function getAssemblyMeshKeys(plateId: PlateId, organId?: string): { key: 
 
 /**
  * Builds a realistic physically-based material for any anatomical mesh.
- * IMPORTANT: Only binds UV-based CanvasTextures (muscleTex, brainTex, fatTex) when `hasUVs === true`!
- * All open-anatomy-3d GLB meshes lack TEXCOORD_0, so skipping UV maps eliminates stretched/smeared textures
- * while multi-lobe physical shading (clearcoat, sheen, roughness) produces crisp medical-atlas realism.
+ * Only binds UV-based CanvasTextures when `hasUVs === true`.
  */
 export function buildRealisticMaterial(
   meta: MeshMeta,
@@ -602,14 +571,13 @@ export function buildRealisticMaterial(
     mat.sheenRoughness = 0.85;
     mat.sheenColor = new THREE.Color('#f7d5c2');
     mat.roughness = 0.68;
-  } else if (meta.layer === 'muscles') {
+  } else if (meta.layer === 'musclesOuter' || meta.layer === 'musclesDeep') {
     if (hasUVs && muscleTex) {
       mat.map = muscleTex.map;
       mat.bumpMap = muscleTex.bumpMap;
       mat.bumpScale = 0.004;
-      mat.color = new THREE.Color(meta.muscleSubLayer === 'deep' ? '#b35c62' : '#d6747a');
+      mat.color = new THREE.Color(meta.layer === 'musclesDeep' ? '#b35c62' : '#d6747a');
     } else {
-      // Rich UV-free myofiber physical shading: fascia sheen + moist epimysium clearcoat
       mat.sheen = meta.sheen ?? 0.48;
       mat.sheenRoughness = 0.40;
       mat.sheenColor = new THREE.Color(meta.sheenColor ?? '#f6bbb6');

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { KnowledgeLevel } from '../../types/anatomy';
+import { SimContextBox } from './SimHelpers';
 
 interface Props {
   level: KnowledgeLevel;
@@ -523,6 +524,28 @@ export const HeartAnimation: React.FC<Props> = ({ level }) => {
           Sport
         </button>
       </div>
+
+      <SimContextBox
+        level={level}
+        accent={activePhase.accent}
+        content={{
+          what: {
+            grundschule: 'Dein Herz arbeitet wie eine Doppel-Pumpe: Rechts schickt es Blut zur Lunge, links pumpt es sauerstoffreiches Blut in den ganzen Körper!',
+            matura: 'EKG, Klappenstellung und Ventrikel-/Aortendruck laufen exakt synchron in 5 Phasen: Füllung → Vorhofsystole → Anspannung (S1) → Austreibung → Entspannung (S2).',
+            uni: 'Das Wiggers-Diagramm verknüpft Erregungsausbreitung (P–QRS–T), Druck-Volumen-Phasen, dikrote Inzisur und Auskultationstöne (S1/S2) mit dem Schlagvolumen.'
+          },
+          why: {
+            grundschule: 'Die 4 Herzklappen wirken wie Einbahnstraßen-Türen, damit das Blut niemals rückwärts läuft!',
+            matura: 'Das präzise Zusammenspiel von Segel- und Taschenklappen sorgt für gerichteten Fluss und ein Herzzeitvolumen von ~5 L/min in Ruhe.',
+            uni: 'Bei Belastung steigt das HZV über Frequenz- und Kontraktilitätssteigerung (β₁-adrenerg, Frank-Starling-Mechanismus) bis >20 L/min.'
+          },
+          controls: {
+            grundschule: 'Klicke oben auf die Phasen oder drücke „Sport“, um zu hören und zu sehen, wie dein Herz schneller pumpt!',
+            matura: 'Pausiere eine Phase (z. B. Anspannung oder Austreibung) und vergleiche EKG-Abschnitt, Klappenstellung und Druckwerte.',
+            uni: 'Nutze die Einzelschritt-Buttons neben Play/Pause sowie „Ruhe“ vs. „Sport“, um Diastolenverkürzung und Druckverläufe zu analysieren.'
+          }
+        }}
+      />
     </div>
   );
 };

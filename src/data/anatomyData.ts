@@ -1,9 +1,14 @@
-import type { BiologicalSex, OrganData, PlateId } from '../types/anatomy';
+import type { BiologicalSex, KnowledgeLevel, OrganData, PlateId } from '../types/anatomy';
+import { ENRICHMENT_A } from './enrichmentA';
+import { ENRICHMENT_B } from './enrichmentB';
 import { CARDIO_AND_RESPIRATORY_ORGANS } from './organs/cardioAndRespiratory';
 import { DIGESTIVE_AND_URINARY_ORGANS } from './organs/digestiveAndUrinary';
 import { ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS } from './organs/endocrineImmuneSkinRepro';
 import { MUSCULOSKELETAL_ORGANS } from './organs/musculoskeletal';
 import { NERVOUS_AND_SENSORY_ORGANS } from './organs/nervousAndSensory';
+
+const ALL_ENRICHMENTS = { ...ENRICHMENT_A, ...ENRICHMENT_B };
+const LEVELS: KnowledgeLevel[] = ['grundschule', 'matura', 'uni'];
 
 interface AtlasPlacement {
   x: number;
@@ -85,9 +90,29 @@ const RAW_ORGANS: OrganData[] = [
 
 export const ALL_ORGANS: OrganData[] = RAW_ORGANS.map((organ) => {
   const placement = ORGAN_ATLAS_MAP[organ.id];
-  if (!placement) return organ;
+  const enrich = ALL_ENRICHMENTS[organ.id];
+  const enrichedLevels = enrich
+    ? (Object.fromEntries(
+        LEVELS.map((lvl) => {
+          const base = organ.levels[lvl];
+          const extra = enrich.extraProcesses?.[lvl] ?? [];
+          return [
+            lvl,
+            {
+              ...base,
+              structureDetail: base.structureDetail ?? enrich.structureDetail[lvl],
+              clinicalContext: base.clinicalContext ?? enrich.clinicalContext[lvl],
+              keyProcesses: [...base.keyProcesses, ...extra]
+            }
+          ];
+        })
+      ) as OrganData['levels'])
+    : organ.levels;
+
+  if (!placement) return { ...organ, levels: enrichedLevels };
   return {
     ...organ,
+    levels: enrichedLevels,
     hotspot: { x: placement.x, y: placement.y },
     pos3d: placement.pos3d,
     plateId: placement.plateId,

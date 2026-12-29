@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import type { KnowledgeLevel } from '../../types/anatomy';
+import { SimContextBox, useSimClock } from './SimHelpers';
 
 interface Props {
   level: KnowledgeLevel;
@@ -320,6 +321,7 @@ export const DigestionAnimation: React.FC<Props> = ({ level, organId }) => {
 
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(true);
+  const { time: autoTime, setTime: setAutoTime } = useSimClock(auto && viewMode === 'overview', 1, 1 / 2.4);
 
   useEffect(() => {
     const next = resolveOrganFlowKey(organId);
@@ -333,11 +335,11 @@ export const DigestionAnimation: React.FC<Props> = ({ level, organId }) => {
 
   useEffect(() => {
     if (!auto || viewMode !== 'overview') return;
-    const timer = window.setInterval(() => {
-      setIndex((i) => (i + 1) % STATIONS.length);
-    }, 2400);
-    return () => window.clearInterval(timer);
-  }, [auto, viewMode]);
+    const nextIdx = Math.floor(autoTime) % STATIONS.length;
+    setIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+  }, [autoTime, auto, viewMode]);
+
+  void setAutoTime;
 
   const activeStation = STATIONS[index];
   const organFlow = ORGAN_FLOWS[selectedOrganKey] ?? ORGAN_FLOWS.magen;
@@ -545,6 +547,28 @@ export const DigestionAnimation: React.FC<Props> = ({ level, organId }) => {
           </div>
         </>
       )}
+
+      <SimContextBox
+        level={level}
+        accent="#f59e0b"
+        content={{
+          what: {
+            grundschule: 'Vom Mund bis zum Dickdarm wird dein Essen Stück für Stück kleiner gemacht, bis die winzigen Nährstoffe ins Blut passen!',
+            matura: 'Mechanische Zerkleinerung, Peristaltik, Enzyme (Amylase, Pepsin, Lipase) und pH-Wechsel erschließen Kohlenhydrate, Proteine und Fette.',
+            uni: 'Enterisches Nervensystem (Meissner/Auerbach), gastrointestinale Hormone (Gastrin, CCK, Sekretin) und bürstensaumgebundene Transporter sichern die Resorption.'
+          },
+          why: {
+            grundschule: 'Nur winzige Bausteine können durch die Darmwand schlüpfen und dir Energie zum Wachsen und Spielen geben.',
+            matura: 'Jeder Abschnitt übernimmt eine spezialisierte Rolle — von der Keimabwehr durch Magensäure bis zur Wasser-Rückgewinnung im Dickdarm.',
+            uni: 'Störungen der Schleimhautbarriere, Enzymsekretion oder Motilität führen zu Malabsorption, Reflux oder Elektrolytverlusten.'
+          },
+          controls: {
+            grundschule: 'Klicke oben zwischen den Stationen und den einzelnen Schritten hin und her, um die ganze Reise zu verfolgen!',
+            matura: 'Wähle eine Verdauungsstation direkt aus, um ihren exakten Ablauf in Ruhe Schritt für Schritt durchzugehen.',
+            uni: 'Springe über die Nummerntasten gezielt zwischen den Phasen (z. B. orale/pharyngeale/ösophageale Schluckphase oder enzymatischer Abbau).'
+          }
+        }}
+      />
     </div>
   );
 };

@@ -9,7 +9,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
     systemId: 'endokrin',
     region: 'kopf-hals',
     hotspot: { x: 180, y: 63 },
-    animationId: 'endocrine',
+    animationId: 'hormone',
     metrics: [
       { label: 'Größe (Hypophyse)', value: 'ca. erbsengroß' },
       { label: 'Gewicht', value: 'ca. 0,6 g' },
@@ -112,7 +112,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
     systemId: 'endokrin',
     region: 'kopf-hals',
     hotspot: { x: 180, y: 147 },
-    animationId: 'endocrine',
+    animationId: 'hormone',
     metrics: [
       { label: 'Gewicht', value: 'ca. 20 – 25 g' },
       { label: 'Spurenelement', value: 'Jod (unverzichtbar)' },
@@ -215,7 +215,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
     systemId: 'endokrin',
     region: 'bauch-becken',
     hotspot: { x: 156, y: 317 },
-    animationId: 'endocrine',
+    animationId: 'hormone',
     metrics: [
       { label: 'Gewicht', value: 'je ca. 4 – 5 g' },
       { label: 'Zonen', value: 'Rinde (3) & Mark' },
@@ -317,7 +317,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
     systemId: 'immun-lymph',
     region: 'beine-fuesse',
     hotspot: { x: 158, y: 495 },
-    animationId: 'immune',
+    animationId: 'boneJoint',
     metrics: [
       { label: 'Neue Zellen/Sek.', value: '~2 – 3 Millionen!' },
       { label: 'Gesamtgewicht', value: 'ca. 2,5 – 3 kg' },
@@ -831,7 +831,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
     systemId: 'fortpflanzung',
     region: 'bauch-becken',
     hotspot: { x: 194, y: 441 },
-    animationId: 'endocrine',
+    animationId: 'reproCycle',
     metrics: [
       { label: 'Zyklus (Schnitt)', value: 'ca. 28 Tage' },
       { label: 'Schwangerschaft', value: '~40 Wochen' },
@@ -934,7 +934,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
     systemId: 'fortpflanzung',
     region: 'bauch-becken',
     hotspot: { x: 168, y: 454 },
-    animationId: 'endocrine',
+    animationId: 'reproCycle',
     metrics: [
       { label: 'Temperatur', value: 'ca. 34 – 35 °C' },
       { label: 'Reifung', value: 'ca. 64 – 74 Tage' },

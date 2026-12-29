@@ -112,7 +112,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
     systemId: 'herz-kreislauf',
     region: 'bauch-becken',
     hotspot: { x: 173, y: 295 },
-    animationId: 'heart',
+    animationId: 'vessels',
     metrics: [
       { label: 'Größte Arterie', value: 'Aorta (~2,5 cm)' },
       { label: 'Blutdruck', value: '~120/80 mmHg' },
@@ -215,7 +215,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
     systemId: 'herz-kreislauf',
     region: 'beine-fuesse',
     hotspot: { x: 147, y: 515 },
-    animationId: 'heart',
+    animationId: 'vessels',
     metrics: [
       { label: 'Blutanteil', value: 'ca. 65–70 %' },
       { label: 'Druck (V. cava)', value: '2–8 mmHg' },
@@ -318,7 +318,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
     systemId: 'herz-kreislauf',
     region: 'arme-haende',
     hotspot: { x: 298, y: 392 },
-    animationId: 'heart',
+    animationId: 'vessels',
     metrics: [
       { label: 'Blutmenge', value: 'ca. 5–6 Liter' },
       { label: 'Kapillarwand', value: '1 Zellschicht' },

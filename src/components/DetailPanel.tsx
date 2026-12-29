@@ -1,14 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Activity,
   ArrowLeft,
   ArrowRight,
   BookOpen,
   Box,
   Layers,
   Lightbulb,
+  Microscope,
   Network,
   PlayCircle,
   Search,
+  Stethoscope,
   X
 } from 'lucide-react';
 import { ALL_ORGANS, ORGAN_MAP } from '../data/anatomyData';
@@ -33,7 +36,8 @@ interface DetailPanelProps {
   onBackToAtlas?: () => void;
 }
 
-type TabKey = 'explain' | 'plate' | 'explode3d' | 'animation' | 'processes';
+type TabKey = 'explain' | 'media' | 'animation' | 'processes';
+type MediaMode = '3d' | '2d';
 
 const BoneAtlasSection: React.FC<{
   organId: string;
@@ -197,6 +201,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
   onBackToAtlas
 }) => {
   const [tab, setTab] = useState<TabKey>('explain');
+  const [mediaMode, setMediaMode] = useState<MediaMode>('3d');
   const [explodeScope, setExplodeScope] = useState<ExplodedScope>('organ');
 
   const system = SYSTEM_MAP[organ.systemId];
@@ -224,8 +229,13 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
     setExplodeScope('organ');
   }, [organ.id]);
 
+  const openMedia = (mode: MediaMode) => {
+    setMediaMode(mode);
+    setTab('media');
+  };
+
   return (
-    <aside className={`detail-panel ${className}`.trim()} aria-label="Medizinische Detailansicht">
+    <aside className={`detail-panel ${className}`.trim()} aria-label="Medizinisches Kompendium">
       <div className="detail-header">
         {onBackToAtlas && (
           <button
@@ -233,7 +243,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
             className="mobile-back-atlas-btn"
             onClick={onBackToAtlas}
           >
-            <ArrowLeft size={13} /> Zurück zum Atlas
+            <ArrowLeft size={13} /> Zum Begleit-Atlas
           </button>
         )}
         <div className="detail-badges">
@@ -271,8 +281,8 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
         </div>
       </div>
 
-      {/* 5 Compendium Tabs */}
-      <nav className="detail-tabs detail-tabs-5" role="tablist" aria-label="Ansicht wechseln">
+      {/* 4 Clean Compendium Tabs */}
+      <nav className="detail-tabs detail-tabs-4" role="tablist" aria-label="Ansicht wechseln">
         <button
           type="button"
           role="tab"
@@ -280,28 +290,18 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
           className={`tab-btn ${tab === 'explain' ? 'active' : ''}`}
           onClick={() => setTab('explain')}
         >
-          <BookOpen size={13} />
+          <BookOpen size={14} />
           <span>Überblick</span>
         </button>
         <button
           type="button"
           role="tab"
-          aria-selected={tab === 'plate'}
-          className={`tab-btn ${tab === 'plate' ? 'active' : ''}`}
-          onClick={() => setTab('plate')}
-        >
-          <Layers size={13} />
-          <span>2D-Tafel</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'explode3d'}
-          className={`tab-btn ${tab === 'explode3d' ? 'active' : ''}`}
-          onClick={() => setTab('explode3d')}
+          aria-selected={tab === 'media'}
+          className={`tab-btn ${tab === 'media' ? 'active' : ''}`}
+          onClick={() => setTab('media')}
         >
           <Box size={14} />
-          <span>3D-Zerlegung</span>
+          <span>3D / 2D</span>
         </button>
         <button
           type="button"
@@ -310,7 +310,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
           className={`tab-btn ${tab === 'animation' ? 'active' : ''}`}
           onClick={() => setTab('animation')}
         >
-          <PlayCircle size={13} />
+          <PlayCircle size={14} />
           <span>Funktion</span>
         </button>
         <button
@@ -320,7 +320,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
           className={`tab-btn ${tab === 'processes' ? 'active' : ''}`}
           onClick={() => setTab('processes')}
         >
-          <Network size={13} />
+          <Network size={14} />
           <span>Abläufe</span>
         </button>
       </nav>
@@ -328,15 +328,47 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
       <div className="detail-body">
         {tab === 'explain' && (
           <>
-            <div className="content-card">
-              <h3>Einzelorgan: {organ.name}</h3>
-              <p>{content.summary}</p>
+            <div className="detail-chapter-grid">
+              <section className="detail-chapter-card">
+                <h3>
+                  <BookOpen size={15} style={{ color: systemColor }} />
+                  Anatomie &amp; Lage
+                </h3>
+                <p>{content.summary}</p>
+              </section>
+
+              <section className="detail-chapter-card">
+                <h3>
+                  <Activity size={15} style={{ color: systemColor }} />
+                  {level === 'grundschule' ? 'Wie es funktioniert' : 'Physiologie & Wirkungsweise'}
+                </h3>
+                <p>{content.howItWorks}</p>
+              </section>
             </div>
 
-            <div className="content-card">
-              <h3>{level === 'grundschule' ? 'Wie es funktioniert' : 'Physiologie & Funktion'}</h3>
-              <p>{content.howItWorks}</p>
-            </div>
+            {(content.structureDetail || content.clinicalContext) && (
+              <div className="detail-chapter-grid">
+                {content.structureDetail && (
+                  <section className="detail-chapter-card structure">
+                    <h3>
+                      <Microscope size={15} style={{ color: 'var(--accent-secondary)' }} />
+                      Feinbau &amp; Struktur
+                    </h3>
+                    <p>{content.structureDetail}</p>
+                  </section>
+                )}
+
+                {content.clinicalContext && (
+                  <section className="detail-chapter-card clinical">
+                    <h3>
+                      <Stethoscope size={15} style={{ color: 'var(--accent-warning)' }} />
+                      Klinischer &amp; Alltagsbezug
+                    </h3>
+                    <p>{content.clinicalContext}</p>
+                  </section>
+                )}
+              </div>
+            )}
 
             <div className="content-card highlight-card" data-level={level}>
               <h3>
@@ -359,7 +391,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
               style={{ borderLeftColor: systemColor }}
             >
               <div className="system-context-head">
-                <span className="scope-label">Gesamtsystem</span>
+                <span className="scope-label">Einbettung im Gesamtsystem</span>
                 <span className="system-context-latin">{system.latinName}</span>
               </div>
               <h3>
@@ -386,11 +418,11 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
             </div>
 
             <div className="quick-nav-grid">
-              <button type="button" className="sim-btn" onClick={() => setTab('plate')}>
-                <Layers size={14} /> 2D-Tafel
+              <button type="button" className="sim-btn primary" onClick={() => openMedia('3d')}>
+                <Box size={14} /> 3D-Modell
               </button>
-              <button type="button" className="sim-btn primary" onClick={() => setTab('explode3d')}>
-                <Box size={14} /> 3D-Zerlegung
+              <button type="button" className="sim-btn" onClick={() => openMedia('2d')}>
+                <Layers size={14} /> 2D-Tafel
               </button>
               <button type="button" className="sim-btn" onClick={() => setTab('animation')}>
                 <PlayCircle size={14} /> Funktion
@@ -399,42 +431,27 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
           </>
         )}
 
-        {tab === 'plate' && (
-          <div className="tab-stack">
-            <div className="scope-bar">
-              <div className="scope-bar-meta">
-                <span className="scope-label">2D-Lehrbuchtafel</span>
-                <strong>{organ.name}</strong>
-              </div>
-              <span className="scope-system-tag">
-                <span className="color-dot" style={{ background: systemColor }} />
-                {system.name}
-              </span>
-            </div>
-
-            <PlateRenderer plateId={plateId} level={level} organId={organ.id} />
-
-            {isSkeletal && (
-              <BoneAtlasSection
-                organId={organ.id}
-                level={level}
-                onSelectOrgan={onSelectOrgan}
-              />
-            )}
-          </div>
-        )}
-
-        {tab === 'explode3d' && (
+        {tab === 'media' && (
           <div className="tab-stack">
             <div className="scope-bar scope-bar-interactive">
-              <div className="scope-bar-meta">
-                <span className="scope-label">Anatomische 3D-Zerlegung</span>
-                <strong>
-                  {explodeScope === 'organ' ? organ.name : system.name}
-                </strong>
+              <div className="media-sub-switch" role="group" aria-label="Darstellung wechseln">
+                <button
+                  type="button"
+                  className={mediaMode === '3d' ? 'active' : ''}
+                  onClick={() => setMediaMode('3d')}
+                >
+                  <Box size={13} /> 3D-Modell
+                </button>
+                <button
+                  type="button"
+                  className={mediaMode === '2d' ? 'active' : ''}
+                  onClick={() => setMediaMode('2d')}
+                >
+                  <Layers size={13} /> 2D-Tafel
+                </button>
               </div>
 
-              {canToggleScope ? (
+              {mediaMode === '3d' && canToggleScope ? (
                 <div className="scope-toggle" role="group" aria-label="Darstellungsumfang wählen">
                   <button
                     type="button"
@@ -452,18 +469,34 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
                   </button>
                 </div>
               ) : (
-                <span className="scope-system-tag">Einzelansicht</span>
+                <span className="scope-system-tag">
+                  <span className="color-dot" style={{ background: systemColor }} />
+                  {mediaMode === '3d' ? organ.name : system.name}
+                </span>
               )}
             </div>
 
-            <Exploded3DViewer
-              plateId={plateId}
-              level={level}
-              organId={organ.id}
-              sex={sex}
-              scope={explodeScope}
-              onScopeChange={setExplodeScope}
-            />
+            {mediaMode === '3d' ? (
+              <Exploded3DViewer
+                plateId={plateId}
+                level={level}
+                organId={organ.id}
+                sex={sex}
+                scope={explodeScope}
+                onScopeChange={setExplodeScope}
+              />
+            ) : (
+              <>
+                <PlateRenderer plateId={plateId} level={level} organId={organ.id} />
+                {isSkeletal && (
+                  <BoneAtlasSection
+                    organId={organ.id}
+                    level={level}
+                    onSelectOrgan={onSelectOrgan}
+                  />
+                )}
+              </>
+            )}
           </div>
         )}
 
@@ -471,7 +504,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
           <div className="tab-stack">
             <div className="scope-bar">
               <div className="scope-bar-meta">
-                <span className="scope-label">Funktions-Simulation</span>
+                <span className="scope-label">Interaktive Physiologie</span>
                 <strong>Fokus: {organ.name}</strong>
               </div>
               <span className="scope-system-tag">
@@ -487,8 +520,8 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
         {tab === 'processes' && (
           <>
             <div>
-              <h3 style={{ margin: '0 0 10px', fontSize: '0.9rem' }}>
-                Abläufe & Netz · {organ.name}
+              <h3 style={{ margin: '0 0 10px', fontSize: '0.92rem' }}>
+                Abläufe &amp; Zusammenspiel · {organ.name}
               </h3>
               <div className="process-timeline">
                 {content.keyProcesses.map((proc, idx) => (
@@ -516,7 +549,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({
             </div>
 
             <div className="content-card">
-              <h3>Vernetzte Organe & Strukturen</h3>
+              <h3>Vernetzte Organe &amp; Strukturen</h3>
               <div className="related-pills">
                 {organ.relatedIds
                   .filter((id) => Boolean(ORGAN_MAP[id]))

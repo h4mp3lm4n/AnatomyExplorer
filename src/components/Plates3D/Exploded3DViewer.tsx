@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { Box, Expand, Eye, Layers, Loader2, Minimize2, RotateCcw } from 'lucide-react';
+import { Box, Expand, Eye, Layers, Loader2, Minimize2, RotateCcw, X } from 'lucide-react';
 import { loadAnatomyGLTF, loadMedicalGLTF } from '../../three/anatomyModelCache';
 import type { BiologicalSex, KnowledgeLevel, PlateId } from '../../types/anatomy';
 import {
@@ -31,7 +31,9 @@ interface PartInfo {
   label: string;
   latin: string;
   color: string;
-  desc: Record<KnowledgeLevel, string>;
+  structure: Record<KnowledgeLevel, string>;
+  func: Record<KnowledgeLevel, string>;
+  clinical: Record<KnowledgeLevel, string>;
 }
 
 interface ExtractedPart {
@@ -39,13 +41,18 @@ interface ExtractedPart {
   label: string;
   latin: string;
   color: string;
-  desc: Record<KnowledgeLevel, string>;
+  structure: Record<KnowledgeLevel, string>;
+  func: Record<KnowledgeLevel, string>;
+  clinical: Record<KnowledgeLevel, string>;
   group: THREE.Group;
   center: THREE.Vector3;
-  halfSize: THREE.Vector3;
-  explicitDir?: [number, number, number];
-  explicitScale?: number;
+  axialRole?: 'axial' | 'radial';
+  axialOrder?: number;
 }
+
+const MUTED_SLATE = new THREE.Color('#64748b');
+const HIGHLIGHT_GLOW = new THREE.Color('#38bdf8');
+const HOVER_GLOW = new THREE.Color('#fbbf24');
 
 function matchesRule(name: string, matcher: string[] | RegExp): boolean {
   if (Array.isArray(matcher)) {
@@ -90,7 +97,7 @@ function createMedicalScanMaterial(
   });
 }
 
-/** Deterministic golden-angle unit vector on the sphere for centered cores */
+/** Deterministic golden-angle outward unit vector on the sphere for centered cores */
 function goldenSphereDir(index: number, total: number): THREE.Vector3 {
   const n = Math.max(1, total);
   const y = 1 - ((index + 0.5) / n) * 2;
@@ -100,125 +107,128 @@ function goldenSphereDir(index: number, total: number): THREE.Vector3 {
 }
 
 /**
- * Computes collision-free, angularly distinct 3D explosion trajectories in normalized
- * scene space (`normScale` applied), then converts back to `asmRoot` local space.
- * Runs a 16-iteration pairwise 3D clearance & angular-separation solver so NO two
- * exploded components collide, cross awkwardly, or share overlapping guide lines.
+ * Computes clean, symmetric, uniform outward explosion trajectories from ONE common
+ * geometric center `C`:
+ * - Standard organs & systems: radial vector `v_i = P_i - C`, normalized (with deterministic
+ *   golden-angle fallback only when `|v_i|` is tiny), gentle angular-only separation keeping
+ *   each part strictly in its natural outward quadrant (`dot >= 0.78`), and uniform radial
+ *   travel distance `uniformDist * clamp(0.85 + 0.30 * normR, 0.75, 1.15)`.
+ * - Strictly stacked planar/optical models (`eye` Z-axis, `skin` Y-axis): smooth centered
+ *   axial staging around `C` for stack slabs + uniform radial fan-out for muscles/appendages.
  */
-function solveExplosionOffsets(
+function solveUniformCenterOffsets(
   parts: ExtractedPart[],
-  assemblyCenter: THREE.Vector3,
+  commonCenter: THREE.Vector3,
   normScale: number,
-  axis: 'radial' | 'z-axis' | 'x-axis' | 'y-axis'
+  explodeAxis: 'radial' | 'z-axis' | 'y-axis'
 ): THREE.Vector3[] {
   const n = parts.length;
-  const baseShift = n > 12 ? 0.44 : n > 7 ? 0.48 : 0.52;
+  const uniformDist = n > 12 ? 0.44 : n > 7 ? 0.48 : 0.52;
 
-  // Normalized assembled centers & effective half-radii (in world units after normScale)
-  const normCenters = parts.map((p) => p.center.clone().sub(assemblyCenter).multiplyScalar(normScale));
-  const radii = parts.map((p) => {
-    const hs = p.halfSize.clone().multiplyScalar(normScale);
-    return THREE.MathUtils.clamp(hs.length() * 0.44, 0.075, 0.30);
-  });
+  // Normalized radial vectors from the ONE common center C
+  const radialVecs = parts.map((p) =>
+    p.center.clone().sub(commonCenter).multiplyScalar(normScale)
+  );
+  const radialLens = radialVecs.map((v) => v.length());
+  const maxR = Math.max(0.08, ...radialLens);
 
-  // 1. Seed initial normalized world offsets (explicit anatomical trajectories OR clean deterministic radial)
-  const offsets: THREE.Vector3[] = parts.map((p, idx) => {
-    if (p.explicitDir) {
-      const d = new THREE.Vector3(...p.explicitDir);
-      if (d.lengthSq() > 0.0001) {
-        d.normalize();
-        const scale = p.explicitScale ?? 1.0;
-        return d.multiplyScalar(baseShift * scale);
-      }
+  // Check if strictly planar/optical axial staging applies (eye Z-optics or skin Y-layers)
+  const isStrictAxial = explodeAxis === 'z-axis' || explodeAxis === 'y-axis';
+  const axialParts = parts.filter((p) => p.axialRole === 'axial');
+  const maxAxialOrder = Math.max(
+    1,
+    ...axialParts.map((p) => Math.abs(p.axialOrder ?? 0))
+  );
+
+  // 1. Seed unit directions from the single common center C
+  const origDirs: THREE.Vector3[] = [];
+  const dirs: THREE.Vector3[] = [];
+  const isAxialFlags: boolean[] = [];
+
+  parts.forEach((p, idx) => {
+    if (isStrictAxial && p.axialRole === 'axial') {
+      const order = p.axialOrder ?? 0;
+      const sign = order >= 0 ? 1 : -1;
+      const d =
+        explodeAxis === 'z-axis'
+          ? new THREE.Vector3(0, 0, sign)
+          : new THREE.Vector3(0, sign, 0);
+      origDirs.push(d.clone());
+      dirs.push(d);
+      isAxialFlags.push(true);
+      return;
     }
 
-    const lc = normCenters[idx];
-    let dir: THREE.Vector3;
-    if (lc.length() > 0.055) {
-      dir = lc.clone().normalize();
+    const v = radialVecs[idx];
+    let d: THREE.Vector3;
+    if (radialLens[idx] > 0.045) {
+      d = v.clone().normalize();
     } else {
-      // Near-center core: deterministic golden-angle outward vector (never random/inward!)
-      dir = goldenSphereDir(idx, n);
+      d = goldenSphereDir(idx, n);
     }
 
-    // Subtle axis weighting if requested without explicit trajectories
-    if (axis === 'x-axis') dir.x *= 1.45;
-    else if (axis === 'y-axis') dir.y *= 1.45;
-    else if (axis === 'z-axis') dir.z *= 1.45;
-    dir.normalize();
+    // For radial appendages around an axial stack (e.g. eye muscles or skin glands), project cleanly outward
+    if (isStrictAxial && p.axialRole === 'radial') {
+      if (explodeAxis === 'z-axis') d.z *= 0.28;
+      if (explodeAxis === 'y-axis') d.y *= 0.35;
+      if (d.lengthSq() < 0.01) d.copy(goldenSphereDir(idx, n));
+      d.normalize();
+    }
 
-    return dir.multiplyScalar(baseShift * (p.explicitScale ?? 1.0));
+    origDirs.push(d.clone());
+    dirs.push(d);
+    isAxialFlags.push(false);
   });
 
-  // 2. Iterative 3D pairwise bounding-clearance & angular-separation solver (16 passes)
-  const minGap = 0.095;
-  const hasExplicitAxisStaging = parts.some((p) => Boolean(p.explicitDir));
-  const tmpDiff = new THREE.Vector3();
-  const dirA = new THREE.Vector3();
-  const dirB = new THREE.Vector3();
-  const ortho = new THREE.Vector3();
-
-  for (let iter = 0; iter < 16; iter++) {
+  // 2. Gentle angular-only separation pass on radial parts so adjacent rays don't coincide,
+  //    while strictly preserving each part's natural outward quadrant (dot(dir, origDir) >= 0.78)
+  const sepVec = new THREE.Vector3();
+  const minDot = 0.90; // ~25.8° minimum cone separation between radial rays
+  for (let iter = 0; iter < 12; iter++) {
     for (let i = 0; i < n; i++) {
+      if (isAxialFlags[i]) continue;
       for (let j = i + 1; j < n; j++) {
-        const pi = normCenters[i].clone().add(offsets[i]);
-        const pj = normCenters[j].clone().add(offsets[j]);
-        tmpDiff.subVectors(pj, pi);
-        const dist = tmpDiff.length();
-        const desired = (radii[i] + radii[j]) * 0.66 + minGap;
-
-        // A) 3D Bounding-sphere clearance push
-        if (dist < desired) {
-          if (dist < 0.001) {
-            tmpDiff.copy(goldenSphereDir(i + j * 3, n * 2));
-          } else {
-            tmpDiff.divideScalar(dist);
+        if (isAxialFlags[j]) continue;
+        const dot = dirs[i].dot(dirs[j]);
+        if (dot > minDot) {
+          sepVec.subVectors(dirs[j], dirs[i]);
+          if (sepVec.lengthSq() < 0.0001) {
+            sepVec.crossVectors(dirs[i], new THREE.Vector3(0, 1, 0));
+            if (sepVec.lengthSq() < 0.0001) sepVec.set(1, 0, 0);
           }
-          const overlap = desired - dist;
-          // Explicit linear optical/ear/skin stacks use gentler orthogonal push to keep staging legible
-          const explicitBoth = Boolean(parts[i].explicitDir && parts[j].explicitDir);
-          const stiffness = explicitBoth ? 0.24 : 0.42;
-          const push = overlap * stiffness;
-          offsets[i].addScaledVector(tmpDiff, -push);
-          offsets[j].addScaledVector(tmpDiff, push);
-        }
+          sepVec.normalize();
+          const nudge = (dot - minDot) * 0.45;
+          dirs[i].addScaledVector(sepVec, -nudge).normalize();
+          dirs[j].addScaledVector(sepVec, nudge).normalize();
 
-        // B) Trajectory angular separation (prevent two non-staged lines from overlapping identically)
-        const lenA = offsets[i].length();
-        const lenB = offsets[j].length();
-        if (lenA > 0.05 && lenB > 0.05) {
-          dirA.copy(offsets[i]).divideScalar(lenA);
-          dirB.copy(offsets[j]).divideScalar(lenB);
-          const dot = dirA.dot(dirB);
-          // Allow deliberate collinear optical/layer staging when distances are clearly stepped (>= 0.16 apart)
-          if (dot > 0.94 && Math.abs(lenA - lenB) < 0.16) {
-            ortho.crossVectors(dirA, new THREE.Vector3(0, 1, 0));
-            if (ortho.lengthSq() < 0.01) ortho.crossVectors(dirA, new THREE.Vector3(1, 0, 0));
-            ortho.normalize();
-            const nudge = 0.032;
-            offsets[i].addScaledVector(ortho, -nudge);
-            offsets[j].addScaledVector(ortho, nudge);
+          // Clamp strictly to original outward quadrant (never twist across common center C!)
+          if (dirs[i].dot(origDirs[i]) < 0.78) {
+            dirs[i].lerp(origDirs[i], 0.5).normalize();
+          }
+          if (dirs[j].dot(origDirs[j]) < 0.78) {
+            dirs[j].lerp(origDirs[j], 0.5).normalize();
           }
         }
-      }
-    }
-
-    // Re-clamp lengths cleanly so exploded parts stand apart yet stay comfortably inside the viewport
-    const maxAllowed = hasExplicitAxisStaging ? 0.86 : 0.68;
-    const minAllowed = 0.14;
-    for (let i = 0; i < n; i++) {
-      const len = offsets[i].length();
-      if (len > maxAllowed) {
-        offsets[i].multiplyScalar(maxAllowed / len);
-      } else if (len < minAllowed && len > 0.0001) {
-        offsets[i].multiplyScalar(minAllowed / len);
       }
     }
   }
 
-  // Convert normalized world offsets back into `asmRoot` local space
+  // 3. Assign uniform, harmonious travel distances around C
   const safeNorm = Math.max(0.0001, normScale);
-  return offsets.map((o) => o.divideScalar(safeNorm));
+  return parts.map((p, idx) => {
+    if (isAxialFlags[idx]) {
+      const order = Math.abs(p.axialOrder ?? 0);
+      const frac = order / maxAxialOrder; // 0..1 symmetrically around center C
+      const axialMax = explodeAxis === 'z-axis' ? 0.68 : 0.58;
+      const dist = Math.max(0.08, frac * axialMax);
+      return dirs[idx].clone().multiplyScalar(dist / safeNorm);
+    }
+
+    const normalizedRadius = THREE.MathUtils.clamp(radialLens[idx] / maxR, 0, 1);
+    const factor = THREE.MathUtils.clamp(0.85 + 0.30 * normalizedRadius, 0.75, 1.15);
+    const dist = uniformDist * factor;
+    return dirs[idx].clone().multiplyScalar(dist / safeNorm);
+  });
 }
 
 export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
@@ -252,8 +262,9 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
     [plateId, organId, effectiveScope]
   );
 
+  // DEFAULT STATE = ASSEMBLED (0%) & intact vivid view (no pre-dimmed parts!)
   const [parts, setParts] = useState<PartInfo[]>([]);
-  const [explode, setExplode] = useState<number>(0.50);
+  const [explode, setExplode] = useState<number>(0);
   const [selectedPartId, setSelectedPartId] = useState<string>('');
   const [soloMode, setSoloMode] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
@@ -263,7 +274,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const defaultCamPosRef = useRef<THREE.Vector3>(new THREE.Vector3(1.0, 0.35, 2.35));
-  const lastCamExplodeRef = useRef<number>(0.50);
+  const lastCamExplodeRef = useRef<number>(0);
   const hoveredPartIdRef = useRef<string>('');
   const partsObjRef = useRef<
     {
@@ -286,6 +297,16 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
   const soloRef = useRef(soloMode);
   soloRef.current = soloMode;
 
+  // Reset back to cleanly assembled (0%) whenever organ/plate/scope changes
+  useEffect(() => {
+    cancelAnimationFrame(animRef.current);
+    setExplode(0);
+    explodeRef.current = 0;
+    lastCamExplodeRef.current = 0;
+    setSelectedPartId('');
+    setSoloMode(false);
+  }, [plateId, organId, effectiveScope]);
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -299,7 +320,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
     }
 
     const initW = container.clientWidth || 380;
-    const initH = 316;
+    const initH = container.clientHeight || 360;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(initW, initH);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -363,19 +384,21 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
               if (!matches) return;
               found = true;
 
-              // CRITICAL: Decompose world matrix instead of mutating quantized Int16Array geometry!
               const mat = createMedicalScanMaterial(rk.color, {
                 roughness: rk.roughness ?? 0.44,
                 clearcoat: rk.clearcoat ?? 0.2
               });
               disposableMats.push(mat);
 
+              // CRITICAL: Decompose world matrix instead of mutating quantized Int16Array geometry!
               const mesh = new THREE.Mesh(node.geometry, mat);
               node.matrixWorld.decompose(mesh.position, mesh.quaternion, mesh.scale);
               mesh.updateMatrixWorld(true);
               mesh.userData.partId = rk.key;
+              mesh.userData.origColor = mat.color.clone();
               mesh.userData.origOpacity = mat.opacity;
               mesh.userData.origTransparent = mat.transparent;
+              mesh.userData.origDepthWrite = mat.depthWrite;
               group.add(mesh);
             });
 
@@ -394,12 +417,11 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
                   label: meta.label,
                   latin: meta.latin,
                   color: rk.color,
-                  desc: meta.desc,
+                  structure: meta.structure,
+                  func: meta.func,
+                  clinical: meta.clinical,
                   group,
-                  center: b.getCenter(new THREE.Vector3()),
-                  halfSize: b.getSize(new THREE.Vector3()).multiplyScalar(0.5),
-                  explicitDir: rk.explodeDir,
-                  explicitScale: rk.explodeScale
+                  center: b.getCenter(new THREE.Vector3())
                 });
               }
             }
@@ -475,7 +497,6 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
               });
               disposableMats.push(mat);
 
-              // CRITICAL: Decompose world matrix onto fresh Mesh; NEVER mutate quantized Int16Array!
               const cloneMesh = new THREE.Mesh(srcMesh.geometry, mat);
               srcMesh.matrixWorld.decompose(
                 cloneMesh.position,
@@ -484,8 +505,10 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
               );
               cloneMesh.updateMatrixWorld(true);
               cloneMesh.userData.partId = bucketId;
+              cloneMesh.userData.origColor = mat.color.clone();
               cloneMesh.userData.origOpacity = mat.opacity;
               cloneMesh.userData.origTransparent = mat.transparent;
+              cloneMesh.userData.origDepthWrite = mat.depthWrite;
               group.add(cloneMesh);
             });
 
@@ -493,18 +516,18 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
             const b = new THREE.Box3().setFromObject(group);
             if (!b.isEmpty()) {
               totalBox.union(b);
-              const trajHint = spec.partTrajectories?.[bucketId];
               extracted.push({
                 id: bucketId,
                 label: meta.label,
                 latin: meta.latin,
                 color: finalColor,
-                desc: meta.desc,
+                structure: meta.structure,
+                func: meta.func,
+                clinical: meta.clinical,
                 group,
                 center: b.getCenter(new THREE.Vector3()),
-                halfSize: b.getSize(new THREE.Vector3()).multiplyScalar(0.5),
-                explicitDir: bucket.rule?.explodeDir ?? trajHint?.dir,
-                explicitScale: bucket.rule?.explodeScale ?? trajHint?.scale
+                axialRole: bucket.rule?.axialRole,
+                axialOrder: bucket.rule?.axialOrder
               });
             }
           });
@@ -518,26 +541,26 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
           return;
         }
 
-        // Normalize and center the entire scanned organ cleanly at (0, 0, 0)
-        const assemblyCenter = totalBox.getCenter(new THREE.Vector3());
+        // Normalize and center the entire scanned organ cleanly around ONE common geometric center C
+        const commonCenter = totalBox.getCenter(new THREE.Vector3());
         const size = totalBox.getSize(new THREE.Vector3());
         const maxDim = Math.max(0.01, size.x, size.y, size.z);
-        const normScale = 1.16 / maxDim;
+        const normScale = 1.24 / maxDim;
 
         const asmRoot = new THREE.Group();
         asmRoot.scale.setScalar(normScale);
-        asmRoot.position.copy(assemblyCenter).multiplyScalar(-normScale);
+        asmRoot.position.copy(commonCenter).multiplyScalar(-normScale);
         scene.add(asmRoot);
 
-        // Run 16-iteration 3D anti-overlap & angular-separation trajectory solver
-        const solvedOffsets = solveExplosionOffsets(
+        // Compute uniform, harmonious outward trajectories from the single common center C
+        const solvedOffsets = solveUniformCenterOffsets(
           extracted,
-          assemblyCenter,
+          commonCenter,
           normScale,
           spec.explodeAxis ?? 'radial'
         );
 
-        const dotGeo = new THREE.SphereGeometry(0.015 / normScale, 10, 8);
+        const dotGeo = new THREE.SphereGeometry(0.014 / normScale, 10, 8);
         disposableGeos.push(dotGeo);
 
         const entries: typeof partsObjRef.current = [];
@@ -548,8 +571,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
           ex.group.position.copy(offset).multiplyScalar(explodeRef.current);
           asmRoot.add(ex.group);
 
-          // Color-tinted trajectory guide line (70% part anatomical color + 30% soft white)
-          const tintColor = new THREE.Color(ex.color).lerp(new THREE.Color('#f1f5f9'), 0.30);
+          const tintColor = new THREE.Color(ex.color).lerp(new THREE.Color('#f1f5f9'), 0.28);
           const lineGeo = new THREE.BufferGeometry().setFromPoints([
             ex.center.clone(),
             ex.center.clone().addScaledVector(offset, explodeRef.current)
@@ -560,18 +582,17 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
             dashSize: 0.036 / normScale,
             gapSize: 0.024 / normScale,
             transparent: true,
-            opacity: 0.48
+            opacity: 0.45
           });
           disposableMats.push(lineMat);
           const line = new THREE.Line(lineGeo, lineMat);
           line.computeLineDistances();
           asmRoot.add(line);
 
-          // Small origin marker dot at the assembled centroid so movement paths are immediately legible
           const dotMat = new THREE.MeshBasicMaterial({
             color: tintColor,
             transparent: true,
-            opacity: 0.65
+            opacity: 0.62
           });
           disposableMats.push(dotMat);
           const dot = new THREE.Mesh(dotGeo, dotMat);
@@ -593,16 +614,18 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
             label: ex.label,
             latin: ex.latin,
             color: ex.color,
-            desc: ex.desc
+            structure: ex.structure,
+            func: ex.func,
+            clinical: ex.clinical
           });
         });
 
-        // Auto-frame camera cleanly to the normalized bounding sphere at current explode state
+        // Frame camera generously around the intact assembled (0%) bounding sphere
         asmRoot.updateMatrixWorld(true);
         const framedBox = new THREE.Box3().setFromObject(asmRoot);
         const sphere = framedBox.getBoundingSphere(new THREE.Sphere());
         const fovRad = THREE.MathUtils.degToRad(camera.fov);
-        const fitDist = Math.max(1.55, Math.min(4.2, (sphere.radius / Math.sin(fovRad / 2)) * 1.22));
+        const fitDist = Math.max(1.55, Math.min(3.8, (sphere.radius / Math.sin(fovRad / 2)) * 1.24));
         const camDir = new THREE.Vector3(...spec.cameraDir).normalize();
         const camPos = camDir.multiplyScalar(fitDist);
         camera.position.copy(camPos);
@@ -613,8 +636,6 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
 
         partsObjRef.current = entries;
         setParts(infos);
-        setSelectedPartId(infos[0]?.id ?? '');
-        setSoloMode(false);
         setLoading(false);
       } catch {
         if (!cancelled) {
@@ -626,7 +647,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
 
     loadScene();
 
-    // Raycast click & subtle hover feedback for trajectory brightening
+    // Raycast click & hover detection
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let dx = 0;
@@ -653,7 +674,10 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
         partsObjRef.current.map((en) => en.obj),
         true
       );
-      const hitId = hits.length > 0 && hits[0].object.userData?.partId ? (hits[0].object.userData.partId as string) : '';
+      const hitId =
+        hits.length > 0 && hits[0].object.userData?.partId
+          ? (hits[0].object.userData.partId as string)
+          : '';
       hoveredPartIdRef.current = hitId;
       renderer.domElement.style.cursor = hitId ? 'pointer' : 'grab';
     };
@@ -675,7 +699,8 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
         true
       );
       if (hits.length > 0 && hits[0].object.userData?.partId) {
-        setSelectedPartId(hits[0].object.userData.partId as string);
+        const hitId = hits[0].object.userData.partId as string;
+        setSelectedPartId((prev) => (prev === hitId ? '' : hitId));
       }
     };
     renderer.domElement.addEventListener('pointerdown', onDown);
@@ -686,7 +711,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
     const ro = new ResizeObserver(() => {
       if (!container) return;
       const w = container.clientWidth || 380;
-      const h = container.clientHeight || 316;
+      const h = container.clientHeight || 360;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -694,18 +719,21 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
     ro.observe(container);
 
     const camOffsetVec = new THREE.Vector3();
+    const tmpColor = new THREE.Color();
     let raf = 0;
-    const render = () => {
+    const render = (now: number) => {
       raf = requestAnimationFrame(render);
       const ex = explodeRef.current;
       const sel = selectedRef.current;
       const hov = hoveredPartIdRef.current;
       const solo = soloRef.current;
+      const hasSelection = sel !== '';
+      const pulse = 0.72 + 0.23 * (0.5 + 0.5 * Math.sin(now * 0.0045)); // 0.72..0.95 luminous pulse
 
-      // Smooth proportional camera pull-back along user's current orbit ray (never fights user orbit!)
+      // Proportional camera pull-back along user's current orbit ray when exploding (never fights orbit!)
       if (Math.abs(ex - lastCamExplodeRef.current) > 0.0005 && partsObjRef.current.length > 0) {
-        const prevScale = 1 + lastCamExplodeRef.current * 0.32;
-        const nextScale = 1 + ex * 0.32;
+        const prevScale = 1 + lastCamExplodeRef.current * 0.36;
+        const nextScale = 1 + ex * 0.36;
         const ratio = nextScale / prevScale;
         camOffsetVec.subVectors(camera.position, controls.target);
         const curLen = camOffsetVec.length();
@@ -718,12 +746,12 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
       }
 
       partsObjRef.current.forEach((en) => {
-        // Strictly linear motion along each part's straight trajectory vector
+        // Strictly linear uniform outward motion from common center C
         en.obj.position.copy(en.offset).multiplyScalar(ex);
 
-        const isSel = en.id === sel;
-        const isHighlighted = isSel || en.id === hov;
-        const showGuide = ex > 0.03 && (!solo || isSel);
+        const isSel = hasSelection && en.id === sel;
+        const isHov = en.id === hov;
+        const showGuide = ex > 0.03 && (!solo || isSel || !hasSelection);
 
         en.line.visible = showGuide;
         en.dot.visible = showGuide;
@@ -739,24 +767,55 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
           );
           lp.needsUpdate = true;
           en.line.computeLineDistances();
-          en.lineMat.opacity = isHighlighted ? 0.95 : 0.48;
-          en.dotMat.opacity = isHighlighted ? 0.98 : 0.62;
+          en.lineMat.opacity = isSel ? 1.0 : isHov ? 0.85 : hasSelection ? 0.16 : 0.48;
+          en.dotMat.opacity = isSel ? 1.0 : isHov ? 0.92 : hasSelection ? 0.2 : 0.62;
         }
 
         en.obj.traverse((child) => {
           if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial) {
-            if (solo) {
-              child.material.wireframe = !isSel;
-              child.material.transparent = !isSel || Boolean(child.userData.origTransparent);
-              child.material.opacity = isSel ? (child.userData.origOpacity as number) : 0.07;
+            const origColor = child.userData.origColor as THREE.Color | undefined;
+            const origOpacity = (child.userData.origOpacity as number) ?? 1;
+            const origTransparent = Boolean(child.userData.origTransparent);
+            const origDepthWrite =
+              child.userData.origDepthWrite !== undefined ? Boolean(child.userData.origDepthWrite) : !origTransparent;
+
+            if (hasSelection) {
+              if (isSel) {
+                // UNMISTAKABLE LUMINOUS SELECTION HIGHLIGHT
+                if (origColor) child.material.color.copy(origColor);
+                child.material.wireframe = false;
+                child.material.transparent = origTransparent;
+                child.material.opacity = origTransparent ? Math.max(0.78, origOpacity) : 1.0;
+                child.material.depthWrite = origDepthWrite;
+                child.material.emissive.copy(HIGHLIGHT_GLOW);
+                child.material.emissiveIntensity = pulse;
+              } else {
+                // DRAMATIC DIMMING + SUBTLE DESATURATION OF NON-SELECTED PARTS
+                if (origColor) {
+                  tmpColor.copy(origColor).lerp(MUTED_SLATE, 0.55);
+                  child.material.color.copy(tmpColor);
+                }
+                child.material.wireframe = solo;
+                child.material.transparent = true;
+                child.material.opacity = solo ? 0.06 : 0.22;
+                child.material.depthWrite = false;
+                child.material.emissive.setHex(0x000000);
+                child.material.emissiveIntensity = 0;
+              }
             } else {
+              // No active selection: intact vivid anatomical view
+              if (origColor) child.material.color.copy(origColor);
               child.material.wireframe = false;
-              child.material.transparent = Boolean(child.userData.origTransparent);
-              child.material.opacity = child.userData.origOpacity as number;
-            }
-            if ('emissive' in child.material) {
-              child.material.emissive.setHex(isSel ? 0x453400 : en.id === hov ? 0x261d00 : 0x000000);
-              child.material.emissiveIntensity = isSel ? 0.42 : en.id === hov ? 0.22 : 0;
+              child.material.transparent = origTransparent;
+              child.material.opacity = origOpacity;
+              child.material.depthWrite = origDepthWrite;
+              if (isHov) {
+                child.material.emissive.copy(HOVER_GLOW);
+                child.material.emissiveIntensity = 0.28;
+              } else {
+                child.material.emissive.setHex(0x000000);
+                child.material.emissiveIntensity = 0;
+              }
             }
           }
         });
@@ -789,7 +848,6 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
     const duration = 560;
     const tick = (now: number) => {
       const p = Math.max(0, Math.min(1, (now - t0) / duration));
-      // Smooth easeInOutCubic for natural, non-snappy mechanical feel
       const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       setExplode(start + (target - start) * e);
       if (p < 1) animRef.current = requestAnimationFrame(tick);
@@ -799,7 +857,7 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
 
   const resetCamera = () => {
     if (!cameraRef.current || !controlsRef.current) return;
-    const scaleRatio = (1 + explodeRef.current * 0.32) / (1 + 0.50 * 0.32);
+    const scaleRatio = 1 + explodeRef.current * 0.36;
     cameraRef.current.position.copy(defaultCamPosRef.current).multiplyScalar(scaleRatio);
     lastCamExplodeRef.current = explodeRef.current;
     controlsRef.current.target.set(0, 0, 0);
@@ -808,59 +866,155 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
 
   useEffect(() => () => cancelAnimationFrame(animRef.current), []);
 
-  const activePart = parts.find((p) => p.id === selectedPartId) ?? parts[0];
+  const activePart = selectedPartId ? parts.find((p) => p.id === selectedPartId) : undefined;
 
   return (
     <div className="sim-card plate-card">
-      <div className="sim-header">
+      <div className="sim-header" style={{ marginBottom: 4 }}>
         <div>
           <h4>{spec.title}</h4>
           <span>{spec.subtitle[level]}</span>
         </div>
-        <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-          <button
-            type="button"
-            className="sim-btn"
-            title="Ansicht zurücksetzen"
-            aria-label="Ansicht zurücksetzen"
-            onClick={resetCamera}
-            style={{ padding: '6px 8px' }}
-          >
-            <RotateCcw size={13} />
-          </button>
-          <button
-            type="button"
-            className="sim-btn primary"
-            onClick={() => animateExplode(explode > 0.5 ? 0 : 1)}
-          >
-            {explode > 0.5 ? <Minimize2 size={14} /> : <Expand size={14} />}
-            {explode > 0.5 ? 'Zusammensetzen' : 'Zerlegen'}
-          </button>
-        </div>
       </div>
 
-      {/* Render internal scope toggle only when parent DetailPanel does not control scope */}
-      {controlledScope === undefined && canToggleScope && (
-        <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
-          <button
-            type="button"
-            className={`sim-btn ${effectiveScope === 'organ' ? 'primary' : ''}`}
-            onClick={() => handleScopeSelect('organ')}
-          >
-            <Box size={13} /> Einzelorgan
-          </button>
-          <button
-            type="button"
-            className={`sim-btn ${effectiveScope === 'system' ? 'primary' : ''}`}
-            onClick={() => handleScopeSelect('system')}
-          >
-            <Layers size={13} /> Gesamtsystem
-          </button>
-        </div>
-      )}
-
-      <div className="sim-stage plate-stage" style={{ height: 316, padding: 0, position: 'relative' }}>
+      {/* Tall unobstructed 3D viewport with sleek translucent glass overlay controls inside! */}
+      <div
+        className="sim-stage plate-stage"
+        style={{
+          height: 'clamp(290px, 46vh, 360px)',
+          padding: 0,
+          position: 'relative',
+          overflow: 'hidden'
+        }}
+      >
         <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+
+        {/* Top floating glass overlay bar */}
+        <div className="canvas-overlay-top">
+          <div className="canvas-overlay-cluster">
+            {controlledScope === undefined && canToggleScope && (
+              <>
+                <button
+                  type="button"
+                  className={`canvas-icon-btn ${effectiveScope === 'organ' ? 'active' : ''}`}
+                  onClick={() => handleScopeSelect('organ')}
+                  title="Einzelorgan-Ansicht"
+                >
+                  <Box size={13} />
+                  <span>Einzelorgan</span>
+                </button>
+                <button
+                  type="button"
+                  className={`canvas-icon-btn ${effectiveScope === 'system' ? 'active' : ''}`}
+                  onClick={() => handleScopeSelect('system')}
+                  title="Gesamtsystem-Ansicht"
+                >
+                  <Layers size={13} />
+                  <span>System</span>
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="canvas-overlay-cluster">
+            <button
+              type="button"
+              className={`canvas-icon-btn ${explode > 0.5 ? 'active' : ''}`}
+              onClick={() => animateExplode(explode > 0.5 ? 0 : 1)}
+              title={explode > 0.5 ? 'Modell zusammensetzen' : 'Modell gleichmäßig zerlegen'}
+            >
+              {explode > 0.5 ? <Minimize2 size={14} /> : <Expand size={14} />}
+              <span>{explode > 0.5 ? 'Zusammen' : 'Zerlegen'}</span>
+            </button>
+            <button
+              type="button"
+              className={`canvas-icon-btn icon-square ${soloMode ? 'active' : ''}`}
+              onClick={() => {
+                if (!selectedPartId && parts[0]) {
+                  setSelectedPartId(parts[0].id);
+                }
+                setSoloMode((v) => !v);
+              }}
+              title={soloMode ? 'Alle Teile sichtbar machen' : 'Gewähltes Teil isolieren'}
+              aria-label={soloMode ? 'Alle Teile zeigen' : 'Teil isolieren'}
+            >
+              {soloMode ? <Layers size={15} /> : <Eye size={15} />}
+            </button>
+            {selectedPartId && (
+              <button
+                type="button"
+                className="canvas-icon-btn icon-square"
+                onClick={() => {
+                  setSelectedPartId('');
+                  setSoloMode(false);
+                }}
+                title="Auswahl aufheben"
+                aria-label="Auswahl aufheben"
+              >
+                <X size={15} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="canvas-icon-btn icon-square"
+              onClick={resetCamera}
+              title="Ansicht zurücksetzen"
+              aria-label="Ansicht zurücksetzen"
+            >
+              <RotateCcw size={14} />
+            </button>
+          </div>
+        </div>
+
+        {/* Bottom floating translucent glass slider bar */}
+        <div className="canvas-overlay-bottom" style={{ zIndex: 25 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              flex: 1,
+              minWidth: 165
+            }}
+          >
+            <span style={{ fontSize: '0.72rem', fontWeight: 600, whiteSpace: 'nowrap' }}>
+              Zerlegung
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(explode * 100)}
+              onChange={(e) => {
+                cancelAnimationFrame(animRef.current);
+                setExplode(Number(e.target.value) / 100);
+              }}
+              aria-label="3D-Zerlegungsgrad"
+              style={{ flex: 1, accentColor: 'var(--accent-primary)', margin: 0 }}
+            />
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                minWidth: 34,
+                textAlign: 'right'
+              }}
+            >
+              {Math.round(explode * 100)}%
+            </span>
+          </div>
+          <span
+            style={{
+              fontSize: '0.65rem',
+              color: 'var(--text-muted)',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {spec.attribution}
+          </span>
+        </div>
+
         {loading && (
           <div className="model-loading-overlay">
             <Loader2 size={20} className="spin-icon" />
@@ -872,78 +1026,163 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
             <span>{loadError}</span>
           </div>
         )}
-        <div className="hint-badge-3d" style={{ bottom: 6, fontSize: '0.66rem' }}>
-          360° drehen · Zoomen · Struktur anklicken · {spec.attribution}
-        </div>
       </div>
 
-      <div className="sim-controls">
-        <div className="sim-control-group">
-          <span>Zusammen</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={Math.round(explode * 100)}
-            onChange={(e) => {
-              cancelAnimationFrame(animRef.current);
-              setExplode(Number(e.target.value) / 100);
-            }}
-            aria-label="3D-Zerlegungsgrad"
-          />
-          <span style={{ fontFamily: 'var(--font-mono)', minWidth: 38 }}>
-            {Math.round(explode * 100)}%
-          </span>
-        </div>
-        <button
-          type="button"
-          className={`sim-btn ${soloMode ? 'primary' : ''}`}
-          onClick={() => setSoloMode((v) => !v)}
-        >
-          {soloMode ? <Layers size={14} /> : <Eye size={14} />}
-          {soloMode ? 'Alle zeigen' : 'Teil isolieren'}
-        </button>
-      </div>
-
+      {/* Clickable anatomical part chips (click again to clear selection) */}
       <div className="plate-parts-list">
-        {parts.map((part) => (
-          <button
-            key={part.id}
-            type="button"
-            className={`plate-part-chip ${part.id === selectedPartId ? 'active' : ''}`}
-            onClick={() => setSelectedPartId(part.id)}
-          >
-            <span className="color-dot" style={{ background: part.color }} />
-            <span>{part.label}</span>
-          </button>
-        ))}
+        {parts.map((part) => {
+          const isSel = part.id === selectedPartId;
+          return (
+            <button
+              key={part.id}
+              type="button"
+              className={`plate-part-chip ${isSel ? 'active' : ''}`}
+              onClick={() => setSelectedPartId((prev) => (prev === part.id ? '' : part.id))}
+            >
+              <span className="color-dot" style={{ background: part.color }} />
+              <span>{part.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {activePart && (
-        <div className="sim-note plate-note" style={{ borderLeft: `3px solid ${activePart.color}` }}>
+      {/* Rich Structured Selected-Part Info Card (Aufbau & Lage, Funktion, Hinweis) */}
+      {activePart ? (
+        <div
+          className="sim-note plate-note"
+          style={{
+            borderLeft: `3px solid ${activePart.color}`,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+            padding: '12px 14px'
+          }}
+        >
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'baseline',
-              gap: 8,
-              marginBottom: 4
+              alignItems: 'center',
+              gap: 8
             }}
           >
-            <strong>{activePart.label}</strong>
-            {level !== 'grundschule' && (
-              <span
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 8 }}>
+              <strong style={{ fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+                {activePart.label}
+              </strong>
+              {level !== 'grundschule' && (
+                <span
+                  style={{
+                    fontSize: '0.74rem',
+                    fontFamily: 'var(--font-mono)',
+                    color: 'var(--text-muted)'
+                  }}
+                >
+                  {activePart.latin}
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="sim-btn"
+              onClick={() => {
+                setSelectedPartId('');
+                setSoloMode(false);
+              }}
+              style={{ padding: '2px 7px', fontSize: '0.72rem' }}
+              title="Hervorhebung aufheben"
+            >
+              <X size={12} /> Alle zeigen
+            </button>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+              gap: 8
+            }}
+          >
+            <div
+              style={{
+                background: 'var(--bg-input)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: 'var(--radius-sm)',
+                padding: '8px 10px'
+              }}
+            >
+              <div
                 style={{
-                  fontSize: '0.72rem',
-                  fontFamily: 'var(--font-mono)',
-                  color: 'var(--text-muted)'
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                  color: 'var(--accent-primary)',
+                  marginBottom: 3
                 }}
               >
-                {activePart.latin}
-              </span>
-            )}
+                Aufbau & Lage
+              </div>
+              <div style={{ fontSize: '0.8rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                {activePart.structure[level]}
+              </div>
+            </div>
+
+            <div
+              style={{
+                background: 'var(--bg-input)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: 'var(--radius-sm)',
+                padding: '8px 10px'
+              }}
+            >
+              <div
+                style={{
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                  color: 'var(--accent-secondary)',
+                  marginBottom: 3
+                }}
+              >
+                Konkrete Funktion
+              </div>
+              <div style={{ fontSize: '0.8rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                {activePart.func[level]}
+              </div>
+            </div>
           </div>
-          <span>{activePart.desc[level]}</span>
+
+          <div
+            style={{
+              background: 'var(--accent-warning-soft)',
+              borderLeft: '3px solid var(--accent-warning)',
+              borderRadius: 'var(--radius-sm)',
+              padding: '7px 10px',
+              fontSize: '0.79rem',
+              lineHeight: 1.48,
+              color: 'var(--text-secondary)'
+            }}
+          >
+            <strong style={{ color: 'var(--text-primary)', marginRight: 6 }}>
+              {level === 'grundschule' ? 'Wissenswert:' : 'Klinischer / Physiologischer Hinweis:'}
+            </strong>
+            {activePart.clinical[level]}
+          </div>
+        </div>
+      ) : (
+        <div
+          className="sim-note plate-note"
+          style={{
+            fontSize: '0.79rem',
+            color: 'var(--text-muted)',
+            padding: '8px 12px'
+          }}
+        >
+          Tipp: Klicke ein Bauteil direkt im 3D-Modell oder einen der Bausteine oben an, um es leuchtend
+          hervorzuheben und Details zu <strong>Aufbau & Lage</strong>, <strong>Funktion</strong> und{' '}
+          <strong>Klinik</strong> anzuzeigen.
         </div>
       )}
     </div>

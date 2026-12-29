@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Box, ChevronRight, Layers } from 'lucide-react';
+import { BookOpen, Box, Layers } from 'lucide-react';
 import { Body3DViewer } from './components/Body3D/Body3DViewer';
 import { BodyMap } from './components/BodyMap/BodyMap';
 import { DetailPanel } from './components/DetailPanel';
@@ -16,6 +16,8 @@ const STORAGE_KEYS = {
   theme: 'koerperatlas_theme',
   discovered: 'koerperatlas_discovered'
 };
+
+const COMPACT_BREAKPOINT = 1120;
 
 function loadJson<T>(key: string, fallback: T): T {
   try {
@@ -42,19 +44,21 @@ export function App() {
   const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
   const [labOpen, setLabOpen] = useState<boolean>(false);
   const [isMobile, setIsMobile] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth <= 960 : false
+    typeof window !== 'undefined' ? window.innerWidth <= COMPACT_BREAKPOINT : false
   );
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth > 960 : true
+    typeof window !== 'undefined' ? window.innerWidth > COMPACT_BREAKPOINT : true
   );
-  const [mobilePane, setMobilePane] = useState<'atlas' | 'details'>('atlas');
+  const [atlasOpen, setAtlasOpen] = useState<boolean>(true);
+  const [mobilePane, setMobilePane] = useState<'atlas' | 'details'>('details');
   const [discoveredIds, setDiscoveredIds] = useState<string[]>(() =>
     loadJson<string[]>(STORAGE_KEYS.discovered, ['herz'])
   );
   const [activeLayers, setActiveLayers] = useState<Record<LayerKey, boolean>>({
     skin: true,
     fat: false,
-    muscles: true,
+    musclesOuter: true,
+    musclesDeep: true,
     skeleton: true,
     organs: true,
     vessels: true,
@@ -64,12 +68,12 @@ export function App() {
 
   useEffect(() => {
     const onResize = () => {
-      const mobile = window.innerWidth <= 960;
+      const compact = window.innerWidth <= COMPACT_BREAKPOINT;
       setIsMobile((prev) => {
-        if (prev !== mobile) {
-          setSidebarOpen(!mobile);
+        if (prev !== compact) {
+          setSidebarOpen(!compact);
         }
-        return mobile;
+        return compact;
       });
     };
     window.addEventListener('resize', onResize);
@@ -101,7 +105,6 @@ export function App() {
     if (isMobile) {
       setSidebarOpen(false);
     }
-    // Switch sex model cleanly if user picks a sex-specific reproductive organ
     if (organ.sexSpecific && organ.sexSpecific !== sex) {
       setSex(organ.sexSpecific);
     }
@@ -121,7 +124,14 @@ export function App() {
   const selectedSystemColor = theme === 'dark' ? selectedSystem.color : selectedSystem.colorLight;
 
   const showDesktopSidebar = !isMobile && sidebarOpen;
-  const gridClass = `workspace-grid ${!showDesktopSidebar ? 'sidebar-collapsed' : ''}`.trim();
+  const showDesktopAtlas = !isMobile && atlasOpen;
+  const gridClass = [
+    'workspace-grid',
+    !showDesktopSidebar ? 'sidebar-collapsed' : '',
+    !showDesktopAtlas ? 'atlas-collapsed' : ''
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className="app-shell">
@@ -139,6 +149,8 @@ export function App() {
         onToggleLab={() => setLabOpen((v) => !v)}
         sidebarOpen={sidebarOpen}
         onToggleSidebar={() => setSidebarOpen((v) => !v)}
+        atlasOpen={atlasOpen}
+        onToggleAtlas={() => setAtlasOpen((v) => !v)}
         isMobile={isMobile}
       />
 
@@ -146,18 +158,8 @@ export function App() {
         <SimulationLab level={level} theme={theme} onJumpToOrgan={handleSelectOrgan} />
       ) : (
         <main className={gridClass}>
-          {/* Mobile Full-Screen Pane Switcher (<= 960px) */}
+          {/* Tablet Portrait (iPad Pro <= 1120px) & Mobile Pane Switcher */}
           <div className="mobile-pane-switch" role="tablist" aria-label="Ansicht wählen">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mobilePane === 'atlas'}
-              className={`mobile-pane-btn ${mobilePane === 'atlas' ? 'active' : ''}`}
-              onClick={() => setMobilePane('atlas')}
-            >
-              <Box size={14} />
-              <span>Atlas ({viewMode.toUpperCase()})</span>
-            </button>
             <button
               type="button"
               role="tab"
@@ -168,9 +170,19 @@ export function App() {
               <BookOpen size={14} />
               <span>Details · {selectedOrgan.name}</span>
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobilePane === 'atlas'}
+              className={`mobile-pane-btn ${mobilePane === 'atlas' ? 'active' : ''}`}
+              onClick={() => setMobilePane('atlas')}
+            >
+              <Box size={14} />
+              <span>Atlas ({viewMode.toUpperCase()})</span>
+            </button>
           </div>
 
-          {/* Mobile Drawer Backdrop */}
+          {/* Mobile/Tablet Drawer Backdrop */}
           {isMobile && sidebarOpen && (
             <div
               className="sidebar-drawer-backdrop"
@@ -179,7 +191,7 @@ export function App() {
             />
           )}
 
-          {/* Organ Sidebar (Desktop collapsible column / Mobile slide-over drawer) */}
+          {/* Organ Sidebar (Desktop collapsible column / Tablet & Mobile slide-over drawer) */}
           {(isMobile || sidebarOpen) && (
             <ExplorerSidebar
               organs={ALL_ORGANS}
@@ -194,15 +206,33 @@ export function App() {
             />
           )}
 
+          {/* Primary Centerpiece: Medical Compendium Details */}
+          <DetailPanel
+            organ={selectedOrgan}
+            level={level}
+            sex={sex}
+            theme={theme}
+            onSelectOrgan={handleSelectOrgan}
+            className={isMobile && mobilePane !== 'details' ? 'mobile-hidden' : ''}
+            onBackToAtlas={isMobile ? () => setMobilePane('atlas') : undefined}
+          />
+
+          {/* Supporting Right Companion: Whole-Body 3D / 2D Atlas */}
           <div
-            className={`center-stage-col ${isMobile && mobilePane !== 'atlas' ? 'mobile-hidden' : ''}`}
+            className={[
+              'center-stage-col',
+              !isMobile && !atlasOpen ? 'desktop-hidden' : '',
+              isMobile && mobilePane !== 'atlas' ? 'mobile-hidden' : ''
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
             <div className="stage-top-strip">
               <div className="stage-breadcrumb" aria-label="Aktuelle Auswahl">
                 <span className="color-dot" style={{ background: selectedSystemColor }} />
-                <span className="stage-crumb-muted stage-crumb-sys">{selectedSystem.name}</span>
-                <span className="stage-crumb-sep stage-crumb-sys" aria-hidden="true">›</span>
-                <span className="stage-crumb-muted stage-crumb-region">{REGION_META[selectedOrgan.region].name}</span>
+                <span className="stage-crumb-muted stage-crumb-region">
+                  {REGION_META[selectedOrgan.region].name}
+                </span>
                 <span className="stage-crumb-sep stage-crumb-region" aria-hidden="true">›</span>
                 <strong>{selectedOrgan.name}</strong>
               </div>
@@ -233,7 +263,7 @@ export function App() {
                     className="mobile-details-jump-btn"
                     onClick={() => setMobilePane('details')}
                   >
-                    Details <ChevronRight size={12} />
+                    <BookOpen size={12} /> Details
                   </button>
                 )}
               </div>
@@ -271,16 +301,6 @@ export function App() {
               />
             )}
           </div>
-
-          <DetailPanel
-            organ={selectedOrgan}
-            level={level}
-            sex={sex}
-            theme={theme}
-            onSelectOrgan={handleSelectOrgan}
-            className={isMobile && mobilePane !== 'details' ? 'mobile-hidden' : ''}
-            onBackToAtlas={isMobile ? () => setMobilePane('atlas') : undefined}
-          />
         </main>
       )}
     </div>

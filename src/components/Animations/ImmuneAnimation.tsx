@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Bug, ShieldAlert, Sparkles } from 'lucide-react';
 import type { KnowledgeLevel } from '../../types/anatomy';
+import { SimContextBox } from './SimHelpers';
 
 interface Props {
   level: KnowledgeLevel;
@@ -319,6 +320,37 @@ export const ImmuneAnimation: React.FC<Props> = ({ level }) => {
       <div className="sim-note" style={{ borderLeft: `3px solid ${accent}` }}>
         <strong>{active.title}:</strong> {active.desc[level]}
       </div>
+
+      <SimContextBox
+        level={level}
+        accent={accent}
+        content={{
+          what: {
+            grundschule:
+              mode === 'bacterial'
+                ? 'Bakterien schwimmen draußen zwischen Zellen — Fresszellen und Antikörper fangen sie direkt ein!'
+                : 'Viren verstecken sich IN Zellen — Killerzellen erkennen befallene Zellen und stoppen die Virusfabrik!',
+            matura:
+              mode === 'bacterial'
+                ? 'Extrazelluläre Erreger aktivieren Komplement, Neutrophile, MHC-II-Präsentation (CD4⁺) und Antikörper (B-Zellen).'
+                : 'Intrazelluläre Viren lösen Interferon-Alarm, NK-Zell-Kontrolle („Missing-self“) und MHC-I-vermittelte CD8⁺-Apoptose aus.',
+            uni:
+              mode === 'bacterial'
+                ? 'PAMP/TLR-Erkennung → C3b-Opsonisierung → Phagolysosom → MHC-II/CD4⁺-Tfh-Hilfe → Keimzentrumsreaktion und Klassenwechsel (IgG/IgA).'
+                : 'RIG-I/MDA5/cGAS-STING → IFN-α/β (ISGs) + Proteasom/TAP → MHC-I → zytotoxische CD8⁺-CTL (Perforin/Granzym B) + neutralisierende Antikörper.'
+          },
+          why: {
+            grundschule: 'Darum wirken Antibiotika nur gegen Bakterien und nicht gegen Viren — und Impfungen trainieren deine Gedächtniszellen!',
+            matura: 'Die Trennung von MHC-II (extrazellulär) und MHC-I (intrazellulär) stellt sicher, dass immer die richtige Abwehrzelle aktiviert wird.',
+            uni: 'Immunologisches Gedächtnis über langlebige Plasmazellen und Memory-T/B-Zellen verkürzt die Latenzzeit bei Zweitkontakt drastisch.'
+          },
+          controls: {
+            grundschule: 'Wechsle oben zwischen „Bakterien“ und „Viren“ und klicke dich durch alle 4 Verteidigungsschritte!',
+            matura: 'Vergleiche Phase 2 und 3 in beiden Modi: Wann helfen Antikörper, wann werden CD8⁺-Killerzellen benötigt?',
+            uni: 'Verfolge die Antigenpräsentation (MHC-II vs. MHC-I) und den Übergang von angeborener zu adaptiver Immunität Schritt für Schritt.'
+          }
+        }}
+      />
     </div>
   );
 };

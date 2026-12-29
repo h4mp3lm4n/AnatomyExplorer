@@ -29,13 +29,19 @@ export type AnimationId =
   | 'heart'
   | 'lungs'
   | 'neuron'
+  | 'muscle'
   | 'digestion'
   | 'kidney'
-  | 'muscle'
+  | 'immune'
+  | 'hormone'
   | 'sensory'
-  | 'endocrine'
   | 'skin'
-  | 'immune';
+  | 'vessels'
+  | 'synapse'
+  | 'boneJoint'
+  | 'liver'
+  | 'reproCycle'
+  | 'hearing';
 
 export type PlateId =
   | 'brain'
@@ -52,7 +58,8 @@ export type PlateId =
 export type LayerKey =
   | 'skin'
   | 'fat'
-  | 'muscles'
+  | 'musclesOuter'
+  | 'musclesDeep'
   | 'skeleton'
   | 'organs'
   | 'vessels'
@@ -79,7 +86,9 @@ export interface QuizQuestion {
 export interface LevelContent {
   tagline: string;
   summary: string;
+  structureDetail?: string;
   howItWorks: string;
+  clinicalContext?: string;
   keyProcesses: KeyProcess[];
   facts: string[];
   highlightLabel: string;

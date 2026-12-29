@@ -27,15 +27,16 @@ export const REGION_META: Record<BodyRegion, { name: string; viewBox: string }> 
   'beine-fuesse': { name: 'Beine & Füße', viewBox: '85 480 250 435' }
 };
 
-export const LAYER_META: { key: LayerKey; label: string; color: string; depth: number }[] = [
-  { key: 'skin', label: 'Haut', color: '#e5b899', depth: 1 },
-  { key: 'fat', label: 'Fettgewebe', color: '#f59e0b', depth: 2 },
-  { key: 'muscles', label: 'Muskulatur', color: '#dc2626', depth: 3 },
-  { key: 'skeleton', label: 'Skelett', color: '#e2e8f0', depth: 4 },
-  { key: 'organs', label: 'Innere Organe', color: '#ea580c', depth: 5 },
-  { key: 'vessels', label: 'Blutkreislauf', color: '#ef4444', depth: 5 },
-  { key: 'nerves', label: 'Nervensystem', color: '#facc15', depth: 5 },
-  { key: 'lymphEndocrine', label: 'Lymph & Hormone', color: '#a855f7', depth: 5 }
+export const LAYER_META: { key: LayerKey; label: string; color: string; depth: number; description?: string }[] = [
+  { key: 'skin', label: 'Haut', color: '#e5b899', depth: 1, description: 'Inkl. Ohrmuscheln & Hautanhangsgebilde' },
+  { key: 'fat', label: 'Fettgewebe', color: '#f59e0b', depth: 2, description: 'Subkutanes Fett- & Isolationsgewebe' },
+  { key: 'musclesOuter', label: 'Äußere Muskulatur', color: '#dc2626', depth: 3, description: 'Oberflächliche Skelett- & Gesichtsmuskulatur' },
+  { key: 'musclesDeep', label: 'Tiefe Muskulatur', color: '#991b1b', depth: 3, description: 'Zwerchfell, Interkostal-, Rotatoren- & Beckenmuskeln' },
+  { key: 'skeleton', label: 'Skelett', color: '#e2e8f0', depth: 4, description: 'Knochen, Schädel, Wirbelsäule & Gelenke' },
+  { key: 'organs', label: 'Innere Organe', color: '#ea580c', depth: 5, description: 'Brust-, Bauch- & Beckenorgane inkl. Innenohr' },
+  { key: 'vessels', label: 'Blutkreislauf', color: '#ef4444', depth: 5, description: 'Arterien, Venen & feine Mikrogefäße' },
+  { key: 'nerves', label: 'Nervensystem', color: '#facc15', depth: 5, description: 'Gehirn, Rückenmark & periphere Nerven' },
+  { key: 'lymphEndocrine', label: 'Lymph & Hormone', color: '#a855f7', depth: 5, description: 'Lymphknoten, Thymus, Milz & Drüsen' }
 ];
 
 export const CUTAWAY_DEPTH_LABELS = [
@@ -151,9 +152,9 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     color: '#f43f5e',
     colorLight: '#e11d48',
     icon: 'Bone',
-    defaultAnimationId: 'muscle',
+    defaultAnimationId: 'boneJoint',
     defaultPlateId: 'musculoskeletal',
-    layerKey: 'muscles',
+    layerKey: 'musclesOuter',
     shortDescription: {
       grundschule: 'Knochen geben Halt, Gelenke machen beweglich und Muskeln ziehen kräftig.',
       matura: 'Stützgerüst aus Skelett, Knorpel, Bändern und Gelenken in Kombination mit aktiver Muskelkraft.',
@@ -167,7 +168,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     color: '#c084fc',
     colorLight: '#9333ea',
     icon: 'Sparkles',
-    defaultAnimationId: 'endocrine',
+    defaultAnimationId: 'hormone',
     defaultPlateId: 'endocrineImmune',
     layerKey: 'lymphEndocrine',
     shortDescription: {
@@ -215,7 +216,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     color: '#f472b6',
     colorLight: '#db2777',
     icon: 'Dna',
-    defaultAnimationId: 'endocrine',
+    defaultAnimationId: 'reproCycle',
     defaultPlateId: 'endocrineImmune',
     layerKey: 'organs',
     shortDescription: {
@@ -236,18 +237,29 @@ export const ANIMATION_LIST: AnimationMeta[] = [
     id: 'heart',
     title: 'Herzschlag & Kreislauf',
     systemId: 'herz-kreislauf',
-    relatedOrganIds: ['herz', 'arterien', 'venen', 'kapillaren'],
+    relatedOrganIds: ['herz'],
     subtitle: {
-      grundschule: 'Sieh zu, wie die Pumpe das Blut durch den Körper schickt',
-      matura: 'Systole, Diastole, Klappenfunktion & EKG-Kurve',
-      uni: 'Herzzyklus, Hämodynamik & Erregungsleitungssystem'
+      grundschule: 'Sieh zu, wie die Pumpe das Blut durch den Körper schickt – mit 5 anwählbaren Phasen',
+      matura: '5 Herzzyklus-Phasen, Klappenfunktion, EKG & Wiggers-Druckkurven',
+      uni: 'Hämodynamik, Erregungsleitungssystem, Ableitung II & Ventrikeldruck'
+    }
+  },
+  {
+    id: 'vessels',
+    title: 'Gefäße: Windkessel, Venen & Kapillaren',
+    systemId: 'herz-kreislauf',
+    relatedOrganIds: ['arterien', 'venen', 'kapillaren'],
+    subtitle: {
+      grundschule: 'Wie Adern federn, Venenklappen helfen und Nährstoffe ins Gewebe sickern',
+      matura: 'Arterieller Windkessel, venöse Muskelpumpe & Starling-Filtration',
+      uni: 'Pulswelle, Venenklappen-Hämodynamik & kapilläre Druckgradienten'
     }
   },
   {
     id: 'lungs',
     title: 'Atmung & Gasaustausch',
     systemId: 'atmung',
-    relatedOrganIds: ['lunge', 'zwerchfell', 'luftroehre'],
+    relatedOrganIds: ['lunge', 'zwerchfell', 'luftroehre', 'rachen', 'kehlkopf'],
     subtitle: {
       grundschule: 'Wie das Zwerchfell die Luft in deine Lunge zieht',
       matura: 'Atemmechanik & O₂/CO₂-Diffusion in den Alveolen',
@@ -255,25 +267,69 @@ export const ANIMATION_LIST: AnimationMeta[] = [
     }
   },
   {
-    id: 'neuron',
-    title: 'Nervenimpuls & Synapse',
+    id: 'synapse',
+    title: 'Chemische Synapse & Reflexbogen',
     systemId: 'nervensystem',
-    relatedOrganIds: ['grosshirn', 'rueckenmark', 'periphere-nerven'],
+    relatedOrganIds: ['grosshirn', 'kleinhirn', 'hirnstamm', 'rueckenmark'],
     subtitle: {
-      grundschule: 'Ein Blitzsignal saust durch die Nervenleitung',
-      matura: 'Saltatorische Erregungsleitung & Neurotransmitter',
-      uni: 'Aktionspotential, Ranvier-Schnürringe & Exozytose'
+      grundschule: 'Wie Nervenzellen per Botenstoff miteinander sprechen und Blitz-Reflexe starten',
+      matura: 'Neurotransmitter-Ausschüttung, EPSP/IPSP & monosynaptischer Eigenreflex',
+      uni: 'SNARE-Exozytose, Ca²⁺-Einstrom, postsynaptische Potenziale & Reflexverschaltung'
+    }
+  },
+  {
+    id: 'neuron',
+    title: 'Nervenimpuls & Erregungsleitung',
+    systemId: 'nervensystem',
+    relatedOrganIds: ['periphere-nerven'],
+    subtitle: {
+      grundschule: 'Ein Blitzsignal saust blitzschnell durch die Nervenleitung',
+      matura: 'Saltatorische Erregungsleitung entlang myelinisierter Axone',
+      uni: 'Aktionspotential, spannungsabhängige Na⁺/K⁺-Kanäle & Ranvier-Schnürringe'
+    }
+  },
+  {
+    id: 'sensory',
+    title: 'Auge: Akkommodation & Optik',
+    systemId: 'sinnesorgane',
+    relatedOrganIds: ['auge'],
+    subtitle: {
+      grundschule: 'Wie deine Augenlinse Bilder nah und fern gestochen scharf stellt',
+      matura: 'Nah-/Fernakkommodation, Pupillenreflex & Netzhautabbildung',
+      uni: 'Dioptrischer Apparat, Ziliarmuskel-Zonula-Mechanik & Phototransduktion'
+    }
+  },
+  {
+    id: 'hearing',
+    title: 'Ohr: Schall, Tonotopie & Gleichgewicht',
+    systemId: 'sinnesorgane',
+    relatedOrganIds: ['ohr'],
+    subtitle: {
+      grundschule: 'Wie Töne durchs Ohr reisen und die Bogengänge Balance halten',
+      matura: 'Schallleitung, cochleäre Wanderwelle (Tonotopie) & Bogengangs-Cupula',
+      uni: 'Impedanzanpassung, Basilarmembran-Ortstheorie & Crista-ampullaris-Transduktion'
     }
   },
   {
     id: 'digestion',
     title: 'Verdauung & Organfunktionen',
     systemId: 'verdauung',
-    relatedOrganIds: ['mundhoehle', 'zunge', 'speiseroehre', 'magen', 'leber', 'gallenblase', 'bauchspeicheldruese', 'duenndarm', 'dickdarm'],
+    relatedOrganIds: ['mundhoehle', 'zunge', 'speiseroehre', 'magen', 'duenndarm', 'dickdarm'],
     subtitle: {
-      grundschule: 'Vom ersten Bissen bis zur fertigen Energie — wähle jedes Organ direkt aus',
+      grundschule: 'Vom ersten Bissen bis zur fertigen Energie — jedes Organ direkt anwählbar',
       matura: 'Mechanische & enzymatische Verdauungsstationen im Detail',
       uni: 'Motilität, pH-Milieu, Sekretions- & Resorptionsabschnitte'
+    }
+  },
+  {
+    id: 'liver',
+    title: 'Leberläppchen & Stoffwechsel',
+    systemId: 'verdauung',
+    relatedOrganIds: ['leber', 'gallenblase', 'bauchspeicheldruese'],
+    subtitle: {
+      grundschule: 'Wie die Leber Zucker speichert, putzt und Galle für Fett herstellt',
+      matura: 'Hexagonales Leberläppchen, Glykogen-Wechsel & Gallenemulgierung',
+      uni: 'Sinusoide, Zonierung (Glisson-Trias → Zentralvene) & enterohepatischer Kreislauf'
     }
   },
   {
@@ -291,7 +347,7 @@ export const ANIMATION_LIST: AnimationMeta[] = [
     id: 'muscle',
     title: 'Muskel- & Gelenkmechanik',
     systemId: 'bewegungsapparat',
-    relatedOrganIds: ['skelettmuskulatur', 'gelenke', 'arme-haende'],
+    relatedOrganIds: ['skelettmuskulatur'],
     subtitle: {
       grundschule: 'Warum Muskeln im Team ziehen, um den Arm zu beugen',
       matura: 'Antagonisten-Prinzip & Gleitfilamenttheorie',
@@ -299,25 +355,36 @@ export const ANIMATION_LIST: AnimationMeta[] = [
     }
   },
   {
-    id: 'sensory',
-    title: 'Auge (Linse) & Ohr (Schall)',
-    systemId: 'sinnesorgane',
-    relatedOrganIds: ['auge', 'ohr'],
+    id: 'boneJoint',
+    title: 'Gelenk, Knochenumbau & Blutbildung',
+    systemId: 'bewegungsapparat',
+    relatedOrganIds: ['schaedel', 'wirbelsaeule', 'brustkorb', 'arme-haende', 'becken', 'beine-fuesse', 'gelenke', 'knochenmark'],
     subtitle: {
-      grundschule: 'Wie du scharf siehst und Musik hörst',
-      matura: 'Akkommodation der Linse & Schallweiterleitung im Ohr',
-      uni: 'Dioptrischer Apparat & cochleäre Frequenzortsabbildung'
+      grundschule: 'Wie Gelenke gleiten, Knochen sich erneuern und im Mark Blut entsteht',
+      matura: 'Synovialgelenk, Osteoklasten/Osteoblasten & Hämatopoese',
+      uni: 'Knorpelernährung, Wolff-Remodeling (RANK/RANKL) & Stammzellnische'
     }
   },
   {
-    id: 'endocrine',
+    id: 'hormone',
     title: 'Blutzucker-Hormonregelkreis',
     systemId: 'endokrin',
-    relatedOrganIds: ['bauchspeicheldruese', 'leber', 'hypothalamus-hypophyse'],
+    relatedOrganIds: ['bauchspeicheldruese', 'hypothalamus-hypophyse', 'schilddruese', 'nebennieren'],
     subtitle: {
       grundschule: 'Insulin und Glukagon halten deinen Energiespiegel im Gleichgewicht',
-      matura: 'Antagonistische Hormonsteuerung nach Essen & Sport',
-      uni: 'Endokrine Homöostase: β-/α-Zellen, GLUT4 & Glykogenstoffwechsel'
+      matura: 'Antagonistische Hormonsteuerung nach Essen & Bewegung',
+      uni: 'Endokrine Homöostase: β-/α-Zellen, GLUT4 & negative Rückkopplung'
+    }
+  },
+  {
+    id: 'reproCycle',
+    title: 'Hormonzyklus & Spermatogenese',
+    systemId: 'fortpflanzung',
+    relatedOrganIds: ['fortpflanzung-w', 'fortpflanzung-m'],
+    subtitle: {
+      grundschule: 'Wie der Körper monatliche Reifung und neues Leben vorbereitet',
+      matura: 'Weiblicher 28-Tage-Zyklus (FSH/LH/Östrogen/Progesteron) & Spermatogenese',
+      uni: 'HPG-Achse, Zwei-Zell-Theorie, Ovulation & Leydig/Sertoli-Regulation'
     }
   },
   {
@@ -335,7 +402,7 @@ export const ANIMATION_LIST: AnimationMeta[] = [
     id: 'immune',
     title: 'Immunabwehr: Bakteriell vs. Viral',
     systemId: 'immun-lymph',
-    relatedOrganIds: ['immunsystem-abwehr', 'knochenmark', 'thymus', 'milz', 'lymphknoten'],
+    relatedOrganIds: ['immunsystem-abwehr', 'thymus', 'milz', 'lymphknoten'],
     subtitle: {
       grundschule: 'Wie dein Körper Bakterien und Viren unterschiedlich besiegt',
       matura: 'Extrazelluläre (bakterielle) vs. intrazelluläre (virale) Abwehrwege',

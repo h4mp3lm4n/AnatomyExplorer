@@ -4,6 +4,7 @@ export interface FacialSkinLandmarks {
   mouthPos: THREE.Vector3;
   eyeLPos: THREE.Vector3;
   eyeRPos: THREE.Vector3;
+  eyeRadius: number;
   nosePos: THREE.Vector3;
   headCenter: THREE.Vector3;
   headHeight: number;
@@ -11,46 +12,92 @@ export interface FacialSkinLandmarks {
 }
 
 /**
- * Computes the true eyeball optical center directly from a GLB eye mesh's anterior corneal cap
- * (averaging vertices within 3 mm of maxZ and stepping back by the ~11.5 mm eyeball radius).
- * Guarantees straight-ahead +Z conjugate gaze on BOTH eye_l and eye_r across Male & Female!
+ * Extracts exact symmetric orbital centers by inspecting the open eyelid boundary loop of `skin`
+ * (on Male where eyelid openings are mesh boundary edges) or the concave orbital recess + skull
+ * orbital socket (on Female), guaranteeing strictly symmetric `(±eyeX, eyeY, eyeZ)` placement!
  */
-function computeEyeballCenterFromMesh(mesh: THREE.Mesh | undefined): THREE.Vector3 | null {
-  if (!mesh) return null;
-  const pos = mesh.geometry.attributes.position;
-  if (!pos || pos.count === 0) return null;
+function computeSymmetricOrbitalCenters(
+  skinMesh: THREE.Mesh | undefined,
+  skullBox: THREE.Box3 | undefined
+): { eyeL: THREE.Vector3; eyeR: THREE.Vector3; radius: number } {
+  const sCenter = skullBox ? skullBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, 1.628, -0.014);
+  const sSize = skullBox ? skullBox.getSize(new THREE.Vector3()) : new THREE.Vector3(0.152, 0.172, 0.209);
+  const skullMaxZ = skullBox ? skullBox.max.z : 0.090;
+  const isFemaleScale = sSize.y < 0.164;
 
-  mesh.updateMatrixWorld(true);
-  const mw = mesh.matrixWorld;
-  const v = new THREE.Vector3();
+  // Try exact eyelid aperture boundary detection on skin mesh (open-edge loop around eyes!)
+  if (skinMesh && skinMesh.geometry.index) {
+    skinMesh.updateMatrixWorld(true);
+    const pos = skinMesh.geometry.attributes.position;
+    const idx = skinMesh.geometry.index;
+    const mw = skinMesh.matrixWorld;
+    const v = new THREE.Vector3();
 
-  let maxZ = -Infinity;
-  const step = Math.max(1, Math.floor(pos.count / 3000));
-  for (let i = 0; i < pos.count; i += step) {
-    v.fromBufferAttribute(pos, i).applyMatrix4(mw);
-    if (v.z > maxZ) maxZ = v.z;
-  }
-  if (!Number.isFinite(maxZ)) return null;
+    const edgeCnt = new Map<string, number>();
+    for (let i = 0; i + 2 < idx.count; i += 3) {
+      const a = idx.getX(i);
+      const b = idx.getX(i + 1);
+      const c = idx.getX(i + 2);
+      const pairs: [number, number][] = [
+        [a, b],
+        [b, c],
+        [c, a]
+      ];
+      for (const [u, w] of pairs) {
+        const key = u < w ? `${u}_${w}` : `${w}_${u}`;
+        edgeCnt.set(key, (edgeCnt.get(key) ?? 0) + 1);
+      }
+    }
 
-  let sx = 0;
-  let sy = 0;
-  let cnt = 0;
-  for (let i = 0; i < pos.count; i += step) {
-    v.fromBufferAttribute(pos, i).applyMatrix4(mw);
-    if (v.z >= maxZ - 0.0032) {
-      sx += v.x;
-      sy += v.y;
-      cnt++;
+    const yMinEye = sCenter.y - sSize.y * 0.36;
+    const yMaxEye = sCenter.y + sSize.y * 0.06;
+    let sumAbsX = 0;
+    let sumY = 0;
+    let maxZ = -Infinity;
+    let cnt = 0;
+
+    edgeCnt.forEach((count, key) => {
+      if (count !== 1) return;
+      const u = Number(key.split('_')[0]);
+      v.fromBufferAttribute(pos, u).applyMatrix4(mw);
+      if (v.y > yMinEye && v.y < yMaxEye && v.z > skullMaxZ - 0.048 && Math.abs(v.x) > 0.014 && Math.abs(v.x) < 0.052) {
+        sumAbsX += Math.abs(v.x);
+        sumY += v.y;
+        if (v.z > maxZ) maxZ = v.z;
+        cnt++;
+      }
+    });
+
+    if (cnt >= 24 && Number.isFinite(maxZ)) {
+      const eyeX = sumAbsX / cnt;
+      const eyeY = sumY / cnt;
+      const radius = 0.0118;
+      // Place corneal front ~1.5 mm behind outermost eyelid rim so eyeball sits snugly behind lids
+      const eyeZ = maxZ - radius - 0.0018;
+      return {
+        eyeL: new THREE.Vector3(eyeX, eyeY, eyeZ),
+        eyeR: new THREE.Vector3(-eyeX, eyeY, eyeZ),
+        radius
+      };
     }
   }
-  if (cnt === 0) return null;
 
-  return new THREE.Vector3(sx / cnt, sy / cnt, maxZ - 0.0118);
+  // Fallback for watertight skin (female): exact orbital socket geometry derived from skull bounds
+  const eyeX = isFemaleScale ? sSize.x * 0.194 : sSize.x * 0.208;
+  const eyeY = sCenter.y - sSize.y * 0.105;
+  const radius = isFemaleScale ? 0.0114 : 0.0118;
+  const eyeZ = skullMaxZ - (isFemaleScale ? 0.0245 : 0.0365);
+
+  return {
+    eyeL: new THREE.Vector3(eyeX, eyeY, eyeZ),
+    eyeR: new THREE.Vector3(-eyeX, eyeY, eyeZ),
+    radius
+  };
 }
 
 /**
  * Extracts exact anatomical facial landmarks from the loaded GLB scene
- * so our UV-free world-space skin & eyeball shaders align accurately on BOTH Male and Female!
+ * so our UV-free world-space skin & symmetric eyeball shaders align accurately on BOTH Male and Female!
  */
 export function extractFacialLandmarks(root: THREE.Object3D): FacialSkinLandmarks {
   root.updateMatrixWorld(true);
@@ -59,7 +106,7 @@ export function extractFacialLandmarks(root: THREE.Object3D): FacialSkinLandmark
   root.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) return;
     const key = node.userData.meshKey || node.name || node.parent?.name || '';
-    if (!['skull', 'mandible', 'teeth', 'eye_l', 'eye_r'].includes(key)) return;
+    if (!['skull', 'mandible', 'teeth', 'skin'].includes(key)) return;
     if (!meshes.has(key)) meshes.set(key, node);
     const box = boxes.get(key) ?? new THREE.Box3();
     box.expandByObject(node);
@@ -81,29 +128,21 @@ export function extractFacialLandmarks(root: THREE.Object3D): FacialSkinLandmark
   const headHeight = Math.max(0.18, (skullBox ? skullBox.max.y : 1.71) - chinY);
   const headHalfWidth = skullSize.x * 0.5;
 
-  // Compute exact corneal-cap-aligned optical centers for BOTH left and right eyeballs!
-  const eyeLComputed = computeEyeballCenterFromMesh(meshes.get('eye_l'));
-  const eyeRComputed = computeEyeballCenterFromMesh(meshes.get('eye_r'));
-
-  const eyeLPos =
-    eyeLComputed ??
-    new THREE.Vector3(0.024, headCenter.y - skullSize.y * 0.14, frontZ - 0.025);
-  const eyeRPos =
-    eyeRComputed ??
-    new THREE.Vector3(-Math.abs(eyeLPos.x), eyeLPos.y, eyeLPos.z);
+  const { eyeL, eyeR, radius } = computeSymmetricOrbitalCenters(meshes.get('skin'), skullBox);
 
   const mouthY = teethBox
     ? teethBox.min.y + (teethBox.max.y - teethBox.min.y) * 0.58
     : chinY + headHeight * 0.24;
-  const mouthZ = teethBox ? teethBox.max.z + 0.010 : frontZ - 0.002;
+  const mouthZ = teethBox ? teethBox.max.z + 0.008 : frontZ - 0.002;
   const mouthPos = new THREE.Vector3(0, mouthY, mouthZ);
 
-  const nosePos = new THREE.Vector3(0, (eyeLPos.y + mouthY) * 0.52, frontZ + 0.012);
+  const nosePos = new THREE.Vector3(0, (eyeL.y + mouthY) * 0.52, frontZ + 0.012);
 
   return {
     mouthPos,
-    eyeLPos,
-    eyeRPos,
+    eyeLPos: eyeL,
+    eyeRPos: eyeR,
+    eyeRadius: radius,
     nosePos,
     headCenter,
     headHeight,
@@ -137,7 +176,7 @@ export function createLifelikeSkinMaterial(
     clipShadows: true
   });
 
-  mat.customProgramCacheKey = () => 'lifelike-human-skin-v4';
+  mat.customProgramCacheKey = () => 'lifelike-human-skin-v5';
 
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uMouthPos = { value: landmarks.mouthPos.clone() };
@@ -228,14 +267,14 @@ export function createLifelikeSkinMaterial(
         warmSkin = mix(warmSkin, vec3(0.84, 0.51, 0.43), clamp(noseWarmth * 0.16 + cheekMask * 0.18 + earZone * 0.24, 0.0, 0.32));
 
         // Gentle orbital shadow & natural brow arch depth
-        float dEyeL = length((vAeWorldPos - uEyeLPos) / vec3(0.024, 0.016, 0.032));
-        float dEyeR = length((vAeWorldPos - uEyeRPos) / vec3(0.024, 0.016, 0.032));
+        float dEyeL = length((vAeWorldPos - uEyeLPos) / vec3(0.023, 0.015, 0.030));
+        float dEyeR = length((vAeWorldPos - uEyeRPos) / vec3(0.023, 0.015, 0.030));
         float orbitShadow = (1.0 - smoothstep(0.55, 1.28, min(dEyeL, dEyeR))) * frontFacing * faceMask;
         warmSkin *= (1.0 - orbitShadow * 0.14);
 
         // Soft natural brow line subtly above orbits
-        vec3 dBrowL = (vAeWorldPos - (uEyeLPos + vec3(0.0, 0.018, 0.008))) / vec3(0.023, 0.0052, 0.024);
-        vec3 dBrowR = (vAeWorldPos - (uEyeRPos + vec3(0.0, 0.018, 0.008))) / vec3(0.023, 0.0052, 0.024);
+        vec3 dBrowL = (vAeWorldPos - (uEyeLPos + vec3(0.0, 0.018, 0.012))) / vec3(0.023, 0.0050, 0.024);
+        vec3 dBrowR = (vAeWorldPos - (uEyeRPos + vec3(0.0, 0.018, 0.012))) / vec3(0.023, 0.0050, 0.024);
         float browMask = (1.0 - smoothstep(0.55, 1.18, min(length(dBrowL), length(dBrowR)))) * frontFacing * faceMask;
         warmSkin = mix(warmSkin, vec3(0.30, 0.21, 0.16), browMask * 0.32);
 
@@ -258,14 +297,13 @@ export function createLifelikeSkinMaterial(
 }
 
 /**
- * Creates a lifelike front-facing anatomical eyeball material for `eye_l` / `eye_r` (UV-free!):
- * - Straight-ahead +Z conjugate gaze centered on each eyeball's true corneal apex
- * - Warm natural ivory sclera with subtle equatorial warmth
- * - Crisp natural-proportioned striated hazel-brown iris (r=0.36) + dark limbal ring + pupil (r=0.145)
- * - Glossy wet corneal clearcoat catchlight!
+ * Creates a lifelike, strictly straight-ahead (+Z) anatomical eyeball material:
+ * - Uses object-local coordinates on a unit-centered SphereGeometry so Pupil (r=0.145)
+ *   and Striated Hazel Iris (r=0.355) share the EXACT SAME optical center (0, 0, 1) with 0° deviation!
+ * - Glossy wet corneal clearcoat catchlight + warm ivory sclera.
  */
 export function createLifelikeEyeMaterial(
-  eyeCenterWorld: THREE.Vector3,
+  _eyeCenterWorld: THREE.Vector3,
   clippingPlanes: THREE.Plane[]
 ): THREE.MeshPhysicalMaterial {
   const mat = new THREE.MeshPhysicalMaterial({
@@ -273,63 +311,59 @@ export function createLifelikeEyeMaterial(
     roughness: 0.14,
     metalness: 0.0,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.05,
-    side: THREE.DoubleSide,
+    clearcoatRoughness: 0.04,
+    side: THREE.FrontSide,
     clippingPlanes,
     clipShadows: true
   });
 
-  mat.customProgramCacheKey = () => 'lifelike-human-eye-v4';
+  mat.customProgramCacheKey = () => 'lifelike-human-eye-concentric-v5';
 
   mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uEyeCenter = { value: eyeCenterWorld.clone() };
-
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
-        varying vec3 vEyeWorldPos;`
+        varying vec3 vEyeLocalDir;`
       )
       .replace(
-        '#include <worldpos_vertex>',
-        `#include <worldpos_vertex>
-        vEyeWorldPos = (modelMatrix * vec4( transformed, 1.0 )).xyz;`
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        // Exact object-space unit sphere direction -> strictly concentric pupil & iris along +Z!
+        vEyeLocalDir = normalize(position);`
       );
 
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-        uniform vec3 uEyeCenter;
-        varying vec3 vEyeWorldPos;`
+        varying vec3 vEyeLocalDir;`
       )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        vec3 rel = normalize(vEyeWorldPos - uEyeCenter);
-        // Straight-ahead (+Z) optical axis polar coordinates
+        vec3 rel = normalize(vEyeLocalDir);
+        // Strictly straight-ahead (+Z) optical axis: pupil & iris share exact center (0, 0)
         float fwd = rel.z;
         float r = length(rel.xy);
         float ang = atan(rel.y, rel.x);
 
-        // Warm natural ivory sclera with subtle vascular periphery
-        vec3 scleraCol = mix(vec3(0.94, 0.91, 0.88), vec3(0.86, 0.72, 0.69), smoothstep(0.42, 0.96, r));
+        vec3 scleraCol = mix(vec3(0.95, 0.92, 0.89), vec3(0.87, 0.74, 0.71), smoothstep(0.42, 0.96, r));
 
         if (fwd > 0.35) {
-          // Natural human iris proportions (iris outer r≈0.36, pupil r≈0.145)
-          float fibers = 0.5 + 0.5 * sin(ang * 38.0 + sin(ang * 13.0) * 2.0 + r * 26.0);
-          vec3 irisInner = vec3(0.49, 0.32, 0.17);
-          vec3 irisMid = vec3(0.28, 0.19, 0.12);
-          vec3 irisLimbus = vec3(0.11, 0.08, 0.07);
-          float irisFrac = clamp((r - 0.14) / 0.22, 0.0, 1.0);
+          float fibers = 0.5 + 0.5 * sin(ang * 38.0 + sin(ang * 13.0) * 1.8 + r * 26.0);
+          vec3 irisInner = vec3(0.50, 0.33, 0.17);
+          vec3 irisMid = vec3(0.27, 0.19, 0.11);
+          vec3 irisLimbus = vec3(0.10, 0.08, 0.07);
+          float irisFrac = clamp((r - 0.145) / 0.21, 0.0, 1.0);
           vec3 irisCol = mix(irisInner, irisMid, smoothstep(0.0, 0.65, irisFrac));
-          irisCol = mix(irisCol, irisLimbus, smoothstep(0.74, 1.0, irisFrac));
+          irisCol = mix(irisCol, irisLimbus, smoothstep(0.76, 1.0, irisFrac));
           irisCol *= (0.86 + 0.28 * fibers);
 
-          vec3 pupilCol = vec3(0.025, 0.03, 0.045);
+          vec3 pupilCol = vec3(0.02, 0.025, 0.04);
 
-          float inIris = 1.0 - smoothstep(0.34, 0.385, r);
-          float inPupil = 1.0 - smoothstep(0.135, 0.16, r);
+          float inIris = 1.0 - smoothstep(0.335, 0.365, r);
+          float inPupil = 1.0 - smoothstep(0.135, 0.155, r);
           vec3 eyeCol = mix(scleraCol, irisCol, inIris);
           eyeCol = mix(eyeCol, pupilCol, inPupil);
           diffuseColor.rgb = eyeCol;

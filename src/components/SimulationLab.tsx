@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ORGAN_MAP } from '../data/anatomyData';
 import { ANIMATION_LIST, SYSTEM_MAP } from '../data/systemsMeta';
@@ -11,20 +11,86 @@ interface SimulationLabProps {
   onJumpToOrgan: (organId: string) => void;
 }
 
+type LabCategory = 'all' | 'cardio' | 'nerves' | 'metabolism' | 'motion' | 'hormones';
+
+const LAB_CATEGORIES: { id: LabCategory; label: string; ids: AnimationId[] }[] = [
+  { id: 'all', label: 'Alle (16)', ids: [] },
+  { id: 'cardio', label: 'Herz & Kreislauf', ids: ['heart', 'vessels', 'lungs'] },
+  { id: 'nerves', label: 'Nerven & Sinne', ids: ['synapse', 'neuron', 'sensory', 'hearing'] },
+  { id: 'metabolism', label: 'Stoffwechsel & Organe', ids: ['digestion', 'liver', 'kidney'] },
+  { id: 'motion', label: 'Bewegung & Abwehr', ids: ['muscle', 'boneJoint', 'immune', 'skin'] },
+  { id: 'hormones', label: 'Hormone & Zyklus', ids: ['hormone', 'reproCycle'] },
+];
+
 export const SimulationLab: React.FC<SimulationLabProps> = ({ level, theme, onJumpToOrgan }) => {
   const [selectedSim, setSelectedSim] = useState<AnimationId>('heart');
+  const [category, setCategory] = useState<LabCategory>('all');
+
+  const filteredSims = useMemo(() => {
+    if (category === 'all') return ANIMATION_LIST;
+    const cat = LAB_CATEGORIES.find((c) => c.id === category);
+    if (!cat) return ANIMATION_LIST;
+    return ANIMATION_LIST.filter((a) => cat.ids.includes(a.id));
+  }, [category]);
+
   const activeMeta = ANIMATION_LIST.find((a) => a.id === selectedSim) ?? ANIMATION_LIST[0];
   const sys = SYSTEM_MAP[activeMeta.systemId];
   const color = theme === 'dark' ? sys.color : sys.colorLight;
+
+  const handleCategoryChange = (next: LabCategory) => {
+    setCategory(next);
+    if (next !== 'all') {
+      const cat = LAB_CATEGORIES.find((c) => c.id === next);
+      if (cat && !cat.ids.includes(selectedSim) && cat.ids.length > 0) {
+        setSelectedSim(cat.ids[0]);
+      }
+    }
+  };
 
   return (
     <div className="lab-view" aria-label="Interaktives Physiologie-Labor">
       <aside className="lab-sidebar">
         <h2>Funktions-Labor</h2>
         <p style={{ margin: '0 4px 10px', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
-          {ANIMATION_LIST.length} interaktive Physiologie-Simulationen zum direkten Erkunden.
+          {ANIMATION_LIST.length} interaktive 60-FPS-Physiologie-Simulationen zum direkten Erkunden.
         </p>
-        {ANIMATION_LIST.map((sim) => {
+
+        {/* Category filter pills */}
+        <div
+          role="tablist"
+          aria-label="Kategorien im Funktions-Labor"
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 5,
+            marginBottom: 10,
+            padding: '0 2px',
+          }}
+        >
+          {LAB_CATEGORIES.map((cat) => {
+            const label = cat.id === 'all' ? `Alle (${ANIMATION_LIST.length})` : cat.label;
+            const active = category === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`sim-btn ${active ? 'primary' : ''}`}
+                style={{
+                  fontSize: '0.7rem',
+                  padding: '4px 8px',
+                  borderRadius: 999,
+                }}
+                onClick={() => handleCategoryChange(cat.id)}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {filteredSims.map((sim) => {
           const sSys = SYSTEM_MAP[sim.systemId];
           const sColor = theme === 'dark' ? sSys.color : sSys.colorLight;
           return (
