@@ -14,9 +14,9 @@ interface SimulationLabProps {
 type LabCategory = 'all' | 'cardio' | 'nerves' | 'metabolism' | 'motion' | 'hormones';
 
 const LAB_CATEGORIES: { id: LabCategory; label: string; ids: AnimationId[] }[] = [
-  { id: 'all', label: 'Alle (16)', ids: [] },
-  { id: 'cardio', label: 'Herz & Kreislauf', ids: ['heart', 'vessels', 'lungs'] },
-  { id: 'nerves', label: 'Nerven & Sinne', ids: ['synapse', 'neuron', 'sensory', 'hearing'] },
+  { id: 'all', label: 'Alle (20)', ids: [] },
+  { id: 'cardio', label: 'Herz, Kreislauf & Atmung', ids: ['heart', 'bloodPressure', 'vessels', 'lungs', 'gasTransport'] },
+  { id: 'nerves', label: 'Nerven, Sinne & Stimme', ids: ['synapse', 'neuron', 'sensory', 'hearing', 'smellTaste', 'vocalCords'] },
   { id: 'metabolism', label: 'Stoffwechsel & Organe', ids: ['digestion', 'liver', 'kidney'] },
   { id: 'motion', label: 'Bewegung & Abwehr', ids: ['muscle', 'boneJoint', 'immune', 'skin'] },
   { id: 'hormones', label: 'Hormone & Zyklus', ids: ['hormone', 'reproCycle'] },

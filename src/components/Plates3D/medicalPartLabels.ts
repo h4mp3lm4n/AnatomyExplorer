@@ -174,89 +174,221 @@ const PART_DICTIONARY: Record<string, RichPartDef> = {
   'right-atrium': mkRich(
     'Rechter Vorhof',
     'Atrium dextrum',
-    ['Bildet die rechte obere Ecke des Herzens; hier münden obere und untere Hohlvene.', 'Dünnwandige Sammelkammer mit Herzohr und dem elektrischen Taktgeber in der oberen Wand.', 'Sinus venarum cavarum, Mm. pectinati, Crista terminalis, Fossa ovalis & Sinusknoten (Keith-Flack).'],
-    ['Sammelt sauerstoffarmes Blut aus dem ganzen Körper und gibt den Takt für jeden Herzschlag vor!', 'Leitet venöses Blut über die Trikuspidalklappe in die rechte Kammer; Sinusknoten startet Erregung.', 'Spontandepolarisation (~60–80/min) im Sinusknoten; Dehnung setzt blutdrucksenkendes ANP frei.'],
-    ['Der Sinusknoten arbeitet wie ein natürliches Metronom und passt den Puls sofort an Sport an.', 'Bei Dehnung schüttet der Vorhof ein Hormon (ANP) aus, das die Nieren Salz ausscheiden lässt.', 'Vorhofflimmern entsteht oft an den Venenmündungen und stört die geordnete Vorhofkontraktion.'],
+    [
+      'Der rechte Vorhof bildet die rechte obere Ecke des Herzens im mittleren Brustraum. Hier münden die obere und die untere Hohlvene sowie das eigene Sammelgefäß des Herzmuskels (Koronarsinus). Seine Wand ist deutlich dünner als die der Herzkammern, weil er das Blut nur ein kurzes Stück weiterleiten muss.',
+      'Dünnwandige Sammelkammer der rechten Herzhälfte mit kammartigen Muskelbündeln (Mm. pectinati) im rechten Herzohr und glattwandiger Veneneinmündung. Oben in seiner Wand sitzt nahe der oberen Hohlvene der Sinusknoten, der elektrische Taktgeber des Herzens. An der Scheidewand zum linken Vorhof liegt eine flache Mulde (Fossa ovalis) als Überrest einer vorgeburtlichen Verbindung.',
+      'Topografisch rechts-dorsal im Mediastinum (Mittelfellraum) gelegen; glattwandiger Sinus venarum cavarum getrennt durch die Crista terminalis vom trabekulierten rechten Herzohr. Im Übergangsbereich zur V. cava superior liegt der Sinusknoten (Keith-Flack-Knoten), am Boden nahe dem Septum das Koch-Dreieck mit dem AV-Knoten (Atrioventrikularknoten).'
+    ],
+    [
+      'Er fängt das gesamte sauerstoffarme Blut auf, das aus Kopf, Armen, Bauch und Beinen zurück zum Herzen strömt. Über die dreizipfelige Einlassklappe (Trikuspidalklappe) leitet er es direkt nach unten in die rechte Herzkammer weiter. Gleichzeitig gibt sein elektrischer Taktgeber den genauen Rhythmus für jeden einzelnen Herzschlag vor.',
+      'Funktioniert als elastisches Niederdruck-Reservoir und als aktive Restfüllpumpe für die rechte Herzkammer. Während der Entspannungsphase (Diastole) fließt das Blut zunächst passiv hindurch, bevor die Vorhofkontraktion die letzten rund 20 Prozent Volumen nachschiebt. Zusätzlich löst der Sinusknoten in seiner Wand alle 60 bis 80 Mal pro Minute die elektrische Herzaktion aus.',
+      'Niederdruck-Empfangskammer (~2–6 mmHg) mit Schrittmacherfunktion durch spontane diastolische Depolarisation der Sinusknoten-Zellen (HCN-Schrittmacherkanäle). Bei verstärkter Wanddehnung setzen spezialisierte Kardiomyozyten das Peptidhormon ANP (atriales natriuretisches Peptid) frei, das die Natrium- und Wasserausscheidung in den Nieren steigert und den Blutdruck senkt.'
+    ],
+    [
+      'Der eingebaute Taktgeber passt deinen Puls in wenigen Sekunden automatisch an: beim Schlafen schlägt er ruhig und sparsam, beim Treppensteigen oder Sport sofort schneller. Weil der Vorhof den Blutdruck spürt, kann er den Nieren bei zu viel Flüssigkeit sogar ein Hormonsignal senden.',
+      'Wenn sich der rechte Vorhof stärker füllt, schüttet seine Wand das Hormon ANP aus, um das Blutvolumen sanft zu entlasten. Elektrische Störsignale in den Vorhöfen können zu Vorhofflimmern führen, wodurch der geordnete Takt verloren geht.',
+      'Klinisch spiegelt der rechtsatriale Druck direkt den zentralen Venendruck (ZVD) und die Volumenbelastung des rechten Herzens wider. Bei Vorhofflimmern entfällt die koordinierte Vorhofkontraktion („atrial kick“), was die Herzleistung besonders bei steifen Kammern spürbar senkt.'
+    ],
     { color: '#2563eb', clearcoat: 0.35 }
   ),
   'left-atrium': mkRich(
     'Linker Vorhof',
     'Atrium sinistrum',
-    ['Liegt oben hinten am Herzen direkt vor der Speiseröhre; empfängt 4 Lungenvenen.', 'Glattwandige obere Kammer der linken Herzhälfte mit kleinem linken Herzohr.', 'Bildet die dorsale Herzbasis; Mündung der 4 Vv. pulmonales, Übergang über Valva mitralis.'],
-    ['Nimmt frisch mit Sauerstoff beladenes Blut aus beiden Lungenflügeln auf und füllt die linke Kammer.', 'Reservoir und aktive Restfüllpumpe (~20 % Füllungsbeitrag) für den linken Ventrikel.', 'Niederdruck-Empfangskammer (~6–12 mmHg), eng gekoppelt an Lungenvenendruck und Mitralfluss.'],
-    ['Weil der linke Vorhof direkt vor der Speiseröhre liegt, können Ärzte ihn von innen schallen (TEE).', 'Die 4 Lungenvenen transportieren ausnahmsweise sauerstoffreiches Blut in Venen!', 'Vergrößerung bei Mitralklappenfehlern begünstigt Thromben im linken Herzohr bei Vorhofflimmern.'],
+    [
+      'Der linke Vorhof liegt hinten oben am Herzen, direkt vor der Speiseröhre und der großen Brustaorta. Von links und rechts münden insgesamt vier Lungenvenen in diesen glattwandigen Raum ein. Nach unten öffnet er sich über die zweizipfelige Mitralklappe direkt in die kräftige linke Herzkammer.',
+      'Bildet den größten Teil der rückwärtigen Herzbasis und besitzt eine überwiegend glatte Innenwand mit einem kleinen, muskulösen linken Herzohr. Durch die unmittelbare Nachbarschaft zur Speiseröhre (Ösophagus) trennt beide Organe nur eine dünne Bindegewebsschicht. Vier Lungenvenen (zwei linke, zwei rechte) führen ohne Klappen direkt hinein.',
+      'Dorsale Empfangskammer der linken Herzhälfte im mittleren Mediastinum mit Einmündung der vier Vv. pulmonales (Lungenvenen). Das linke Herzohr (Auricula sinistra) trägt kräftige Muskelbälkchen (Mm. pectinati), während der Ausgang über das Ostium atrioventriculare sinistrum mit der Valva mitralis (Bikuspidalklappe) zur linken Kammer führt.'
+    ],
+    [
+      'Er nimmt das frisch mit Sauerstoff beladene, hellrote Blut auf, das aus beiden Lungenflügeln zurückkehrt. In der Entspannungsphase des Herzens füllt er die starke linke Herzkammer zügig auf, damit diese sofort genug Blut für den Körperkreislauf hat. Kurz bevor die Kammer pumpt, zieht er sich einmal kräftig zusammen und drückt die letzte Portion Blut hinein.',
+      'Sammelt das oxygenierte Blut aus dem Lungenkreislauf und leitet es über die Mitralklappe in den linken Ventrikel weiter. In Ruhe reicht die passive Füllung weitgehend aus, aber bei hohem Puls unter Belastung ist der aktive Druckschub des linken Vorhofs für ein hohes Schlagvolumen entscheidend. Er puffert zudem Druckschwankungen zwischen Lunge und linker Kammer ab.',
+      'Niederdruck-Reservoir (~6–12 mmHg) zwischen Lungenstrombahn und linksventrikulärer Füllungsphase (E-Welle passiv, A-Welle aktiv durch Vorhofkontraktion). Ein Druckanstieg im linken Vorhof überträgt sich mangels Venenklappen unmittelbar rückwärts in die Lungenvenen und Lungenkapillaren.'
+    ],
+    [
+      'Die vier Lungenvenen sind eine berühmte Ausnahme im Körper: Sie heißen Venen, weil sie zum Herzen hin fließen – tragen aber trotzdem leuchtend rotes, sauerstoffreiches Blut! Weil die Speiseröhre direkt dahinterliegt, können Ärztinnen und Ärzte den linken Vorhof bei Bedarf mit einer feinen Ultraschallsonde von innen gestochen scharf untersuchen.',
+      'Bei einer Verengung oder Undichtigkeit der Mitralklappe muss der linke Vorhof gegen höheren Widerstand arbeiten und dehnt sich allmählich aus. Dadurch staut sich Blut in Richtung Lunge zurück, was sich zuerst als Kurzatmigkeit bei Belastung bemerkbar macht.',
+      'Die transösophageale Echokardiografie (TEE) nutzt die direkte Nachbarschaft zum Ösophagus, um das linke Herzohr hochauflösend darzustellen. Bei Vorhofflimmern ist das linke Herzohr der häufigste Entstehungsort kardialer Thromben (Blutgerinnsel), weshalb eine gezielte Gerinnungshemmung vor Schlaganfällen schützt.'
+    ],
     { color: '#dc2626', clearcoat: 0.35 }
   ),
   'right-ventricle': mkRich(
     'Rechte Herzkammer',
     'Ventriculus dexter',
-    ['Liegt vorne rechts am Herzen direkt hinter dem Brustbein und umschließt die linke Kammer halbmondförmig.', 'Dünnere Muskelwand (~3–4 mm) mit Trikuspidal-Einlass und Pulmonalklappen-Auslass.', 'Sichelförmiger Querschnitt, Trabeculae carneae, Moderatorband (Trabecula septomarginalis) & Conus arteriosus.'],
-    ['Pumpt das sauerstoffarme Blut sanft und mit niedrigem Druck direkt nebenan in die Lunge!', 'Baut ~25 mmHg systolischen Druck für den kurzen, widerstandsarmen Lungenkreislauf auf.', 'Niederdruckpumpe (~25/4 mmHg) mit gleichem Schlagvolumen (~70 mL) wie der linke Ventrikel.'],
-    ['Braucht viel weniger Muskelkraft als links, weil die Lunge direkt neben dem Herzen liegt.', 'Beide Kammern müssen trotzdem pro Schlag exakt dieselbe Blutmenge auswerfen!', 'Chronischer Lungenhochdruck (Cor pulmonale) führt zu Hypertrophie und Rechtsherzbelastung.'],
+    [
+      'Die rechte Herzkammer liegt vorne am Herzen direkt hinter dem Brustbein und schmiegt sich halbmondförmig um die runde linke Kammer herum. Ihre Muskelwand ist etwa 3 bis 4 Millimeter dünn – ungefähr ein Drittel so dick wie links. Innen bilden feine Muskelbälkchen und Sehnenfäden eine stabile Haltestruktur für die Einlassklappe.',
+      'Nimmt die gesamte Vorderfläche des Herzens ein und besitzt im Querschnitt eine typische Sichelform. Der Blutstrom fließt zunächst über die Trikuspidalklappe hinein und biegt dann nach oben in den trichterförmigen Ausfluss (Conus arteriosus) zur Lungenklappe ab. Ein spezielles Muskelband (Moderatorband) führt elektrische Leitungsfasern quer durch die Kammer zur Außenwand.',
+      'Sichelförmige Niederdruckkammer (Wandstärke ~3–4 mm) mit kräftigen Trabeculae carneae (Fleischbalken), drei Papillarmuskeln und der Trabecula septomarginalis (Moderatorband mit rechtem Tawara-Schenkel). Einlassbahn (Valva tricuspidalis) und glattwandige Ausstrombahn (Infundibulum → Valva trunci pulmonalis) bilden einen charakteristischen V-förmigen Flussweg.'
+    ],
+    [
+      'Sie pumpt das verbrauchte, sauerstoffarme Blut sanft und mit niedrigem Druck direkt nebenan in beide Lungenflügel. Dort gibt das Blut Kohlendioxid ab und lädt sich sofort wieder mit frischem Sauerstoff auf. Obwohl sie mit viel weniger Druck arbeitet als die linke Seite, muss sie pro Schlag exakt dieselbe Blutmenge weiterbefördern!',
+      'Erzeugt in der Auswurfphase (Systole) einen milden Druck von rund 25 mmHg – genau richtig für das feine, druckempfindliche Kapillarnetz der Lunge. Dabei verkürzt sich ihre freie Wand wie ein Blasebalg gegen die feste Kammerscheidewand. Jeder Schlag wirft in Ruhe rund 70 Milliliter Blut in den Lungenkreislauf aus.',
+      'Niederdruck-Volumenpumpe (~25/4 mmHg) in strenger Serienschaltung mit dem linken Ventrikel (identisches Herzzeitvolumen von ~5 L/min in Ruhe). Die Auswurfleistung entsteht überwiegend durch longitudinale Verkürzung der Basis Richtung Spitze sowie Blasebalg-Kompression gegen das muskuläre Septum.'
+    ],
+    [
+      'Weil die Lunge unmittelbar neben dem Herzen liegt und ihre Gefäße sehr weit und elastisch sind, braucht die rechte Kammer nur etwa ein Fünftel des Drucks der linken Seite. So bleiben die hauchdünnen Lungenbläschen vor zu hohem Flüssigkeitsdruck geschützt.',
+      'Steigt der Widerstand in den Lungengefäßen dauerhaft an – etwa bei chronischen Lungenerkrankungen –, muss die dünnwandige rechte Kammer viel schwerer arbeiten. Sie verdickt zunächst ihre Wand und kann langfristig überlastet werden.',
+      'Eine chronische Druckbelastung durch pulmonale Hypertonie führt zum Cor pulmonale (Rechtsherzhypertrophie bis Rechtsherzinsuffizienz). Ein akuter Gefäßverschluss der Lungenstrombahn (Lungenembolie) kann die dünne rechte Kammer binnen Minuten dekompensieren lassen.'
+    ],
     { color: '#1d4ed8', clearcoat: 0.38 }
   ),
   'left-ventricle': mkRich(
     'Linke Herzkammer',
     'Ventriculus sinister',
-    ['Bildet die kräftige linke Seite und die Herzspitze (Apex) mit extrem dicker Muskelwand.', 'Rund dreimal dickere Muskelwand (10–14 mm) als rechts mit kegelförmigem Innenraum.', 'Konzentrische Myokardarchitektur, 2 kräftige Papillarmuskeln, Sehnenfäden & Aorten-Ausstrombahn.'],
-    ['Die stärkste Pumpe im Körper – drückt frisches Blut mit Kraft bis in Kopf, Hände und Zehen!', 'Erzeugt ~120 mmHg Druck und wirft pro Schlag ~70 mL Blut in die Aorta aus.', 'Hochdruckpumpe (120/8 mmHg), Ejektionsfraktion (EF) 55–70 %, Frank-Starling-Mechanismus.'],
-    ['Du spürst ihren kräftigen Schlag links unter der Brustwarze als Herzspitzenstoß!', 'Ausdauertraining macht die Kammer geräumiger, sodass der Ruhepuls sinken kann.', 'Dauerhafter Bluthochdruck führt zur linksventrikulären Hypertrophie (Wandverdickung).'],
+    [
+      'Die linke Herzkammer bildet die kräftige linke Seite und die nach unten-links zeigende Herzspitze. Ihre Muskelwand ist mit 10 bis 14 Millimetern etwa dreimal so dick wie die der rechten Kammer. Im Inneren sitzen zwei starke kegelförmige Papillarmuskeln, die über Sehnenfäden die Einlassklappe (Mitralklappe) wie Fallschirmleinen festhalten.',
+      'Kegelförmige Hochdruckkammer mit rundem Querschnitt und mächtiger konzentrischer Herzmuskulatur (Myokard). Das Blut strömt aus dem linken Vorhof über die Mitralklappe ein und wird nach oben rechts durch die Aortenklappe in die Hauptschlagader gedrückt. Die beiden großen Papillarmuskeln verhindern, dass die Klappensegel bei hohem Druck in den Vorhof zurückschlagen.',
+      'Ellipsoid-kegelförmige Hochdruckkammer (Wanddicke 10–14 mm) mit zweigeteiltem Papillarmuskelapparat (M. papillaris ant./post.) und Chordae tendineae zur Valva mitralis. Die schraubenförmig gekreuzten Muskelschichten erzeugen eine effiziente Auswring-Bewegung (Torsion) in Richtung Aortenklappe (Valva aortae).'
+    ],
+    [
+      'Sie ist das stärkste Kraftwerk des Körpers: Mit jedem einzelnen Herzschlag presst sie frisches, sauerstoffreiches Blut durch die Hauptschlagader bis hinauf ins Gehirn und hinunter bis in die Zehenspitzen. In Ruhe wirft sie pro Schlag etwa 70 Milliliter aus – bei intensiver Bewegung kann sie ihre Leistung auf mehr als das Vierfache steigern!',
+      'Baut in der Anspannungs- und Auswurfphase (Systole) einen Druck von rund 120 mmHg auf, um die Aortenklappe zu öffnen und den gesamten Körperkreislauf anzutreiben. Je stärker sie in der Ruhephase gedehnt wird, desto kräftiger zieht sie sich automatisch wieder zusammen (Frank-Starling-Mechanismus). So gleicht sie Belastungswechsel von Schlag zu Schlag selbstständig aus.',
+      'Hochdruckpumpe des großen Kreislaufs (~120/8 mmHg) mit normaler Ejektionsfraktion (Auswurffraktion, EF) von 55–70 %. Durch den Frank-Starling-Mechanismus passt sich die Kontraktionskraft intrinsisch an die enddiastolische Vorlast (Füllung) an, ergänzt durch sympathische Inotropie-Steigerung über β₁-Rezeptoren.'
+    ],
+    [
+      'Wenn du nach dem Laufen deine Hand links auf die Brust legst, spürst du genau das kraftvolle Klopfen der linken Herzspitze (Herzspitzenstoß). Regelmäßiger Ausdauersport macht diese Kammer etwas geräumiger und kräftiger, weshalb trainierte Menschen oft einen angenehm niedrigen Ruhepuls haben.',
+      'Muss die linke Kammer über Jahre gegen dauerhaft erhöhten Blutdruck oder eine verengte Aortenklappe anpumpen, verdickt sich ihre Muskelwand immer weiter. Irgendwann wird der dicke Muskel steifer und lässt sich schwerer wieder mit Blut füllen.',
+      'Chronische Nachlasterhöhung (arterielle Hypertonie, Aortenklappenstenose) induziert eine konzentrische linksventrikuläre Hypertrophie, die das Risiko für diastolische Herzinsuffizienz und Durchblutungsstörungen der inneren Wandschichten (Subendokard) deutlich erhöht.'
+    ],
     { color: '#991b1b', clearcoat: 0.42 }
   ),
   'ventricular-wall': mkRich(
-    'Herzmuskelwand & Scheidewand',
+    'Herzmuskelwand & Kammerscheidewand',
     'Myocardium & Septum interventriculare',
-    ['Die kräftige mittlere Muskelschicht bildet die Außenwände und die feste Trennwand zwischen beiden Kammern.', 'Spiralig verflochtene Herzmuskelzellen plus muskulär-membranöse Kammerscheidewand.', 'Quergestreiftes Arbeitsmyokard (Glanzstreifen/Gap Junctions) & Septum mit His-Tawara-Schenkeln.'],
-    ['Zieht sich rhythmisch zusammen und trennt frisches rotes von verbrauchtem blauem Blut sauber!', 'Erzeugt die Pumpkraft der Systole und leitet die elektrische Erregung blitzschnell bis zur Herzspitze.', 'Funktionelles Synzytium mit Ca²⁺-induzierter Ca²⁺-Freisetzung; Tawara-Schenkel im Septum.'],
-    ['Herzmuskelzellen ermüden niemals – sie schlagen über 100.000-mal jeden einzelnen Tag!', 'Über winzige Poren (Gap Junctions) schlagen Millionen Zellen perfekt synchron.', 'Eine Unterbrechung der Blutversorgung führt zum Herzinfarkt (Myokardnekrose).'],
+    [
+      'Die dicke mittlere Muskelschicht (Myokard) umhüllt das ganze Herz und bildet innen eine stabile Scheidewand zwischen rechter und linker Herzkammer. Anders als Arm- oder Beinmuskeln sind die Herzmuskelzellen wie ein dreidimensionales Geflecht vernetzt und in Spiralen gewickelt. Außen schützt eine glatte Hülle, innen kleidet eine spiegelglatte Schicht alle Kammern aus.',
+      'Das Arbeitsmyokard liegt zwischen der inneren Auskleidung (Endokard) und der äußeren Herzoberfläche (Epikard). Die Kammerscheidewand besteht unten fast vollständig aus kräftigem Muskelgewebe und ganz oben aus einer dünnen Bindegewebsplatte. Mitten durch diese Scheidewand verlaufen die schnellen elektrischen Leitungsbahnen bis in die Herzspitze.',
+      'Quergestreifte, verzweigte Kardiomyozyten verbunden über Glanzstreifen (Disci intercalares mit Desmosomen und Gap Junctions) als funktionelles Synzytium. Das Septum interventriculare (Pars muscularis & Pars membranacea) beherbergt das His-Bündel und die beiden Tawara-Schenkel des Reizleitungssystems.'
+    ],
+    [
+      'Die Herzmuskelwand zieht sich rhythmisch zusammen und wringt das Blut wie aus einem nassen Schwamm kräftig nach oben in die großen Schlagadern aus. Gleichzeitig trennt die dichte Scheidewand das frische rote Blut links zuverlässig vom verbrauchten blauen Blut rechts. Winzige Verbindungsporen zwischen den Zellen sorgen dafür, dass Millionen Muskelzellen perfekt im Gleichtakt schlagen.',
+      'Wandelt chemische Energie aus Sauerstoff, Fettsäuren und Glukose pausenlos in mechanische Pumparbeit um. Über die elektrischen Leitungsbahnen in der Scheidewand erreicht der Startimpuls zuerst die Herzspitze, sodass sich die Kammern von unten nach oben zu den Auslassklappen hin entleeren. Eine lange elektrische Ruhephase verhindert, dass sich der Herzmuskel jemals verkrampft.',
+      'Elektromechanische Kopplung über Ca²⁺-induzierte Ca²⁺-Freisetzung aus dem sarkoplasmatischen Retikulum (RyR2) mit ausgeprägter Plateauphase (L-Typ-Ca²⁺-Kanäle), die eine Tetanisierung (Dauerkontraktion) physiologisch ausschließt. Die extrem hohe Mitochondriendichte (~35 % Zellvolumen) sichert rein aerobe Energiegewinnung.'
+    ],
+    [
+      'Deine Herzmuskelzellen sind echte Ausdauerwunder: Sie schlagen über 100.000 Mal pro Tag und über 2,5 Milliarden Mal in einem langen Leben – ohne jemals eine Pause einzulegen! Damit das gelingt, sind sie randvoll mit winzigen Kraftwerken (Mitochondrien) gepackt.',
+      'Wird die Blutversorgung eines Wandabschnitts durch ein verschlossenes Herzkranzgefäß unterbrochen, bekommen die Muskelzellen sofort Sauerstoffmangel. Ohne rasche Hilfe stirbt das betroffene Gewebe ab und wird durch nicht-pumpendes Narbengewebe ersetzt (Herzinfarkt).',
+      'Ein angeborener Defekt in der Scheidewand (Ventrikelseptumdefekt, VSD) zählt zu den häufigsten angeborenen Herzfehlern und erzeugt einen Links-Rechts-Shunt. Elektrische Leitungsstörungen in den Septum-Schenkeln zeigen sich im EKG als Rechts- oder Linksschenkelblock.'
+    ],
     { color: '#a8222d', clearcoat: 0.38 }
   ),
   'ascending-aorta': mkRich(
-    'Aufsteigende Aorta',
+    'Aufsteigende Aorta (Hauptschlagader)',
     'Aorta ascendens',
-    ['Erster Abschnitt der Hauptschlagader direkt oberhalb der Aortenklappe mitten über dem Herzen.', 'Ca. 5 cm langes, elastisches Anfangsrohr mit drei kleinen Aussackungen an der Klappenbasis.', 'Bulbus aortae (Sinus Valsalvae) mit Abgängen der rechten und linken Koronararterie.'],
-    ['Fängt die volle Druckwelle jedes Herzschlags elastisch auf und speist sofort die Herzkranzgefäße.', 'Elastische Wand dehnt sich in der Systole und treibt das Blut in der Diastole gleichmäßig weiter.', 'Windkesselfunktion wandelt pulsatilen Auswurf in kontinuierlichen peripheren Fluss um.'],
-    ['Unmittelbar hinter der Aortenklappe versorgt sich das Herz zuerst selbst mit frischem Blut!', 'Im Alter lässt die Elastizität nach, wodurch der obere Blutdruckwert (Systole) ansteigen kann.', 'Erweiterungen (Aneurysmen) oder Einrisse (Dissektion Typ A) sind kardiologische Notfälle.'],
+    [
+      'Die aufsteigende Aorta ist das allererste, etwa 5 Zentimeter lange Anfangsstück der größten Schlagader deines Körpers. Sie beginnt direkt über der Aortenklappe in der Mitte über dem Herzen und steigt schräg nach rechts oben an. Unmittelbar hinter den drei halbmondförmigen Taschen der Aortenklappe bildet ihre Wand drei kleine Ausbuchtungen.',
+      'Etwa 2,5 bis 3 Zentimeter weite, außerordentlich elastische Hauptarterie im mittleren Brustraum, noch größtenteils vom Herzbeutel umschlossen. Ihre dreischichtige Wand ist besonders reich an elastischen Fasernetzen, um den enormen Auswurfdruck der linken Kammer sicher abzufedern. Aus zwei der drei kleinen Taschen an ihrer Wurzel (Sinus Valsalvae) entspringen unmittelbar die rechte und linke Herzkranzarterie.',
+      'Anfangssegment der Aorta (Arterie vom elastischen Typ) vom Anulus aorticus bis zum Abgang des Truncus brachiocephalicus. Der Bulbus aortae bildet drei Sinus aortae (Valsalvae); aus dem rechten und linken Sinus gehen die Ostien der RCA und LCA ab, wodurch die Klappentaschen die Mündungen während der Systole nicht verschließen.'
+    ],
+    [
+      'Sie fängt die volle, kraftvolle Druckwelle jedes einzelnen Herzschlags elastisch auf, dehnt sich dabei leicht aus und federt danach sanft zurück. Dadurch schiebt sie das Blut selbst in den kurzen Pausen zwischen zwei Herzschlägen gleichmäßig weiter durch den Körper. Außerdem zweigt sie als allererstes frisches Blut für die Herzkranzgefäße ab!',
+      'Erfüllt die lebenswichtige Windkesselfunktion: Sie speichert einen Teil der Auswurfenergie elastisch in ihrer gedehnten Wand und gibt ihn während der Entspannungsphase (Diastole) wieder an den Blutstrom ab. So verwandelt sie das ruckartige Pumpen des Herzens in einen ruhigen, kontinuierlichen Fluss. Gleichzeitig füllt dieser Rückfederungsdruck die Herzkranzarterien optimal.',
+      'Elastischer Druckspeicher (Windkesseleffekt), der die systolische Druckamplitude dämpft und den diastolischen Blutfluss sowie die koronare Perfusion aufrechterhält. Rund die Hälfte des Schlagvolumens wird während der Systole kurzfristig in der gedehnten Aortenwand zwischengespeichert.'
+    ],
+    [
+      'Das Herz denkt zuerst an seine eigene Versorgung: Unmittelbar hinter der Ausgangsklappe nimmt es sich das sauerstoffreichste Blut für seine eigenen Kranzarterien. Nur so kann es rund um die Uhr pausenlos weiterpumpen.',
+      'Mit zunehmendem Alter verlieren die elastischen Fasern der Aortenwand nach und nach etwas Spannkraft. Weil die Wand weniger nachgibt, steigt häufig der obere Blutdruckwert (Systole), während der untere Wert gleich bleibt oder sinkt.',
+      'Krankhafte Erweiterungen der aufsteigenden Aorta (Aortenaneurysma) oder ein Einriss der inneren Wandschicht (Aortendissektion Typ Stanford A) sind akute herzchirurgische Notfälle, da eine Ruptur in den Herzbeutel zur lebensbedrohlichen Herzbeuteltamponade führen kann.'
+    ],
     { color: '#ef4444', clearcoat: 0.48 }
   ),
   'aortic-arch': mkRich(
     'Aortenbogen',
     'Arcus aortae',
-    ['Macht hoch oben am Herzen einen kräftigen Bogen nach hinten links über die Lungenarterie.', 'Entlässt oben drei große Hauptäste für Kopf, Gehirn und beide Arme.', 'Arcus aortae mit Truncus brachiocephalicus, A. carotis communis sinistra & A. subclavia sinistra.'],
-    ['Verteilt sauerstoffreiches Blut gezielt nach oben ins Gehirn, in beide Arme und abwärts in den Körper.', 'Trägt Drucksensoren (Barorezeptoren), die dem Hirnstamm laufend den Blutdruck melden.', 'Barorezeptor-Afferenzen (N. X) regulieren kurzfristig Herzfrequenz und Gefäßwiderstand.'],
-    ['Sein Bogen lenkt den starken Blutstrom verwirbelungsarm in Richtung Wirbelsäule um.', 'Dehnungsfühler in der Wand verhindern Blutdruck-Achterbahnen beim schnellen Aufstehen.', 'Aortenisthmusstenose bezeichnet eine angeborene Engstelle am Übergang zur Brustaorta.'],
+    [
+      'Hoch oben über dem Herzen schlägt die Hauptschlagader einen kräftigen, eleganten Bogen nach hinten und links über die Lungenarterie hinweg. An der Oberseite dieses Bogens zweigen nacheinander drei dicke Hauptäste wie Baumstämme nach oben ab. Danach zieht die Aorta links neben der Wirbelsäule senkrecht nach unten in Brust und Bauch.',
+      'Verbindet die aufsteigende Aorta mit der absteigenden Brustaorta und liegt im oberen Mittelfellraum knapp hinter dem oberen Brustbein. Seine drei großen Äste sind rechts der gemeinsame Arm-Kopf-Stamm (Truncus brachiocephalicus), in der Mitte die linke Halsschlagader und links die linke Schlüsselbeinarterie. Direkt unter dem Bogen zieht ein wichtiger Stimmbandnerv in einer engen Schleife hindurch.',
+      'Bogenförmiger Abschnitt im oberen Mediastinum mit den drei supraaortalen Hauptästen (Truncus brachiocephalicus, A. carotis communis sinistra, A. subclavia sinistra). An seiner konkaven Unterseite befestigt sich das Lig. arteriosum (Botalli) zur linken Lungenarterie, um das sich der linke N. laryngeus recurrens schlingt.'
+    ],
+    [
+      'Der Aortenbogen verteilt das frische, sauerstoffreiche Blut gezielt in zwei Hauptrichtungen: über die drei oberen Äste hinauf ins Gehirn, ins Gesicht und in beide Arme, und über den absteigenden Bogen hinunter in alle Bauchorgane und Beine. Sein sanfter Schwung lenkt den schnellen Blutstrom ohne unnötige Verwirbelungen um. Eingebaute Druckfühler in seiner Wand melden dem Gehirn laufend den aktuellen Blutdruck.',
+      'Sichert die bevorzugte, hochdruckstabile Durchblutung von Gehirn und oberen Extremitäten unmittelbar nach dem Herzen. Feine Dehnungsrezeptoren (Barorezeptoren) in seiner Wand registrieren jeden Druckanstieg oder -abfall binnen Millisekunden und leiten ihn über den Vagusnerv an den Hirnstamm weiter. So stabilisiert der Körper den Blutdruck blitzschnell, etwa wenn du rasch aufstehst.',
+      'Strömungsmechanisch optimierte Umleitung des Herzzeitvolumens in die supraaortale und deszendierende Strombahn. Barorezeptoren (Pressorezeptoren) im Arcus aortae liefern über afferente Fasern des N. vagus (X) zentrale Regelgrößen für den arteriellen Barorezeptorreflex im Nucleus tractus solitarii.'
+    ],
+    [
+      'Wenn du morgens schnell aus dem Bett springst, melden die Druckfühler im Aortenbogen sofort einen kurzen Druckabfall. Binnen eines einzigen Herzschlags ziehen sich die Gefäße leicht zusammen und der Puls steigt kurz an, damit dir nicht schwindelig wird!',
+      'Vor der Geburt verbindet ein kurzes Gefäß (Ductus arteriosus) die Lungenarterie direkt mit dem Aortenbogen, um die noch nicht atmende Lunge zu umgehen. Kurz nach dem ersten Atemzug verschließt sich diese Abkürzung automatisch zu einem kleinen Band.',
+      'Eine angeborene Engstelle am Übergang zur absteigenden Aorta nennt man Aortenisthmusstenose; sie führt typischerweise zu hohem Blutdruck in den Armen und abgeschwächtem Puls in den Beinen. Ein Aneurysma im Bogen kann durch Druck auf den linken N. laryngeus recurrens Heiserkeit auslösen.'
+    ],
     { color: '#dc2626', clearcoat: 0.48 }
   ),
   'pulmonary-trunk': mkRich(
     'Lungenarterie (Truncus pulmonalis)',
     'Truncus pulmonalis',
-    ['Steigt vorne links aus der rechten Herzkammer auf und gabelt sich unter dem Aortenbogen.', 'Kurzer Hauptstamm (~5 cm), der sich in linke und rechte Lungenarterie verzweigt.', 'Beginnt an der Valva trunci pulmonalis; Bifurcatio trunci pulmonalis in Aa. pulmonales dex./sin.'],
-    ['Transportiert das sauerstoffarme Blut aus der rechten Kammer direkt in beide Lungenflügel.', 'Leitet venöses Blut zum Gasaustausch an die Lungenbläschen (Niederdrucksystem ~15 mmHg).', 'Ausnahme-Regel: Arterie (vom Herzen weg), führt aber O₂-armes Blut (SO₂ ~75 %).'],
-    ['Hier gilt: „Arterie“ bedeutet immer „vom Herzen weg“ – auch wenn das Blut noch keinen Sauerstoff hat!', 'Die Pulmonalklappe verhindert, dass Blut in der Ruhephase zurück in die rechte Kammer läuft.', 'Ein verschlepptes Blutgerinnsel aus Beinvenen kann hier eine Lungenembolie auslösen.'],
+    [
+      'Die Lungenarterie steigt vorne links direkt aus der rechten Herzkammer auf und überkreuzt dabei die aufsteigende Aorta. Nach etwa 5 Zentimetern teilt sie sich genau unterhalb des Aortenbogens T-förmig in eine linke und eine rechte Lungenarterie. An ihrem Eingang sitzt die Pulmonalklappe aus drei zarten halbmondförmigen Taschen.',
+      'Kurzer, weiter Hauptstamm des Lungenkreislaufs, der an der Pulmonalklappe beginnt und noch innerhalb des Herzbeutels verläuft. Seine Wand ist deutlich dünner als die der Aorta, weil der Druck im Lungenkreislauf sehr niedrig ist. Die beiden Hauptäste ziehen jeweils direkt zum rechten und linken Lungenhilus (Lungenpforte) und verzweigen sich dort entlang der Bronchien.',
+      'Beginnt am Conus arteriosus der rechten Kammer mit der Valva trunci pulmonalis und teilt sich in der Bifurcatio trunci pulmonalis in A. pulmonalis dextra und sinistra. Als elastisches Niederdruckgefäß (mittlerer Druck ~15 mmHg) führt sie funktionell venöses Blut in die kapilläre Lungenstrombahn.'
+    ],
+    [
+      'Sie bringt das gesamte sauerstoffarme, mit Kohlendioxid beladene Blut aus der rechten Herzkammer auf direktem Weg in beide Lungenflügel. In den feinsten Verästelungen rund um die Lungenbläschen wird das Blut in weniger als einer Sekunde wieder mit frischem Sauerstoff aufgeladen. Die Taschenklappe am Eingang verhindert zuverlässig, dass Blut zwischen zwei Herzschlägen zurückläuft.',
+      'Verbindet das rechte Herz als Niederdruck-Verteiler mit dem riesigen Gasaustauschnetz beider Lungen. Weil sie das Blut vom Herzen wegführt, heißt sie anatomisch Arterie – obwohl sie als einzige große Arterie nach der Geburt sauerstoffarmes Blut transportiert. Die geringe Wandspannung erlaubt eine schnelle Anpassung an steigende Durchblutung bei Sport.',
+      'Zuleitendes Gefäß des kleinen Kreislaufs (Vas publicum der Lunge) mit gemischtvenöser Sauerstoffsättigung (SO₂ ~75 %). Durch den Euler-Liljestrand-Reflex (hypoxische pulmonale Vasokonstriktion) drosseln nachgeschaltete Lungenarteriolen schlecht belüftete Lungenareale gezielt zugunsten gut belüfteter Abschnitte.'
+    ],
+    [
+      'Ein klassischer Merksatz der Anatomie wird hier besonders deutlich: „Arterie“ bedeutet immer „vom Herzen weg“, und „Vene“ bedeutet immer „zum Herzen hin“ – unabhängig davon, ob das Blut gerade viel oder wenig Sauerstoff enthält!',
+      'Bei körperlicher Anstrengung öffnen sich zusätzliche feine Lungengefäße, sodass dreimal so viel Blut durch die Lunge fließen kann, ohne dass der Druck in der Lungenarterie stark ansteigt.',
+      'Löst sich ein Blutgerinnsel aus den tiefen Bein- oder Beckenvenen, wandert es über das rechte Herz direkt in die Lungenarterie und kann dort eine akute Lungenembolie verursachen. Ein anhaltender Druckanstieg über 20 mmHg im Mittel definiert die pulmonale Hypertonie.'
+    ],
     { color: '#3b82f6', clearcoat: 0.42 }
   ),
   'superior-vena-cava': mkRich(
     'Obere Hohlvene',
     'Vena cava superior',
-    ['Dicke blaue Sammelvene rechts neben der Aorta – mündet von oben in den rechten Vorhof.', 'Entsteht aus dem Zusammenfluss beider Kopf-Arm-Venen (Vv. brachiocephalicae).', 'Klappenloses zentrales Gefäß im oberen Mediastinum mit Einmündung der V. azygos.'],
-    ['Bringt das gesamte verbrauchte Blut aus Kopf, Gehirn, Hals und beiden Armen zurück ins Herz.', 'Sichert den kontinuierlichen venösen Rückstrom der oberen Körperhälfte (ZVD ~2–8 mmHg).', 'Der zentrale Venendruck (ZVD) spiegelt Volumenstatus und Rechtsherzfüllung wider.'],
-    ['Beim Einatmen entsteht Unterdruck im Brustkorb, der das Blut hier aktiv zum Herzen saugt!', 'Ärzte nutzen diese große Vene auf Intensivstationen für zentrale Venenkatheter (ZVK).', 'Kompression im Mediastinum führt zur oberen Einflussstauung (Vena-cava-superior-Syndrom).'],
+    [
+      'Die obere Hohlvene ist eine dicke, bläuliche Sammelvene rechts direkt neben der aufsteigenden Aorta. Sie entsteht im oberen Brustraum aus dem Zusammenfluss der beiden großen Kopf-Arm-Venen und mündet von oben direkt in den rechten Vorhof. Wie alle ganz großen Körperstammvenen besitzt sie innen keine Venenklappen.',
+      'Etwa 7 Zentimeter langes, rund 2 Zentimeter weites Sammelgefäß im oberen rechten Mittelfellraum. Sie vereinigt die rechte und linke V. brachiocephalica (die Blut aus Kopf, Hals und Armen bringen) und nimmt kurz vor dem Herzen zusätzlich die V. azygos von der hinteren Brustwand auf. Ihre dünne, elastische Wand lässt sich leicht dehnen und reagiert empfindlich auf Druckänderungen im Brustkorb.',
+      'Klappenloses zentrales Kapazitätsgefäß rechts der Aorta ascendens im oberen Mediastinum, gebildet durch Zusammenfluss von V. brachiocephalica dextra und sinistra hinter dem 1. rechten Rippenknorpel. Mündet kranial in den Sinus venarum cavarum des rechten Vorhofs und nimmt dorsal den Arcus venae azygos auf.'
+    ],
+    [
+      'Sie sammelt das gesamte sauerstoffarme, verbrauchte Blut aus dem Gehirn, dem Kopf, dem Hals, beiden Armen und der oberen Brustwand ein. Ohne Umwege leitet sie dieses Blut zurück in den rechten Vorhof des Herzens, damit es gleich wieder in die Lunge gepumpt werden kann. Beim Einatmen hilft der sanfte Unterdruck im Brustkorb, das Blut aktiv anzusaugen.',
+      'Sichert den stetigen venösen Rückstrom der gesamten oberen Körperhälfte zum rechten Herzen. In aufrechter Haltung unterstützt zusätzlich die Schwerkraft den Blutfluss nach unten Richtung Herz. Zusammen mit der unteren Hohlvene bestimmt sie maßgeblich, wie gut das Herz für den nächsten Schlag gefüllt wird.',
+      'Gewährleistet die venöse Drainage oberhalb des Zwerchfells bei niedrigem zentralem Venendruck (ZVD ~2–8 mmHg). Inspiratorischer intrathorakaler Unterdruck wirkt als zusätzliche Saugpumpe und steigert die rechtsventrikuläre Vorlast gemäß dem Frank-Starling-Gesetz.'
+    ],
+    [
+      'Wenn du tief einatmest, dehnt sich dein Brustkorb aus und erzeugt einen feinen Sog – genau dadurch strömt das Blut in der oberen Hohlvene noch leichter ins Herz zurück! Außerdem münden in die beiden zulaufenden Kopf-Arm-Venen auch die großen Sammelgänge des Lymphsystems.',
+      'Auf Intensivstationen und bei großen Operationen nutzen Ärztinnen und Ärzte genau den Übergang von der oberen Hohlvene zum rechten Vorhof als Zielpunkt für zentrale Venenkatheter (ZVK), um Medikamente sicher zu verabreichen und den Füllungsdruck zu messen.',
+      'Drückt eine Raumforderung im oberen Mediastinum die dünnwandige Vene zusammen, entsteht eine obere Einflussstauung (Vena-cava-superior-Syndrom) mit gestauten Halsvenen und Gesichtsschwellung.'
+    ],
     { color: '#1e40af', clearcoat: 0.38 }
   ),
   'left-coronary': mkRich(
     'Linke Herzkranzarterie',
     'Arteria coronaria sinistra (LCA)',
-    ['Zweigt links aus der Aortenwurzel ab und überzieht Vorderwand und linke Herzseite wie ein Geäst.', 'Kurzer Hauptstamm teilt sich in vorderen Ast (RIVA/LAD) und Kranzast (RCX).', 'LCA (Hauptstamm → RIVA/LAD & RCX) versorgt Vorderwand, vordere 2/3 des Septums & linke Kammer.'],
-    ['Versorgt die extrem arbeitende linke Herzkammer ununterbrochen mit Sauerstoff und Nährstoffen!', 'Deckt den Hauptteil des enormen Sauerstoffbedarfs der linken Kammerwand.', 'Funktionelle Endarterie; Durchblutung erfolgt wegen des hohen Wanddrucks vorwiegend in der Diastole!'],
-    ['Die Herzkranzgefäße füllen sich vor allem dann, wenn sich der Herzmuskel kurz entspannt!', 'Bei Sport weiten sie sich blitzschnell und steigern die Durchblutung bis ums Vierfache.', 'Ein Verschluss der RIVA verursacht einen großen Vorderwandinfarkt (lebenswichtige Akuttherapie).'],
+    [
+      'Die linke Herzkranzarterie entspringt links direkt am Anfang der Aorta und zieht unter der Lungenarterie hindurch an die Herzvorderseite. Schon nach einem kurzen Hauptstamm von etwa 1 bis 2 Zentimetern gabelt sie sich in zwei große Hauptäste auf. Wie ein feines Flussnetz umschlingen ihre Zweige die gesamte Vorderwand, die linke Seite und die Herzspitze.',
+      'Beginnt im linken Sinus Valsalvae der Aortenwurzel als kurzer Hauptstamm und teilt sich in den vorderen absteigenden Ast (RIVA/LAD) und den seitlichen Kranzast (RCX). Der vordere Ast läuft in der Rinne zwischen beiden Herzkammern bis zur Herzspitze hinab und versorgt zusätzlich die vorderen zwei Drittel der Kammerscheidewand. Der Kranzast zieht links um das Herz herum zur Seiten- und Hinterwand.',
+      'Arteria coronaria sinistra (LCA): kurzer Hauptstamm (Truncus communis) mit Bifurkation in Ramus interventricularis anterior (RIVA/LAD, inkl. Diagonal- und Septalästen) und Ramus circumflexus (RCX, inkl. Marginalästen). Versorgt den größten Teil des linksventrikulären Myokards, die Herzspitze und die anterioren zwei Drittel des Septums.'
+    ],
+    [
+      'Obwohl das Herz selbst innen voller Blut ist, kann der dicke Herzmuskel keinen Sauerstoff direkt aus den Herzkammern aufnehmen. Deshalb übernimmt diese Arterie die lebenswichtige Aufgabe, die extrem hart arbeitende linke Herzkammer rund um die Uhr mit frischem Sauerstoff und Energie zu versorgen! Bei körperlicher Anstrengung weitet sie sich rasch, um sofort viel mehr Blut durchzulassen.',
+      'Liefert den Hauptteil des enormen Sauerstoffbedarfs für den dicksten Muskel des Herzens. Eine besondere physiologische Eigenschaft: Während sich die linke Kammer kräftig zusammenzieht, quetscht der hohe Muskeldruck ihre eigenen feinen Gefäße kurz ab – deshalb strömt das Blut in der linken Herzkranzarterie vor allem in der Entspannungsphase (Diastole)!',
+      'Funktionelle Endarterie (nur spärliche Kollateralen) mit überwiegend diastolischer Perfusion, da die hohe intramyokardiale Wandspannung während der Systole den Fluss im linken Ventrikel stark drosselt. Lokale Stoffwechselprodukte (u. a. Adenosin, NO) passen die Koronarreserve bei Belastung um das 4- bis 5-Fache an.'
+    ],
+    [
+      'Der Herzmuskel schöpft schon in Ruhe rund 70 Prozent des verfügbaren Sauerstoffs aus dem Blut der Herzkranzarterien – mehr als jedes andere Organ! Deshalb braucht er bei Sport sofort eine deutlich höhere Durchblutung.',
+      'Verkalkungen (Plaques) verengen die Herzkranzarterien über Jahre schleichend (koronare Herzkrankheit). Bei Belastung entsteht dann ein typisches Engegefühl in der Brust (Angina pectoris), weil der Muskel kurzzeitig zu wenig Sauerstoff bekommt.',
+      'Ein akuter thrombotischer Verschluss des vorderen Hauptastes (RIVA/LAD) verursacht einen ausgedehnten Vorderwandinfarkt und ist ein zeitkritischer Notfall („Time is Muscle“), der rasch per Herzkatheter (PCI/Stent) wiedereröffnet werden muss.'
+    ],
     { color: '#fb7185', clearcoat: 0.5 }
   ),
   'right-coronary': mkRich(
     'Rechte Herzkranzarterie',
     'Arteria coronaria dextra (RCA)',
-    ['Entspringt rechts aus der Aortenwurzel und zieht in der Furche zwischen rechtem Vorhof und Kammer nach hinten.', 'Verläuft im Sulcus coronarius dexter bis zur Herzhinterwand (Ramus interventricularis posterior).', 'RCA versorgt rechten Vorhof/Ventrikel, meist Sinus- & AV-Knoten sowie inferoposteriore Wand.'],
-    ['Ernährt die rechte Herzseite, die Hinterwand und die wichtigen elektrischen Schrittmacher-Knoten!', 'Sichert die Energieversorgung von Sinusknoten (~60 %) und AV-Knoten (~85–90 %).', 'Autoregulierte Koronarperfusion; hohe Sauerstoffextraktion (~70 %) bereits in Ruhe.'],
-    ['Fällt ihre Durchblutung aus, kann nicht nur Muskelgewebe leiden, sondern auch der Herzrhythmus stolpern.', 'Gesunde Ernährung und Bewegung halten die feinen Herzkranzgefäße elastisch und frei.', 'RCA-Verschluss führt typischerweise zum Hinterwandinfarkt, oft begleitet von AV-Blockierungen.'],
+    [
+      'Die rechte Herzkranzarterie zweigt rechts direkt am Beginn der Aorta ab und legt sich in die Furche zwischen rechtem Vorhof und rechter Herzkammer. Von dort zieht sie wie ein Kranz um den rechten Herzrand herum bis auf die Rückseite des Herzens. Auf ihrem Weg gibt sie feine Äste sowohl an den Herzmuskel als auch an die elektrischen Taktgeber-Knoten ab.',
+      'Entspringt aus dem rechten Sinus Valsalvae und verläuft im rechten Herzkranzgefäßgraben (Sulcus coronarius dexter) zur Unter- und Rückfläche des Herzens. Dort setzt sie sich beim häufigsten Versorgungstyp (Rechtsversorgungstyp, ~70 %) als hinterer absteigender Ast bis Richtung Herzspitze fort. Sie versorgt den rechten Vorhof, die rechte Kammer, die Herzhinterwand und das hintere Drittel der Kammerscheidewand.',
+      'Arteria coronaria dextra (RCA) im Sulcus coronarius dexter mit R. nodi sinuatrialis (~60 %), R. marginalis dexter, R. nodi atrioventricularis (~85–90 %) und (bei Rechts-/Normalversorgungstyp) R. interventricularis posterior (RIVP) zur diaphragmalen Hinterwand.'
+    ],
+    [
+      'Sie ernährt die rechte Herzhälfte, die Unterseite des Herzens und versorgt bei den meisten Menschen gleichzeitig beide elektrischen Schrittmacher-Zentren (Sinusknoten und AV-Knoten). Anders als links kann das Blut hier sowohl in der Pump- als auch in der Ruhephase recht gleichmäßig fließen, weil die rechte Kammerwand dünner ist und weniger Gegendruck erzeugt.',
+      'Sichert die Sauerstoff- und Nährstoffzufuhr der rechten Herzkammer, der Herzhinterwand sowie des zentralen Reizleitungssystems. Durch ihre konstante Durchblutung garantiert sie nicht nur die mechanische Pumparbeit der rechten Kammer, sondern auch die zuverlässige elektrische Impulsbildung und Weiterleitung zwischen Vorhöfen und Kammern.',
+      'Biphasische (systolisch und diastolisch ausgeglichene) Koronarperfusion infolge des geringeren intramyokardialen Drucks im rechten Ventrikel. Hohe basale Sauerstoffextraktion (~70 %) erfordert bei Mehrbedarf eine unmittelbare metabolische Vasodilatation.'
+    ],
+    [
+      'Weil die rechte Herzkranzarterie auch die elektrischen Taktgeber mit Blut beliefert, kann eine Durchblutungsstörung hier nicht nur Brustschmerzen auslösen, sondern auch den Herzschlag plötzlich stark verlangsamen oder aus dem Takt bringen.',
+      'Nicht rauchen, regelmäßige Bewegung und gesunde Blutfett- und Blutdruckwerte sind der beste Schutz, um beide Herzkranzarterien ein Leben lang glatt und offen zu halten.',
+      'Ein Verschluss der RCA führt typischerweise zum inferioren (Hinterwand-)Myokardinfarkt (ST-Hebungen in II, III, aVF), der wegen der Ischämie von Sinus- und AV-Knoten auffallend häufig mit Bradykardien oder AV-Blockierungen einhergeht.'
+    ],
     { color: '#f43f5e', clearcoat: 0.5 }
   ),
 
@@ -380,7 +512,1159 @@ const PART_DICTIONARY: Record<string, RichPartDef> = {
   'thyroid-gland': mkRich('Schilddrüse', 'Glandula thyroidea', ['Schmetterlingsförmige, ~20 g leichte Hormondrüse vorne am Hals direkt unter dem Kehlkopf.', 'Zwei seitliche Lappen verbunden über einen schmalen Mittelsteg (Isthmus), voll mikroskopischer Follikel.', 'Follikel mit jodreichem Kolloid (Thyreoglobulin) sowie parafollikuläre C-Zellen (Calcitonin).'], ['Das „Gaspedal“ deines Körpers: steuert Stoffwechseltempo, Wärmeproduktion, Puls und Wachstum!', 'Bildet die Schilddrüsenhormone T₃ und T₄ (gesteuert über TSH aus der Hypophyse).', 'Jodidaufnahme über NIS-Symporter, TPO-Synthese; T₃ steigert Grundumsatz, O₂-Verbrauch und β-Rezeptoren.'], ['Für die Hormonbildung braucht die Schilddrüse zwingend Jod aus der Nahrung (z. B. Jodsalz, Seefisch)!', 'Eng an ihrer Rückseite sitzen die vier winzigen Nebenschilddrüsen für den Kalziumhaushalt.', 'Überfunktion (Hyperthyreose) macht unruhig und warm, Unterfunktion (Hypothyreose) müde und kälteempfindlich.'], { color: '#c084fc' }),
   spleen: mkRich('Milz', 'Splen (Lien)', ['Faustgroßes, weiches dunkelviolettes Organ (~150 g) geschützt links hinten unter dem Rippenbogen.', 'Besteht aus roter Pulpa (Blutfilter) und weißer Pulpa (Lymphfollikel für Immunabwehr).', 'Größtes sekundäres lymphatisches Organ mit offenen Sinusoiden im linken Oberbauch.'], ['Sortiert alte rote Blutzellen nach ~120 Tagen aus, speichert Blutplättchen und bekämpft Blut-Bakterien!', 'Trennt überalterte Erythrozyten ab, recycelt Eisen und aktiviert Antikörper gegen bekapselte Keime.', 'Blutmauserung in den Billroth-Strängen & humorale Abwehr (T-unabhängige B-Zellen) gegen Pneumo-/Meningokokken.'], ['Obwohl sie im Bauch liegt, gehört die Milz zum Immun- und Blutsystem – nicht zur Verdauung!', 'Man kann ohne Milz leben, benötigt danach aber besondere Schutzimpfungen gegen bestimmte Bakterien.', 'Wegen ihrer extremen Durchblutung sind Milzrisse bei Bauchverletzungen lebensgefährlich.'], { color: '#6e2860', clearcoat: 0.3 }),
   'right-adrenal-gland': mkRich('Rechte Nebenniere', 'Glandula suprarenalis dextra', ['Kleine, dreieckige gelbe Drüse (~5 g), die wie eine Kappe direkt auf dem oberen Pol der rechten Niere sitzt.', 'Zwei eigenständige Organe in einem: fettreiche Rinde außen (3 Zonen) und inneres Mark.', 'Rinde (Zona glomerulosa/fasciculata/reticularis) + chromaffines Mark; kurze V. suprarenalis → VCI.'], ['Bildet lebenswichtige Hormone für Salzhaushalt, Stressbewältigung und blitzschnelle Wachheit!', 'Rinde produziert Aldosteron (Blutdruck) und Cortisol (Stress/Energie); Mark liefert Adrenalin.', 'Steroidbiosynthese (ACTH/RAAS) und sympathische Katecholaminausschüttung (Adrenalin/Noradrenalin).'], ['Das Nebennierenmark reagiert bei plötzlicher Gefahr binnen Sekunden mit Adrenalin für Extra-Power!', 'Cortisol folgt einem natürlichen Tagesrhythmus: morgens hoch zum Aufwachen, abends niedrig.', 'Dauerhafter Cortisol-Überschuss verursacht das Cushing-Syndrom; Mangel die Addison-Krankheit.'], { color: '#eab308' }),
-  'left-adrenal-gland': mkRich('Linke Nebenniere', 'Glandula suprarenalis sinistra', ['Halbmondförmige Hormondrüse direkt auf dem oberen Pol der linken Niere.', 'Identischer Schichtenaufbau aus Steroid-Rinde und Adrenalin-Mark wie rechts.', 'Abfluss der V. suprarenalis sinistra asymmetrisch in die linke Nierenvene (V. renalis sin.).'], ['Regelt gemeinsam mit der rechten Nebenniere Blutdruck, Blutzucker bei Stress und Kampf-oder-Flucht-Reaktionen!', 'Produziert Mineralokortikoide, Glukokortikoide, Androgene sowie Adrenalin und Noradrenalin.', 'Koordination von Stressachse (HPA) und Sympathikus-Nebennierenmark-System.'], ['Adrenalin steigert gleichzeitig Puls, Luftzufuhr und Blutzucker für schnelle Reaktionskraft.', 'Trotz des Namens hat die Nebenniere eine ganz andere Aufgabe als die Urinbildung der Niere!', 'Seltene Tumoren des Marks (Phäochromozytom) verursachen anfallsartige Blutdruckkrisen.'], { color: '#f59e0b' })
+  'left-adrenal-gland': mkRich('Linke Nebenniere', 'Glandula suprarenalis sinistra', ['Halbmondförmige Hormondrüse direkt auf dem oberen Pol der linken Niere.', 'Identischer Schichtenaufbau aus Steroid-Rinde und Adrenalin-Mark wie rechts.', 'Abfluss der V. suprarenalis sinistra asymmetrisch in die linke Nierenvene (V. renalis sin.).'], ['Regelt gemeinsam mit der rechten Nebenniere Blutdruck, Blutzucker bei Stress und Kampf-oder-Flucht-Reaktionen!', 'Produziert Mineralokortikoide, Glukokortikoide, Androgene sowie Adrenalin und Noradrenalin.', 'Koordination von Stressachse (HPA) und Sympathikus-Nebennierenmark-System.'], ['Adrenalin steigert gleichzeitig Puls, Luftzufuhr und Blutzucker für schnelle Reaktionskraft.', 'Trotz des Namens hat die Nebenniere eine ganz andere Aufgabe als die Urinbildung der Niere!', 'Seltene Tumoren des Marks (Phäochromozytom) verursachen anfallsartige Blutdruckkrisen.'], { color: '#f59e0b' }),
+
+  // === COMPACT NOSE (nase — skeleton.glb subset) ===
+  'nasal-bones': mkRich(
+    'Nasenbeine (Nasenrücken)',
+    'Ossa nasalia',
+    [
+      'Zwei kleine, längliche Knochenplatten direkt zwischen den beiden Augen – sie bilden den festen oberen Nasenrücken. Weiter vorne an der Nasenspitze schließen sich biegsame Nasenknorpel an, die sich leicht bewegen lassen.',
+      'Paarige Deckknochen am Übergang vom Stirnbein zur knorpeligen äußeren Nase; in der Mitte über eine feine Knochennaht (Sutura internasalis) verbunden. Sie bilden das schützende knöcherne Dach der vorderen Nasenöffnung.',
+      'Paarige Ossa nasalia als kranialer Rahmen der Apertura piriformis (birnenförmige Nasenöffnung). Artikulieren kranial mit dem Os frontale und lateral mit dem Stirnfortsatz der Maxilla.'
+    ],
+    [
+      'Sie geben der oberen Nase ihre stabile Form, halten den Lufteingang offen und dienen zugleich als natürlicher Steg für eine Brille. Darunter strömt die Atemluft sanft in die geschützte Nasenhöhle.',
+      'Bilden ein stabiles Gewölbe über dem Naseneingang und schützen die empfindliche Nasenschleimhaut sowie die Nasenscheidewand vor Stößen. Sie leiten den Luftstrom gezielt nach hinten Richtung Nasenmuscheln.',
+      'Mechanischer Schutz des vorderen Cavitas-nasi-Dachs und stabile Verankerung für die Cartilagines nasi laterales (Dreiecksknorpel) des äußeren Nasengerüsts.'
+    ],
+    [
+      'Weil die Nasenbeine sehr dünn sind und weit vorne im Gesicht liegen, gehören Nasenbeinbrüche beim Sport zu den häufigsten Knochenverletzungen. Dank guter Durchblutung heilen sie nach fachgerechtem Richten meist rasch aus.',
+      'Die untere Nasenhälfte besteht aus elastischem Knorpel, damit leichte Stöße abgefedert werden, ohne dass sofort ein Knochen bricht.',
+      'Klinisch ist bei Nasenbeinfrakturen stets eine Inspektion der Nasenscheidewand wichtig, um ein Septumhämatom (Bluterguss unter der Schleimhaut) frühzeitig zu erkennen und Knorpelschäden zu verhindern.'
+    ],
+    { color: '#f5efe0' }
+  ),
+  'ethmoid-bone': mkRich(
+    'Siebbein (Riechplatte & obere Muscheln)',
+    'Os ethmoidale & Lamina cribrosa',
+    [
+      'Das Siebbein ist ein federleichter, schwammartiger Knochen genau zwischen beiden Augenhöhlen und unter dem vorderen Gehirn. Oben trägt es eine fein durchlöcherte Knochenplatte (Siebplatte), darunter hängen die obere und mittlere Nasenmuschel sowie luftgefüllte Hohlräume (Siebbeinzellen).',
+      'Zentraler Knochen der Nasenhöhle mit waagerechter Siebplatte (Lamina cribrosa) zum Schädelinneren, senkrechter Trennplatte (Lamina perpendicularis) als oberem Teil der Nasenscheidewand und seitlichen lufthaltigen Siebbeinzellen (Cellulae ethmoidales).',
+      'Unpaarer pneumatisierter Knochen der vorderen Schädelbasis: Crista galli, Lamina cribrosa (Durchtritt der Fila olfactoria des N. I), Labyrinthus ethmoidalis mit Concha nasalis superior/media und Lamina papyracea zur Orbita.'
+    ],
+    [
+      'Es beherbergt die Riechschleimhaut am Nasendach: Durch die winzigen Poren der Siebplatte ziehen feine Riechnervenfasern direkt hinauf zum Riechkolben des Gehirns! Gleichzeitig machen die luftgefüllten Siebbeinzellen den Schädel leichter und vergrößern die Schleimhautfläche.',
+      'Ermöglicht das Riechen, bildet den oberen Teil der Nasenscheidewand und trägt die oberen beiden Nasenmuscheln zum Anwärmen und Befeuchten der Atemluft. Seine lufthaltigen Zellen dienen außerdem als Resonanzraum für die Stimme.',
+      'Funktionelle Schnittstelle zwischen Cavitas nasi und Fossa cranii anterior für die olfaktorische Afferenz (N. olfactorius I) sowie Teil des paranasalen Nebenhöhlensystems.'
+    ],
+    [
+      'Wenn du kräftig durch die Nase schnüffelst, wirbelt die Luft gezielt ganz nach oben unter die Siebplatte – genau dort sitzen Millionen Riechzellen, die tausende Düfte unterscheiden können!',
+      'Bei einem starken Schnupfen schwillt die Schleimhaut vor der Riechregion an, sodass Duftmoleküle kaum noch nach oben gelangen – das Essen schmeckt dann plötzlich fade, weil „Schmecken“ zum Großteil Riechen ist.',
+      'Die hauchdünne Seitenwand zur Augenhöhle (Lamina papyracea) und die dünne Lamina cribrosa sind bei Schädelbasisfrakturen verletzungsanfällig (Risiko für Nasen-Liquorfluss/Rhinoliquorrhoe oder Riechverlust/Anosmie).'
+    ],
+    { color: '#facc15' }
+  ),
+  'nasal-conchae': mkRich(
+    'Untere Nasenmuscheln (L & R)',
+    'Conchae nasales inferiores',
+    [
+      'Zwei geschwungene, muschelförmige Knochenspangen an der linken und rechten Seitenwand der unteren Nasenhöhle. Im lebenden Körper sind sie von einer dicken, extrem gut durchbluteten rosafarbenen Schleimhaut mit kleinem Schwellkörper-Netz überzogen.',
+      'Eigenständige paarige Gesichtsknochen unterhalb der mittleren Nasenmuschel; sie bilden das Dach des unteren Nasengangs, in den der Tränen-Nasen-Gang mündet. Ihre Schleimhaut trägt zahllose Flimmerhärchen und Schleimdrüsen.',
+      'Concha nasalis inferior als eigenständiges Os faciei mit ausgeprägtem venösem Schwellkörpergeflecht (Plexus cavernosus concharum) und mehrreihigem respiratorischem Flimmerepithel.'
+    ],
+    [
+      'Sie wirken wie eine eingebaute Klimaanlage für deine Lunge: Indem sie die eingeatmete Luft sanft verwirbeln, wärmen sie selbst eiskalte Winterluft blitzschnell auf rund 34 °C an, feuchten sie an und kleben Staub und Pollen am feuchten Schleim fest!',
+      'Vergrößern die wirksame Oberfläche der Nasenhöhle massiv und regulieren über ihren wechselnden Blutfluss abwechselnd die Luftdurchlässigkeit beider Nasenseiten (Nasenzyklus). Die Flimmerhärchen fegen abgefangenen Staub laufend Richtung Rachen.',
+      'Physiologische Luftkonditionierung (Erwärmung, Befeuchtung auf ~95 % relative Feuchte, Partikelfiltration) und vegetative Strömungsregulation über den alle 2–4 Stunden wechselnden Nasenzyklus.'
+    ],
+    [
+      'Wusstest du, dass fast immer eine Nasenseite etwas freier ist als die andere? Alle paar Stunden wechseln sich linke und rechte Nasenmuschel beim Anschwellen ab, damit sich die Schleimhaut zwischendurch regenerieren kann!',
+      'Bei Erkältungen oder Heuschnupfen füllen sich die Schwellkörper der Nasenmuscheln stark mit Blut – die Nase fühlt sich sofort verstopft an. Abschwellende Sprays verengen genau diese Gefäße, sollten aber nur kurz verwendet werden.',
+      'Eine dauerhafte Schleimhautschwellung (Conchahyperplasie) oder ein Missbrauch von abschwellenden Nasensprays (Rhinitis medicamentosa) verengt den unteren Nasengang nachhaltig.'
+    ],
+    { color: '#fb7185' }
+  ),
+  vomer: mkRich(
+    'Pflugscharbein (Nasenscheidewand)',
+    'Vomer (Septum nasi osseum)',
+    [
+      'Ein flacher, trapezförmiger Knochen genau in der Mitte der hinteren Nasenhöhle – er sieht tatsächlich ein bisschen wie die Klinge einer Pflugschar aus. Zusammen mit dem Siebbein oben und dem biegsamen Nasenknorpel vorne teilt er die Nase in zwei getrennte Gänge.',
+      'Bildet den hinteren-unteren knöchernen Abschnitt der Nasenscheidewand (Septum nasi) zwischen Nasenboden (Gaumen) und Keilbein. Beidseits überzieht ihn glatte, gefäßreiche Nasenschleimhaut.',
+      'Unpaares Os faciei als kaudodorsaler Anteil des Septum nasi osseum; artikuliert mit Lamina perpendicularis des Siebbeins, Os sphenoidale, Maxilla und Os palatinum.'
+    ],
+    [
+      'Es stützt die Nasenscheidewand stabil in der Mitte und teilt den Atemstrom sauber in eine linke und eine rechte Nasenhöhle. So können beide Seiten unabhängig voneinander Luft reinigen, anwärmen und abwechselnd regenerieren.',
+      'Sichert eine laminare, gleichmäßige Luftführung bis in den Nasenrachen und trennt die beiden hinteren Nasenöffnungen (Choanen) sauber voneinander.',
+      'Zentrale sagittale Leitstruktur der Nasenströmungsmechanik und strukturelle Stütze zwischen vorderer Schädelbasis und hartem Gaumen.'
+    ],
+    [
+      'Fast kein Mensch hat eine exakt kerzengerade Nasenscheidewand – eine leichte Biegung ist völlig normal und fällt im Alltag gar nicht auf.',
+      'Wenn die Nasenscheidewand durch Wachstum oder einen Stoß stark verbogen ist (Septumdeviation), wird eine Nasenseite dauerhaft enger, was Schnarchen oder häufigere Nebenhöhlenentzündungen begünstigen kann.',
+      'Am vorderen Abschnitt der Nasenscheidewand treffen viele feine Blutgefäße zusammen (Locus Kiesselbachi) – die mit Abstand häufigste Quelle für harmloses Nasenbluten.'
+    ],
+    { color: '#e8dec8' }
+  ),
+  'lacrimal-bones': mkRich(
+    'Tränenbeine (Nasentränengang)',
+    'Ossa lacrimalia',
+    [
+      'Zwei winzige, fingernagelgroße Knochenplättchen ganz vorne an der Innenwand jeder Augenhöhle direkt neben dem Nasenrücken. Sie bilden zusammen mit dem Oberkiefer eine kleine Rinne für den Tränensack.',
+      'Kleinste und zarteste Knochen des Gesichtsschädels am medialen Rand der Augenhöhle (Orbita). Sie formen die knöcherne Grube (Fossa sacci lacrimalis) für den Übergang der Tränenwege in die Nasenhöhle.',
+      'Paarige Ossa lacrimalia in der medialen Orbitawand mit Crista lacrimalis posterior und Sulcus lacrimalis als knöcherne Leitstruktur des Ductus nasolacrimalis zum Meatus nasi inferior.'
+    ],
+    [
+      'Sie bilden das stabile kleine Schutzbett für den Tränensack und leiten über den Tränen-Nasen-Gang überschüssige Tränenflüssigkeit direkt unter die untere Nasenmuschel in die Nase ab!',
+      'Ermöglichen die ständige, unbemerkte Ableitung des Tränenfilms aus den Augen in die Nasenhöhle, damit Tränen nicht ständig über die Wangen laufen.',
+      'Knöcherne Fassung des ableitenden Tränenwegsystems (Saccus und Ductus nasolacrimalis), unterstützt durch die Pumpwirkung des M. orbicularis oculi beim Blinzeln.'
+    ],
+    [
+      'Genau wegen dieses kleinen knöchernen Kanals läuft dir beim Weinen oder bei kaltem Gegenwind sofort die Nase – die vielen Tränen fließen direkt in den unteren Nasengang!',
+      'Bei einem starken Schnupfen kann die geschwollene Nasenschleimhaut den unteren Ausgang dieses Gangs kurz zudrücken, weshalb die Augen dann leicht tränen.',
+      'Bei Säuglingen öffnet sich eine feine Schleimhautfalte am Ausgang (Hasner-Klappe) manchmal erst in den ersten Lebensmonaten vollständig, was zu harmlos tränenden Augen führt.'
+    ],
+    { color: '#93c5fd' }
+  ),
+
+  // === PERIPHERAL & SPINAL NERVOUS SYSTEM (z-nervous.glb) ===
+  'pns-cranial': mkRich(
+    'Hirnnerven (Nn. I–XII)',
+    'Nervi craniales (I–XII)',
+    [
+      'Zwölf paarige Hauptnerven, die nicht aus dem Rückenmark, sondern direkt an der Unterseite von Gehirn und Hirnstamm entspringen. Durch genau passende kleine Öffnungen in der Schädelbasis ziehen sie in Augen, Ohren, Nase, Gesicht, Zunge und Hals – und einer sogar bis tief in Brust und Bauch!',
+      'Die 12 Hirnnervenpaare (I Riechnerv bis XII Zungenmuskelnerv) versorgen fast alle Sinnesorgane, die Gesichtsmimik, das Kauen und das Schlucken. Der 10. Hirnnerv (N. vagus, „Umherschweifender“) wandert als einziger weit über den Kopf hinaus bis zu Herz, Lunge und Darm.',
+      '12 paarige Nervi craniales (I & II eigentlich ZNS-Ausstülpungen; III–XII mit Kerngebieten im Hirnstamm). Führen hochspezialisierte somatomotorische, branchiomotorische, sensibel-sensorische und parasympathische (III, VII, IX, X) Qualitäten.'
+    ],
+    [
+      'Sie bringen alle Bilder, Töne, Gerüche und Geschmäcker ins Gehirn, lassen dich lächeln, blinzeln, kauen, sprechen und schlucken. Der Vagusnerv (X) bremst zudem den Herzschlag in Ruhe und bringt deine Verdauung entspannt in Schwung!',
+      'Ermöglichen sowohl bewusste Kopf- und Sinnesfunktionen als auch lebenswichtige Schutzreflexe wie Lidschluss, Pupillenverengung, Husten und Würgereflex. Sie bilden die direkten Hochgeschwindigkeits-Datenleitungen zwischen Sinnesorganen und Gehirn.',
+      'Steuern sensorische Spezialafferenz (Sehen, Hören, Gleichgewicht, Riechen, Schmecken), kraniale Motorik (Okulomotorik, Mimik, Phonation, Schluckakt) sowie ~75 % aller parasympathischen Efferenzen über den N. vagus.'
+    ],
+    [
+      'Ein kurzer ärztlicher Test (Augen folgen lassen, Stirn runzeln, Zähne zeigen, Zunge herausstrecken) überprüft in wenigen Minuten fast alle 12 Hirnnerven gleichzeitig!',
+      'Wird der 7. Hirnnerv (Gesichtsnerv, N. facialis) durch Entzündung gereizt, hängt eine Gesichtshälfte plötzlich schlaff herab – meist bildet sich diese Gesichtslähmung mit Behandlung gut zurück.',
+      'Typische Hirnnerven-Syndrome (z. B. Trigeminusneuralgie an N. V, Fazialisparese an N. VII oder Heiserkeit bei Rekurrensparese des N. X) erlauben eine präzise topografische Höhenlokalisation.'
+    ],
+    { color: '#fef08a' }
+  ),
+  'pns-spine': mkRich(
+    'Rückenmark, Nervenwurzeln & Grenzstrang',
+    'Medulla spinalis, Radices & Truncus sympathicus',
+    [
+      'Das Rückenmark ist ein rund 45 Zentimeter langer, fingerdicker Nervenstrang sicher geschützt mitten im knöchernen Wirbelkanal. Auf jeder Wirbelhöhe treten links und rechts Nervenwurzeln heraus, während ganz unten ein Büschel feiner Nervenfäden wie ein Pferdeschweif (Cauda equina) weiterzieht. Rechts und links neben der Wirbelsäule liegt zusätzlich der perlenschnurartige Sympathikus-Grenzstrang.',
+      'Unterteilt in 31 Segmente (8 Hals-, 12 Brust-, 5 Lenden-, 5 Kreuzbein- und 1 Steißbeinsegment), die jeweils über vordere (motorische) und hintere (sensible) Wurzeln die Spinalnerven bilden. Das eigentliche Rückenmark endet beim Erwachsenen schon auf Höhe des 1./2. Lendenwirbels; darunter verlaufen nur noch freie Nervenwurzeln.',
+      'Zentrales Leitungs- und Reflexorgan mit schmetterlingsförmiger grauer Substanz innen (Vorder-, Seiten-, Hinterhorn) und weißer Substanz außen (auf-/absteigende Bahnen), flankiert vom paravertebralen Truncus sympathicus.'
+    ],
+    [
+      'Es ist die zentrale Datenautobahn zwischen Gehirn und gesamtem Körper und steuert gleichzeitig blitzschnelle Schutzreflexe völlig selbstständig! Zieht dich ein Reflex von einer heißen Herdplatte weg, hat dein Rückenmark den Befehl schon gegeben, noch bevor der Schmerz überhaupt im Gehirn ankommt.',
+      'Leitet Bewegungsbefehle über die vorderen Wurzeln zu allen Muskeln und meldet Berührung, Wärme, Schmerz und Gelenkstellung über die hinteren Wurzeln hinauf ins Gehirn. Der begleitende Sympathikus-Grenzstrang reguliert unbewusst Puls, Blutgefäße, Schwitzen und Organaktivität.',
+      'Bidirektionale Bahnenleitung (Tractus corticospinalis, Hinterstrangsystem, Vorderseitenstrang), monosynaptische Eigenreflexe und segmentale Verschaltung des vegetativen Sympathikus (Seitenhorn C8–L2).'
+    ],
+    [
+      'Weil das eigentliche Rückenmark schon im oberen Lendenbereich endet, können Ärztinnen und Ärzte weiter unten im Lendenwirbelbereich sicher Nervenwasser entnehmen (Lumbalpunktion), ohne das Rückenmark zu verletzen!',
+      'Drückt eine verrutschte Bandscheibe auf eine einzelne austretende Nervenwurzel, entstehen stechende Schmerzen oder Kribbeln genau entlang des zugehörigen Hautstreifens (Dermatom).',
+      'Jedes Rückenmarkssegment versorgt ein festes Hautareal (Dermatom) und einen charakteristischen Kennmuskel – die Grundlage jeder neurologischen Höhen- und Querschnittsdiagnostik.'
+    ],
+    { color: '#facc15' }
+  ),
+  'pns-brachial': mkRich(
+    'Armplexus & Armnerven',
+    'Plexus brachialis (N. medianus, ulnaris & radialis)',
+    [
+      'Aus den unteren Hals- und obersten Brustnerven (C5 bis Th1) verflechten sich zwischen Hals und Achselhöhle dicke Nervenstränge zu einem raffinierten Nervengeflecht (Armplexus). Aus diesem Knotenpunkt gehen die drei berühmten Hauptnerven des Arms hervor: Speichennerv (N. radialis), Mittelnerv (N. medianus) und Ellennerv (N. ulnaris).',
+      'Zieht hinter dem Schlüsselbein durch die Achselhöhle in Oberarm, Unterarm und bis in jede einzelne Fingerspitze. Jeder der drei Hauptäste übernimmt klar getrennte Muskelgruppen und Hautflächen an Handfläche, Handrücken und Fingern.',
+      'Plexus brachialis (Radices C5–Th1 → Trunci → Fasciculi) mit den Endästen N. axillaris, N. musculocutaneus, N. radialis (Streckermuskeln), N. medianus (Beuger/Daumenballen) und N. ulnaris (Kleinfinger/Feinmotorik).'
+    ],
+    [
+      'Dieses Nervennetz ermöglicht das ganze Spektrum von grober Hebekraft in der Schulter bis zum millimetergenauen Klavierspielen, Schreiben und Fühlen mit den Fingerspitzen! Gleichzeitig meldet es Temperatur, Druck und kleinste Unebenheiten von der Hand blitzschnell ans Gehirn.',
+      'Teilt die Armarbeit perfekt auf: Der N. radialis streckt Handgelenk und Finger, der N. medianus beugt die Finger und steuert den Daumen-Gegengriff, und der N. ulnaris lenkt die feinen kleinen Handmuskeln zum Spreizen und Greifen.',
+      'Durch die Faser-Durchmischung im Plexus wird fast jeder Armmuskel aus mehreren Rückenmarkssegmenten gespeist, sodass der Ausfall einer einzelnen Wurzel selten zu einer kompletten Muskellähmung führt.'
+    ],
+    [
+      'Wenn du dir am Ellbogen den „Musikantenknochen“ stößt und es bis in den kleinen Finger elektrisierend kribbelt, hast du genau den dicht unter der Haut liegenden Ellennerv (N. ulnaris) erwischt!',
+      'Wird der Mittelnerv (N. medianus) im engen Handgelenkstunnel gedrückt, schlafen nachts Daumen, Zeige- und Mittelfinger ein – das bekannte Karpaltunnelsyndrom.',
+      'Typische Ausfallbilder erlauben eine Blickdiagnose: Fallhand bei N.-radialis-Läsion, Schwurhand bei N.-medianus-Schaden und Krallenhand bei N.-ulnaris-Läsion.'
+    ],
+    { color: '#fbbf24' }
+  ),
+  'pns-trunk': mkRich(
+    'Rumpf-, Zwerchfell- & Zwischenrippennerven',
+    'Nn. intercostales, N. phrenicus & Rumpfwurzeln',
+    [
+      'Zwölf paarige Zwischenrippennerven ziehen gürtelförmig genau unter jeder Rippe rund um den Brustkorb nach vorne, während die unteren Äste schräg in die Bauchwand laufen. Zusätzlich zieht der lebenswichtige Zwerchfellnerv (N. phrenicus) ganz vom Hals (C3–C5) hinunter mitten durch den Brustkorb bis zur Zwerchfellkuppel!',
+      'Die Brust-Spinalnerven (Th1–Th12) bilden kein großes Geflecht, sondern verlaufen streng geordnet Segment für Segment zwischen den Rippen. Oben am Hals versorgt der Halsplexus (C1–C4) Nacken, Schulterhaut und das Zwerchfell; ganz unten steuern Leisten- und Beckennerven Bauchwand und Beckenboden.',
+      'Plexus cervicalis (inkl. N. phrenicus C3–C5), segmentale Nn. intercostales (Th1–Th11) & N. subcostalis (Th12) sowie obere Äste des Plexus lumbalis (N. iliohypogastricus, ilioinguinalis) und N. pudendus.'
+    ],
+    [
+      'Sie treiben deine gesamte Atmung an: Der Zwerchfellnerv senkt das Zwerchfell bei jedem Atemzug ab, und die Zwischenrippennerven heben und senken den Brustkorb! Außerdem spannen sie die Bauchmuskeln zum Schutz der Organe an und melden jede Berührung an Brust, Rücken und Bauch.',
+      'Koordinieren die rhythmische Atemmechanik (Zwerchfell + Zwischenrippenmuskeln), die Rumpfstabilität beim Stehen und Laufen sowie die feine Schließmuskelkontrolle im Beckenboden (N. pudendus).',
+      'Segmentale motorische und sensible Innervation von Thorax- und Bauchwand sowie entscheidende motorische Versorgung des Diaphragmas (Merksatz: „C3, 4, 5 keeps the diaphragm alive“).'
+    ],
+    [
+      'Ein lustiger, harmloser Reflex genau dieses Zwerchfellnervs ist der Schluckauf: Wenn der N. phrenicus gereizt wird, zuckt das Zwerchfell plötzlich kurz zusammen und die Stimmritze schnappt mit einem „Hicks“ zu!',
+      'Die strenge Gürtel-Ordnung der Brustnerven wird bei einer Gürtelrose sichtbar: Reaktivierte Windpockenviren wandern genau entlang eines einzelnen Rippennervs bis in die Haut.',
+      'Weil der N. phrenicus schon hoch oben am Hals (C3–C5) entspringt, bleibt die Zwerchfellatmung bei Rückenmarksverletzungen unterhalb von C5 glücklicherweise meist erhalten.'
+    ],
+    { color: '#eab308' }
+  ),
+  'pns-lumbosacral': mkRich(
+    'Beinplexus & Oberschenkelnerven',
+    'Plexus lumbosacralis (N. femoralis & obturatorius)',
+    [
+      'Aus den Lenden- und oberen Kreuzbeinwurzeln (L1 bis S4) formt sich tief hinter den Bauchorganen und im Becken das kräftige Lendengeflecht. Daraus entspringt vorne der starke Oberschenkelnerv (N. femoralis), der unter dem Leistenband hindurch die gesamte Vorderseite des Oberschenkels erreicht, sowie innen der N. obturatorius.',
+      'Verläuft geschützt durch den großen Lendenmuskel (M. psoas major) hinab ins Becken und in die Leiste. Der Oberschenkelnerv versorgt den riesigen vierköpfigen Kniestrecker und gibt als langen Hautast den N. saphenus bis zur Innenseite von Unterschenkel und Fuß ab.',
+      'Plexus lumbalis (Th12–L4) mit N. femoralis, N. obturatorius und N. cutaneus femoris lateralis sowie kraniale Anteile des Plexus sacralis (Nn. glutei superior & inferior).'
+    ],
+    [
+      'Diese Nerven geben dir die gewaltige Streckkraft zum Aufstehen, Treppensteigen, Springen und Fußballspielen! Gleichzeitig stabilisieren die Gesäßnerven dein Becken bei jedem Schritt, damit du auf einem Bein nicht zur Seite wegkippst.',
+      'Steuern Hüftbeugung, Kniestreckung (M. quadriceps femoris), das Heranziehen der Oberschenkel (Adduktoren) und die sensible Wahrnehmung an Leiste, Oberschenkel-Vorderseite und innerem Unterschenkel.',
+      'Vermittelt unter anderem den bekannten Patellarsehnenreflex (L2–L4) und sichert über den N. gluteus superior (M. gluteus medius) die horizontale Beckenstabilisierung in der Standphase.'
+    ],
+    [
+      'Wenn Ärztinnen oder Ärzte mit dem kleinen Reflexhammer sanft unter die Kniescheibe klopfen und dein Unterschenkel vorschnellt, testen sie blitzschnell genau den Oberschenkelnerv und das Lenden-Rückenmark!',
+      'Eng anliegende Gürtel oder Druck am äußeren Leistenband können einen reinen Hautnerv (N. cutaneus femoris lateralis) reizen und ein harmloses, aber lästiges Brennen am äußeren Oberschenkel verursachen.',
+      'Eine Schwäche des N. gluteus superior zeigt sich beim Gehen als Trendelenburg-Zeichen (Absinken des Beckens zur Spielbeinseite).'
+    ],
+    { color: '#f59e0b' }
+  ),
+  'pns-sciatic': mkRich(
+    'Ischias-, Unterschenkel- & Fußnerven',
+    'N. ischiadicus, N. tibialis & N. fibularis',
+    [
+      'Der Ischiasnerv ist der längste und dickste Nerv deines gesamten Körpers – an seinem Ursprung im Gesäß fast so breit wie ein kleiner Finger! Er zieht an der Rückseite des Oberschenkels hinab und teilt sich in der Kniekehle in den Schienbeinnerv (N. tibialis) und den Wadenbeinnerv (N. fibularis/peroneus) bis in jede einzelne Zehe.',
+      'Entsteht aus den Nervenwurzeln L4 bis S3 im Becken, tritt unter dem Birnenmuskel (M. piriformis) ins Gesäß aus und versorgt alle hinteren Oberschenkelmuskeln sowie sämtliche Muskeln und fast die gesamte Haut von Unterschenkel und Fuß.',
+      'N. ischiadicus (L4–S3) als gemeinsamer Bindegewebsstamm aus N. tibialis (Wadenmuskeln/Fußsohle) und N. fibularis communis (Fußheber/Fußrücken), der sich oberhalb der Fossa poplitea aufteilt.'
+    ],
+    [
+      'Er steuert das Beugen des Knies, das kraftvolle Abdrücken der Wade beim Laufen und Springen sowie das saubere Anheben des Fußes bei jedem Schritt! Über die empfindliche Fußsohle meldet er dem Gehirn zudem ständig, ob der Boden glatt, weich oder uneben ist.',
+      'Während der Schienbeinnerv (N. tibialis) die Wadenmuskulatur für den Zehenstand anspannt, sorgt der Wadenbeinnerv (N. fibularis) dafür, dass die Fußspitze beim Gehen angehoben wird und nicht am Boden hängen bleibt.',
+      'Koordiniert das gesamte Gangbild (Abroll- und Schwungphase), den Achillessehnenreflex (S1) sowie die propriozeptive Rückmeldung aus Fußgelenken und Fußsohle für den aufrechten Stand.'
+    ],
+    [
+      'Weil der Ischiasnerv vom unteren Rücken bis in die Zehen reicht, kann eine gereizte Nervenwurzel im Lendenbereich (z. B. durch einen Bandscheibenvorfall) einen ziehenden Schmerz bis hinunter in die Wade auslösen – die bekannte „Ischialgie“!',
+      'Wenn du lange mit übereinandergeschlagenen Beinen sitzt, wird der oberflächlich am Wadenbeinköpfchen liegende N. fibularis leicht gedrückt – der Fuß „schläft ein“ und kribbelt kurz.',
+      'Eine anhaltende Schädigung des N. fibularis communis führt zur Fußheberschwäche (Steppergang), während eine Läsion des N. tibialis den Zehenspitzenstand unmöglich macht.'
+    ],
+    { color: '#d97706' }
+  ),
+
+  // === ARTERIES, VEINS, CAPILLARIES & VESSELS SYSTEM (vessels.glb) ===
+  'art-head': mkRich(
+    'Kopf-, Hals- & Gehirnarterien',
+    'Aa. carotides & Aa. vertebrales',
+    [
+      'Vier starke Schlagadern ziehen rechts und links durch den Hals hinauf in den Kopf: vorne beidseits die Halsschlagadern (Aa. carotides) und hinten gut geschützt durch die Halswirbel die beiden Wirbelarterien (Aa. vertebrales). Oben an der Schädelbasis schließen sie sich zu einem cleveren Sicherheitsring zusammen.',
+      'Die gemeinsame Halsschlagader teilt sich am Hals in einen äußeren Ast für Gesicht/Kopfhaut und einen inneren Ast direkt ins Gehirn. Die beiden Wirbelarterien versorgen Hirnstamm, Kleinhirn und hinteres Großhirn.',
+      'Vier-Gefäß-Versorgung des Gehirns (Aa. carotides internae + Aa. vertebrales → A. basilaris) mit Anastomosierung im Circulus arteriosus cerebri (Willisii).'
+    ],
+    [
+      'Sie beliefern dein hochaktives Gehirn ununterbrochen mit rund 15 bis 20 Prozent des gesamten Herz-Blutvolumens! Der Gefäßring an der Schädelbasis sorgt wie ein Kreisverkehr dafür, dass Blut bei Bedarf sogar über Nachbaräste umgeleitet werden kann.',
+      'Sichern eine konstante Gehirndurchblutung auch bei schwankendem Blutdruck (zerebrale Autoregulation). An der Gabelung der Halsschlagader sitzen zusätzlich feine Druck- und Sauerstofffühler (Karotissinus).',
+      'Gewährleisten über myogene Autoregulation (~60–160 mmHg MAP) und CO₂-Reaktivität eine konstante Hirnperfusion (~50 mL/100 g/min) sowie Barorezeptor-Feedback über N. IX.'
+    ],
+    [
+      'Du kannst deinen kräftigen Herzschlag sanft seitlich neben dem Kehlkopf an der Halsschlagader tasten – aber immer nur vorsichtig auf einer Seite gleichzeitig!',
+      'Kalkablagerungen an der Teilungsstelle der Halsschlagader (Karotisstenose) lassen sich heute völlig schmerzfrei per Ultraschall frühzeitig erkennen.',
+      'Verschlüsse oder verschleppte Gerinnsel in den Hirnarterien führen zu einem ischämischen Schlaganfall – bei plötzlicher Sprachstörung oder einseitiger Schwäche zählt jede Minute.'
+    ],
+    { color: '#dc2626', clearcoat: 0.48 }
+  ),
+  'art-aorta': mkRich(
+    'Aorta & Brustarterien',
+    'Aorta ascendens, Arcus & Aorta thoracica',
+    [
+      'Die Hauptschlagader (Aorta) entspringt oben aus der linken Herzkammer, schlägt den Aortenbogen und zieht als kräftiges, etwa 2,5 Zentimeter weites Rohr senkrecht vor der Wirbelsäule durch den gesamten Brustkorb nach unten. Unterwegs gibt sie Rippenarterien für die Brustwand ab.',
+      'Größte Arterie vom elastischen Typ im menschlichen Körper; ihre dicke, federnde Wand hält dem höchsten Druck des gesamten Kreislaufs stand. Neben dem Hauptstamm versorgen innere Brustarterien die vordere Brustwand.',
+      'Aorta ascendens, Arcus aortae, Aorta thoracica descendens (mit Aa. intercostales posteriores, Rr. bronchiales & oesophagei) sowie A. thoracica interna.'
+    ],
+    [
+      'Sie dient als zentrale Hauptleitung und elastischer Druckspeicher (Windkessel): Bei jedem Herzschlag dehnt sie sich leicht und schiebt das Blut anschließend ruhig und gleichmäßig weiter bis in die kleinsten Gefäße.',
+      'Verteilt das gesamte Auswurfvolumen der linken Herzkammer verlustarm in alle großen Körperregionen und ernährt unterwegs Brustwand, Speiseröhre, Bronchien und Rückenmark.',
+      'Elastische Windkesselfunktion dämpft die Pulsdruckamplitude und gewährleistet kontinuierliche diastolische Perfusion aller nachgeschalteten Stromgebiete.'
+    ],
+    [
+      'Durch die Aorta strömen in Ruhe rund 5 Liter Blut pro Minute – bei intensivem Sport sogar über 20 Liter pro Minute!',
+      'Ein dauerhaft zu hoher Blutdruck belastet genau diese elastische Aortenwand rund um die Uhr und lässt sie schneller altern.',
+      'Die innere Brustarterie (A. thoracica interna / LIMA) ist wegen ihrer besonderen Haltbarkeit das bevorzugte Gefäß für Herz-Bypass-Operationen.'
+    ],
+    { color: '#ef4444', clearcoat: 0.48 }
+  ),
+  'art-arms': mkRich(
+    'Schlüsselbein-, Arm- & Handarterien',
+    'Aa. subclaviae, brachiales, radiales & ulnares',
+    [
+      'Unter jedem Schlüsselbein zieht eine starke Arterie durch die Achselhöhle in den Oberarm hinab. In der Ellenbeuge teilt sie sich in zwei Unterarm-Schlagadern: die Speichenarterie (daumenseitig) und die Ellenarterie (kleinfingerseitig), die sich in der Handfläche zu zwei doppelten Gefäßbögen zusammenschließen.',
+      'Kontinuierlicher arterieller Hauptstamm (A. subclavia → A. axillaris → A. brachialis), der sich distal der Ellenbeuge in A. radialis und A. ulnaris aufspaltet und über oberflächliche und tiefe Hohlhandbögen alle Finger versorgt.',
+      'Arterielle Strombahn der oberen Extremität mit kollateralem Gefäßnetz am Ellenbogen sowie Arcus palmaris superficialis & profundus als redundante Doppelversorgung der Finger.'
+    ],
+    [
+      'Sie versorgen Arm- und Handmuskeln mit enormer Ausdauerenergie und regeln über die Hautdurchblutung der Hände sogar spürbar deine Körpertemperatur mit! Dank der doppelten Gefäßbögen bleibt die Hand selbst dann gut durchblutet, wenn du etwas sehr fest anpackst.',
+      'Ermöglichen sowohl kraftvolle Muskelarbeit als auch die enorme Wärmeabgabe oder -einsparung über die Fingerhaut. Die doppelte Versorgung über Speichen- und Ellenarterie schützt die empfindlichen Finger vor Durchblutungsengpässen.',
+      'Hohe funktionelle Anpassung (Arteriolen-Dilatation bei Muskelarbeit, sympathische Vasokonstriktion bei Kälte) und verlässliche Kollateralisation im Handbereich.'
+    ],
+    [
+      'An der daumenseitigen Innenseite deines Handgelenks liegt die Speichenarterie (A. radialis) direkt über dem Knochen – genau dort tastest du am einfachsten deinen Puls!',
+      'Am Oberarm wird klassischerweise die Blutdruckmanschette angelegt, um den Druck in der Oberarmarterie (A. brachialis) exakt zu messen.',
+      'Vor Punktionen der A. radialis prüft der einfache Allen-Test, ob die A. ulnaris die gesamte Hand allein über die Hohlhandbögen versorgen kann.'
+    ],
+    { color: '#f43f5e', clearcoat: 0.45 }
+  ),
+  'art-organs': mkRich(
+    'Bauch-Aorta & Organarterien',
+    'Aorta abdominalis, Truncus coeliacus, AMS & Aa. renales',
+    [
+      'Nach dem Durchtritt durch das Zwerchfell zieht die Hauptschlagader als Bauch-Aorta genau vor der Lendenwirbelsäule hinab. Aus ihr zweigen kräftige, kurze Seitenäste direkt zu Leber, Magen, Milz, Bauchspeicheldrüse, dem gesamten Darm und beiden Nieren ab.',
+      'Drei unpaare vordere Hauptstämme (Truncus coeliacus, obere und untere Darmarterie) versorgen alle Verdauungsorgane, während zwei kurze, dicke seitliche Äste (Aa. renales) das Blut direkt in die Nieren führen.',
+      'Aorta abdominalis mit Truncus coeliacus, A. mesenterica superior/inferior (verbunden über Riolan-Anastomose), paarigen Aa. renales & Aa. gonadales bis zur Aortenbifurkation auf Höhe L4.'
+    ],
+    [
+      'Sie lenkt riesige Blutmengen gezielt dorthin, wo sie gerade am meisten gebraucht werden: Allein die beiden Nieren bekommen rund ein Fünftel des gesamten Herzbluts zum Filtern, und nach einer großen Mahlzeit fließt spürbar mehr Blut in die Darmarterien!',
+      'Passt die Durchblutung der Bauchorgane flexibel an Ruhe, Verdauung oder Sport an. Bei körperlicher Höchstleistung drosseln die Bauch- und Darmarterien ihren Fluss kurzzeitig zugunsten der arbeitenden Bein- und Armmuskeln.',
+      'Organselektive Perfusion (Nieren ~20 % HZV, Splanchnikusgebiet ~25 % HZV) mit ausgeprägter postprandialer Hyperämie und kollateraler Absicherung über Arkaden.'
+    ],
+    [
+      'Weil nach einem üppigen Essen mehr Blut in die Verdauungsarterien strömt, fühlst du dich danach oft angenehm müde – ein kleiner Spaziergang hilft dem Kreislauf sanft!',
+      'Die Bauch-Aorta lässt sich bei schlanken Menschen manchmal im Liegen als sanftes Pulsieren knapp oberhalb des Bauchnabels ertasten.',
+      'Eine krankhafte Aussackung der Bauch-Aorta (Bauchaortenaneurysma, BAA) verursacht oft lange keine Beschwerden und wird deshalb ab dem 65. Lebensjahr per einfachem Ultraschall-Screening gesucht.'
+    ],
+    { color: '#dc2626', clearcoat: 0.45 }
+  ),
+  'art-pelvis': mkRich(
+    'Beckenarterien',
+    'Aa. iliacae communes, internae & externae',
+    [
+      'Etwa auf Höhe des Bauchnabels (4. Lendenwirbel) gabelt sich die große Bauch-Aorta wie ein umgedrehtes Y in die rechte und linke gemeinsame Beckenarterie. Jede teilt sich bald noch einmal in einen inneren Ast für die Beckenorgane und einen äußeren Ast Richtung Bein.',
+      'Die Aortenbifurkation teilt den Hauptstrom symmetrisch in beide Körperhälften. Die inneren Beckenarterien bilden ein reiches Netz für Blase, Mastdarm, Gesäß und Fortpflanzungsorgane; die äußeren ziehen unter dem Leistenband ins Bein.',
+      'Aa. iliacae communes → A. iliaca interna (viszerale und parietale Beckenäste inkl. A. uterina / A. pudenda interna) & A. iliaca externa (Übergang in A. femoralis unter dem Lig. inguinale).'
+    ],
+    [
+      'Sie bilden die zentrale Weiche zwischen Bauchraum, kleinem Becken und beiden Beinen. Mit ihren vielen Querästen sichern sie die zuverlässige Durchblutung von Blase, Beckenboden, Gesäßmuskeln und Geschlechtsorganen.',
+      'Gewährleisten eine hohe, ausfallsichere Versorgung der Beckenorgane und leiten den Hauptblutstrom mit vollem Druck weiter in die starken Beinarterien.',
+      'Starke bilaterale Kollateralisierung im kleinen Becken schützt viszerale Beckenorgane und Gesäßmuskulatur vor lokalen Flussengpässen.'
+    ],
+    [
+      'Die elegante Y-Gabelung lenkt den starken Blutstrom nahezu ohne Druckverlust in beide Beine – ideal für ausdauerndes Gehen und Laufen.',
+      'Auf Höhe der Leiste liegt der Übergang von der Becken- zur Oberschenkelarterie dicht unter der Haut, sodass Ärztinnen dort einen kräftigen Leistenpuls tasten können.',
+      'Arteriosklerotische Engstellen an der Aorten- oder Beckengabelung können Schmerzen beim Gehen in Gesäß und Oberschenkeln verursachen (periphere arterielle Verschlusskrankheit, pAVK).'
+    ],
+    { color: '#e11d48', clearcoat: 0.44 }
+  ),
+  'art-legs': mkRich(
+    'Oberschenkel-, Unterschenkel- & Fußarterien',
+    'Aa. femorales, popliteae, tibiales & pedis',
+    [
+      'Unter dem Leistenband wird die Beckenarterie zur großen Oberschenkelarterie (A. femoralis), die tief geschützt durch die Oberschenkelmuskeln bis in die Kniekehle zieht. Hinter dem Knie teilt sie sich in drei Unterschenkelarterien auf, die den ganzen Fuß bis in die Zehen versorgen.',
+      'Kräftige Hauptstrombahn der Beine (A. femoralis → A. poplitea → vordere und hintere Schienbeinarterie sowie Wadenbeinarterie) mit einem verzweigten Gefäßbogen auf dem Fußrücken und an der Fußsohle.',
+      'A. femoralis (inkl. A. profunda femoris als muskulärer Hauptversorger), A. poplitea (Kniekehlen-Gelenknetz), Aa. tibiales anterior/posterior & A. fibularis bis zur A. dorsalis pedis.'
+    ],
+    [
+      'Sie versorgen die größten und stärksten Muskeln deines Körpers mit Sauerstoff und Energie für tausende Schritte am Tag! Beim Laufen oder Radfahren können sie ihren Blutfluss binnen Sekunden vervielfachen.',
+      'Halten Beinmuskeln, Gelenke und Fußhaut selbst bei Kälte und langer Bewegung leistungsfähig. Die Kniekehlenarterie bildet ein feines Umgehungsnetz rund um das Kniegelenk, damit der Blutfluss auch bei stark gebeugtem Knie nicht abreißt.',
+      'Hohe arterielle Perfusionsreserve für die Skelettmuskulatur der unteren Extremität; reguliert über lokale Stoffwechselmetaboliten und sympathischen Gefäßtonus.'
+    ],
+    [
+      'Auf dem Fußrücken und hinter dem Innenknöchel kannst du bei guter Durchblutung sogar den feinen Fußpuls tasten – ein einfacher Schnelltest für freie Beinarterien!',
+      'Verengen Verkalkungen die Beinarterien, schmerzen die Waden beim Gehen nach kurzen Strecken und zwingen zum Stehenbleiben („Schaufensterkrankheit“).',
+      'Regelmäßiges Gehtraining regt den Körper an, winzige natürliche Umgehungsgefäße (Kollateralen) um verengte Beinarterien herum auszubauen.'
+    ],
+    { color: '#b91c1c', clearcoat: 0.44 }
+  ),
+  'vn-head': mkRich(
+    'Kopf- & Halsvenen (Drosselvenen)',
+    'Vv. jugulares & Vv. brachiocephalicae',
+    [
+      'Rechts und links am Hals führen die weiten inneren und äußeren Drosselvenen (Vv. jugulares) das verbrauchte Blut aus Gehirn, Schädel, Gesicht und Hals hinab Richtung Brustkorb. Hinter dem Schlüsselbein vereinen sie sich mit den Armvenen zu den großen Kopf-Arm-Venen.',
+      'Die innere Drosselvene liegt geschützt neben der Halsschlagader und sammelt das gesamte venöse Blut der großen Hirnblutleiter (Sinus durae matris). Gemeinsam mit der Schlüsselbeinvene bildet sie den Venenwinkel, in den auch die Lymphe mündet.',
+      'V. jugularis interna (Abfluss aus Sinus sigmoideus) & externa → Zusammenfluss mit V. subclavia am Angulus venosus zur V. brachiocephalica dextra/sinistra.'
+    ],
+    [
+      'Sie sorgen dafür, dass das verbrauchte Blut aus dem Gehirn jederzeit reibungslos und ohne Stau abfließen kann – im Stehen hilft dabei die Schwerkraft, im Liegen die weite, dehnbare Gefäßwand. Gleichzeitig nehmen sie am Venenwinkel die gereinigte Lymphe aus dem ganzen Körper wieder ins Blut auf.',
+      'Halten den Druck im Schädelinneren konstant, indem sie pro Minute rund 750 Milliliter venöses Blut aus dem Gehirn abführen. Weil sie direkt oberhalb des Herzens liegen, schwankt ihr Füllungszustand sichtbar mit jedem Herzschlag und Atemzug.',
+      'Drainage der zerebralen und fazialen Zirkulation in die obere Hohlvene; klinischer Indikator des rechtsatrialen Drucks (Jugularvenenpuls).'
+    ],
+    [
+      'Wenn du laut singst, lachst oder etwas Schweres hebst, steigt kurz der Druck im Brustkorb – dann zeichnen sich die äußeren Halsvenen für einen Moment deutlich unter der Haut ab!',
+      'Anders als Beinvenen haben Kopfvenen kaum Venenklappen – deshalb spürst du beim Kopfstand sofort, wie das Blut sanft in Richtung Kopf zurückdrückt.',
+      'Deutlich gestaute Halsvenen im Sitzen sind für Ärztinnen ein wichtiges Hinweiszeichen auf eine Überlastung des rechten Herzens.'
+    ],
+    { color: '#3b82f6', clearcoat: 0.42 }
+  ),
+  'vn-cava': mkRich(
+    'Obere & untere Hohlvene & Azygos-System',
+    'V. cava superior, V. cava inferior & V. azygos',
+    [
+      'Die obere und die untere Hohlvene sind die beiden größten Sammelvenen des menschlichen Körpers: Die obere kommt von Kopf und Armen, die untere steigt rechts vor der Wirbelsäule aus Beinen, Becken, Nieren und Leber hinauf. Beide münden direkt in den rechten Vorhof des Herzens.',
+      'Die untere Hohlvene ist das weiteste Blutgefäß des Körpers (~2–3 cm Durchmesser) und verläuft durch das Zwerchfell direkt ins rechte Herz. Parallel neben der Wirbelsäule verbindet das Azygos-Venensystem die Brustwand und bildet eine clevere natürliche Umgehungsbrücke zwischen unterer und oberer Hohlvene.',
+      'Zentrale klappenlose Sammelstämme (V. cava superior & inferior) mit kavokavaler Anastomose über das V.-azygos-/V.-hemiazygos-System an der hinteren Thoraxwand.'
+    ],
+    [
+      'Sie bringen jeden einzelnen Tropfen sauerstoffarmes Blut aus dem gesamten Körper zurück ins rechte Herz, damit es sofort wieder in die Lunge gepumpt wird. Beim Einatmen dehnt sich der Brustkorb und saugt das Blut aus beiden Hohlvenen sanft an!',
+      'Speichern als dehnbare Kapazitätsgefäße eine wichtige Blutreserve und passen die Herzfüllung (Vorlast) laufend an Körperhaltung und Belastung an. Das Azygos-System sammelt zusätzlich das Blut der Rippen, Speiseröhre und Bronchien.',
+      'Bestimmen über den venösen Rückstrom (Venous Return) maßgeblich das Herzzeitvolumen; das Azygos-System fungiert als entscheidender Umgehungskreislauf bei Hohlvenen-Kompression.'
+    ],
+    [
+      'Die untere Hohlvene liegt rechts neben der Aorta – deshalb raten Ärztinnen Schwangeren in den letzten Monaten oft zur Linksseitenlage, damit die schwere Gebärmutter die weiche Hohlvene nicht abdrückt!',
+      'In der dünnwandigen unteren Hohlvene herrscht nur ein winziger Druck von wenigen Millimetern Quecksilbersäule – ein Bruchteil des Drucks in der benachbarten Aorta.',
+      'Über einen Herzultraschall lässt sich der Durchmesser und die Atemvariabilität der unteren Hohlvene messen, um den Flüssigkeitshaushalt sehr genau einzuschätzen.'
+    ],
+    { color: '#1d4ed8', clearcoat: 0.42 }
+  ),
+  'vn-arms': mkRich(
+    'Armvenen (oberflächlich & tief)',
+    'Vv. subclaviae, axillares, cephalicae & basilicae',
+    [
+      'Deine Arme besitzen ein doppeltes Venensystem: tief innen direkt neben den Arterien und zusätzlich gut sichtbar direkt unter der Haut an Handrücken, Unterarm und Ellenbeuge. Innen zieht die V. basilica, außen die V. cephalica hinauf in die Achsel- und Schlüsselbeinvene.',
+      'Zweigeteiltes venöses Rückflusssystem mit zahlreichen Querverbindungen (z. B. der großen Ellenbeugenvene, V. mediana cubiti) und feinen Venenklappen gegen den Rückfluss.',
+      'Tiefe Begleitvenen (Vv. comitantes) + epifasziales oberflächliches Netz (V. cephalica, V. basilica, V. mediana cubiti) → V. axillaris → V. subclavia.'
+    ],
+    [
+      'Sie führen das verbrauchte Blut aus Fingern, Händen und Armmuskeln zuverlässig zurück zum Herzen. Gleichzeitig helfen die oberflächlichen Hautvenen enorm bei der Wärmeregulation: Bei Hitze öffnen sie sich weit und strahlen überschüssige Körperwärme über die Haut ab!',
+      'Nutzen jede Bewegung der Hand- und Armmuskeln als kleine Pumpe für den Rücktransport. Die vielen Querverbindungen sichern den Abfluss auch dann, wenn eine Vene durch Druck kurz abgeklemmt wird.',
+      'Duales tiefes/oberflächliches Drainagesystem für venösen Rückstrom und kutane Thermoregulation (arteriovenöse Anastomosen in den Akren).'
+    ],
+    [
+      'Wenn dir beim Arzt Blut abgenommen wird, sticht die feine Nadel fast immer in die schmerzarm erreichbare oberflächliche Vene genau in der Ellenbeuge (V. mediana cubiti)!',
+      'Wenn du deine Hand nach unten hängen lässt, füllen sich die Venen auf dem Handrücken sichtbar – hebst du die Hand über Herzhöhe, entleeren sie sich binnen zwei Sekunden!',
+      'Die Schlüsselbeinvene (V. subclavia) dient als wichtiger zentraler Sammelstamm für die gesamte obere Extremität und nimmt am Venenwinkel die Lymphe auf.'
+    ],
+    { color: '#2563eb', clearcoat: 0.4 }
+  ),
+  'vn-portal': mkRich(
+    'Nierenvenen & Pfortader-System',
+    'Vv. renales, V. portae & Vv. mesentericae',
+    [
+      'Hier treffen zwei ganz besondere Venenbereiche im Bauch zusammen: Die kurzen Nierenvenen leiten frisch gereinigtes Blut aus beiden Nieren direkt in die untere Hohlvene, während die Darm- und Milzvenen zur dicken Pfortader verschmelzen und zuerst mitten in die Leber ziehen!',
+      'Die linke Nierenvene ist deutlich länger als die rechte und kreuzt vorne über die Bauch-Aorta. Das Pfortadersystem (V. mesenterica superior/inferior + V. splenica → V. portae) bildet ein eigenes Sammelnetz für fast alle unpaaren Bauchorgane.',
+      'V. renalis dextra/sinistra (direkt zur V. cava inferior) und das klappenlose Pfortadersystem (V. portae hepatis) zwischen intestinalem Kapillarbett und Lebersinusoiden.'
+    ],
+    [
+      'Das Blut der Nierenvenen gehört zum saubersten Blut im ganzen Körper, weil die Nieren gerade erst Abfallstoffe herausgefiltert haben! Das Blut der Pfortader dagegen ist randvoll mit frisch verdauten Nährstoffen aus dem Darm und wird in der Leber zuerst geprüft, gespeichert und entgiftet.',
+      'Trennt gezielt gereinigtes Nierenblut (sofort zurück zum Herzen) von nährstoff- und schadstoffbeladenem Darmblut (erst verpflichtende Qualitätskontrolle in der Leber).',
+      'Sichert den First-Pass-Stoffwechsel aller enteral resorbierten Substrate in der Leber sowie die schnelle Rückführung des hohen renalen Blutflusses (~20 % HZV) in die V. cava inferior.'
+    ],
+    [
+      'Die Pfortader ist das einzige große Venensystem, das nicht direkt zum Herzen führt, sondern erst ein zweites feines Kapillarnetz in der Leber durchläuft!',
+      'Deshalb wirken viele geschluckte Medikamente anders als Spritzen – ein Teil wird bei der ersten Passage durch die Leber sofort umgebaut.',
+      'Steigt der Widerstand in einer vernarbten Leber (Zirrhose), staut sich Blut im Pfortadersystem zurück und sucht sich gefährliche Umgehungswege (portokavale Anastomosen).'
+    ],
+    { color: '#6366f1', clearcoat: 0.4 }
+  ),
+  'vn-legs': mkRich(
+    'Becken- & Beinvenen (Muskelpumpe)',
+    'Vv. iliacae, femorales, popliteae & saphenae',
+    [
+      'In deinen Beinen arbeiten ebenfalls zwei Venen-Ebenen Hand in Hand: die großen tiefen Beinvenen mitten in den kräftigen Muskeln und die langen oberflächlichen Rosenvenen (V. saphena magna & parva) direkt unter der Haut. Innen sitzen alle paar Zentimeter zarte, segelartige Venenklappen wie Einbahn-Schleusen.',
+      'Die große Rosenvene (V. saphena magna) zieht als längste Vene des gesamten Körpers vom Innenknöchel bis in die Leiste. Über kleine Verbindungsvenen (Perforansvenen) fließt das Blut immer von außen nach innen in das tiefe Venensystem ab.',
+      'Tiefes System (Vv. tibiales → poplitea → femoralis → iliaca externa/communis) und oberflächliches System (V. saphena magna/parva), gekoppelt durch klappentragende Vv. perforantes.'
+    ],
+    [
+      'Sie vollbringen jeden Tag eine Meisterleistung gegen die Schwerkraft: Sie müssen das Blut über mehr als einen Meter senkrecht hinauf zum Herzen transportieren! Bei jedem Schritt pressen die Wadenmuskeln die tiefen Venen aus, während die Venenklappen wie Ventile verhindern, dass das Blut wieder nach unten fällt.',
+      'Die Wadenmuskelpumpe wirkt wie ein zweites kleines Hilfsherz im Bein und senkt den Venendruck an den Knöcheln beim Gehen drastisch. Etwa 90 Prozent des venösen Beinbluts fließen über die tiefen Venen zurück.',
+      'Zusammenspiel aus Muskel-Venen-Pumpe, intakten Taschenklappen und thorakoabdominaler Saugpumpe sichert den orthostatischen Rückstrom gegen eine hydrostatische Säule von ~90 mmHg.'
+    ],
+    [
+      'Auf langen Flug- oder Busreisen einfach regelmäßig die Füße wippen und ab und zu aufstehen – schon läuft deine Wadenmuskelpumpe an und schützt vor schweren Beinen und Gerinnseln!',
+      'Schließen die feinen Venenklappen in den oberflächlichen Venen nicht mehr ganz dicht, sackt Blut nach unten und weitet die Venen geschlängelt aus (Krampfadern / Varizen).',
+      'Ein Blutgerinnsel in den tiefen Bein- oder Beckenvenen (tiefe Beinvenenthrombose, TVT) führt zu einseitiger Schwellung/Wärme und birgt das Risiko einer Lungenembolie.'
+    ],
+    { color: '#1e40af', clearcoat: 0.4 }
+  ),
+  'v-art-head': mkRich(
+    'Kopf- & Halsarterien (rot)',
+    'Aa. carotides & Aa. vertebrales',
+    [
+      'Die paarigen Halsschlagadern vorne und die geschützten Wirbelarterien hinten steigen durch den Hals ins Gehirn auf und versorgen Kopf, Gesicht und alle Sinnesorgane.',
+      'Vier-Gefäß-Zuleitung des Gehirns aus dem Aortenbogen über A. carotis communis/interna und A. vertebralis, an der Schädelbasis ringförmig verbunden.',
+      'Supraaortale Arterien des Kopf-Hals-Bereichs mit Anastomosierung im Circulus arteriosus cerebri (Willisii).'
+    ],
+    [
+      'Liefern dem Gehirn pausenlos rund 15 bis 20 Prozent des gesamten sauerstoffreichen Herzbluts, damit Denken, Sehen und Steuern keine Sekunde stocken.',
+      'Garantieren eine stabile Hirndurchblutung über feine Drucksensoren (Karotissinus) und lokale Gefäßanpassung.',
+      'Konstante zerebrale Perfusion über myogene Autoregulation und Barorezeptor-Steuerung.'
+    ],
+    [
+      'Schon nach wenigen Sekunden ohne frisches Blut aus diesen Arterien wird einem schwindelig – ein Zeichen, wie hungrig dein Gehirn nach Sauerstoff ist!',
+      'Freie, glatte Halsschlagadern sind der beste Schutz vor Durchblutungsstörungen des Gehirns.',
+      'Duplexsonografie der Karotiden erfasst frühzeitig Stenosen zur Schlaganfallprävention.'
+    ],
+    { color: '#dc2626', clearcoat: 0.45 }
+  ),
+  'v-art-central': mkRich(
+    'Aorta & Brustarterien (rot)',
+    'Aorta thoracica & Truncus pulmonalis',
+    [
+      'Die zentrale Hauptschlagader (Aorta) verlässt das Herz im hohen Bogen nach oben und zieht vor der Wirbelsäule hinab; direkt daneben leitet die Lungenarterie Blut vom rechten Herzen in beide Lungenflügel.',
+      'Elastische Hauptstämme des Brustkorbs (Aorta ascendens, Arcus aortae, Aorta thoracica) plus Lungenstamm (Truncus pulmonalis) und innere Brustarterien.',
+      'Zentrale elastische Hoch- und Niederdruckstämme im Mediastinum als Ausgangsverteiler von großem und kleinem Kreislauf.'
+    ],
+    [
+      'Wandeln die kraftvollen Druckstöße des Herzens durch ihre elastische Wand (Windkessel) in einen gleichmäßigen Strom durch den gesamten Körper um und beliefern die Lungen.',
+      'Verteilen das gesamte Herzzeitvolumen verlustarm in Kopf, Arme, Brustwand, Bauchorgane und Beine.',
+      'Elastische Windkesselfunktion der Aorta minimiert die Herzarbeit und sichert die diastolische Perfusion.'
+    ],
+    [
+      'Alle großen Arterien dieses Bereichs tragen hellrotes, sauerstoffreiches Blut – mit einer einzigen Ausnahme: die Lungenarterie bringt verbrauchtes Blut zum Auftanken in die Lunge.',
+      'Dehnungsfühler im Aortenbogen melden dem Hirnstamm jeden einzelnen Blutdruckwechsel in Echtzeit.',
+      'Strukturelle Integrität der Aortenwand schützt gegen Aneurysmen und akute Dissektionen.'
+    ],
+    { color: '#ef4444', clearcoat: 0.48 }
+  ),
+  'v-art-arms': mkRich(
+    'Arm- & Handarterien (rot)',
+    'Aa. subclaviae bis Arcus palmares',
+    [
+      'Ziehen unter dem Schlüsselbein durch Achsel, Oberarm und zweigeteilt durch den Unterarm (Speichen- und Ellenarterie) bis in die doppelten Gefäßbögen der Handfläche.',
+      'Arterielle Hauptversorgung der oberen Extremität mit kollateraler Doppelversorgung in Unterarm und Hand.',
+      'A. subclavia → A. axillaris → A. brachialis → A. radialis & A. ulnaris → oberflächlicher und tiefer Hohlhandbogen.'
+    ],
+    [
+      'Versorgen Schulter-, Arm- und feine Handmuskeln mit Sauerstoff und ermöglichen eine flexible Wärmeregulation über Hände und Finger.',
+      'Sichern dank doppelter Gefäßbögen eine lückenlose Fingerdurchblutung selbst bei festem Zugreifen.',
+      'Hohe arterielle Durchblutungsreserve für Muskelarbeit und akral gesteuerte Thermoregulation.'
+    ],
+    [
+      'Am daumenseitigen Handgelenk liegt die Speichenarterie knapp unter der Haut – der klassische Ort zum Pulstasten!',
+      'Bei Kälte verengen sich die feinen Fingerarterien automatisch, damit dein Körperkern schön warm bleibt.',
+      'Der Blutdruck wird standardmäßig über die A. brachialis am Oberarm auf Herzhöhe bestimmt.'
+    ],
+    { color: '#f43f5e', clearcoat: 0.44 }
+  ),
+  'v-art-abdomen-legs': mkRich(
+    'Bauch-, Becken- & Beinarterien (rot)',
+    'Aorta abdominalis, Aa. iliacae & femorales',
+    [
+      'Die Bauch-Aorta versorgt Leber, Magen, Darm und Nieren und teilt sich am Becken Y-förmig in die Becken- und großen Beinarterien bis hinunter in die Fußsohlen.',
+      'Unterer Abschnitt des arteriellen Hochdrucksystems: Bauch-Aorta mit Viszeral- und Nierenästen, Beckenarterien sowie Oberschenkel-, Kniekehlen- und Unterschenkelarterien.',
+      'Aorta abdominalis (Truncus coeliacus, AMS/AMI, Aa. renales) → Aa. iliacae → Aa. femorales, popliteae & Unterschenkel-Trias.'
+    ],
+    [
+      'Liefern den Nieren rund ein Fünftel des gesamten Blutstroms zum Filtern, speisen den gesamten Verdauungstrakt und versorgen die mächtige Beinmuskulatur beim Gehen und Laufen.',
+      'Passen die Blutverteilung dynamisch an: mehr Durchblutung für den Darm nach dem Essen, blitzschnelle Umlenkung in die Beinmuskeln beim Sport.',
+      'Sichert Nierenfiltration (~20 % HZV), Verdauungsperfusion und maximale Belastungsdurchblutung der unteren Extremität.'
+    ],
+    [
+      'Alle diese Gefäße führen ausschließlich sauerstoffreiches, rotes Blut vom Herzen weg in die untere Körperhälfte.',
+      'Tägliches Gehen hält die langen Beinarterien glatt und regt bei Bedarf feine Umgehungsgefäße an.',
+      'Typische Prädilektionsstellen der Arteriosklerose (pAVK) liegen an der Aortenbifurkation und im Adduktorenkanal des Oberschenkels.'
+    ],
+    { color: '#b91c1c', clearcoat: 0.44 }
+  ),
+  'v-vn-central-head': mkRich(
+    'Hohl-, Kopf- & Brustvenen (blau)',
+    'Vv. cavae, jugulares & pulmonales',
+    [
+      'Die blauen zentralen Sammelvenen aus Kopf, Hals und Rumpf vereinen sich in der oberen und unteren Hohlvene und münden direkt in die rechte Herzhälfte.',
+      'Zentrales venöses Niederdrucksystem aus Drosselvenen, beiden Hohlvenen, Azygos-Brustwandvenen und den vier Lungenvenen.',
+      'Vv. jugulares, Vv. brachiocephalicae, V. cava superior & inferior, Azygos-System sowie Vv. pulmonales.'
+    ],
+    [
+      'Bringen das gesamte verbrauchte Blut aus Kopf und Körperstamm sicher zurück ins rechte Herz – unterstützt vom Unterdruck beim Einatmen.',
+      'Regulieren als große, dehnbare Kapazitätsgefäße die Füllung des Herzens und nehmen am Venenwinkel die gesamte Körperlymphe wieder auf.',
+      'Sichern den venösen Rückstrom (ZVD ~2–8 mmHg) und koppeln Atemmechanik und kardiale Vorlast.'
+    ],
+    [
+      'In diesem venösen Netz ist jederzeit über die Hälfte deines gesamten Blutes gespeichert – eine eingebaute Pufferreserve!',
+      'Bei ruhiger, tiefer Atmung strömt das Blut in den Hohlvenen spürbar leichter Richtung Herz.',
+      'Die vier Lungenvenen führen als einzige Venen sauerstoffreiches Blut (von den Lungen in den linken Vorhof).'
+    ],
+    { color: '#1d4ed8', clearcoat: 0.42 }
+  ),
+  'v-vn-arms-portal': mkRich(
+    'Arm-, Nieren- & Pfortadervenen (blau)',
+    'Vv. membri sup., renales & V. portae',
+    [
+      'Verbindet die tiefen und oberflächlichen Armvenen mit den Nierenvenen und dem Pfortadersystem, das nährstoffreiches Darmblut direkt zur Leber bringt.',
+      'Venöse Rückstrombahnen der oberen Extremitäten sowie der Bauch- und Filterorgane (Nieren direkt zur Hohlvene, Darm über die Pfortader durch die Leber).',
+      'Vv. subclaviae/axillares/cephalicae/basilicae, Vv. renales und V. portae hepatis (mit V. splenica & Vv. mesentericae).'
+    ],
+    [
+      'Führen verbrauchtes Blut aus den Armen ab, leiten gereinigtes Nierenblut zurück ins Herz und liefern der Leber alle frisch aufgenommenen Nährstoffe aus dem Darm zur Kontrolle.',
+      'Kombiniert Wärmeabgabe über oberflächliche Armvenen mit der zentralen Stoffwechsel- und Entgiftungsschleuse der Pfortader.',
+      'First-Pass-Passage des gesamten Splanchnikus-Blutes über die Pfortader und rascher venöser Abfluss aus den Nieren.'
+    ],
+    [
+      'Durch die Pfortader gelangt praktisch alles, was du isst und trinkst, zuerst in die Leber, bevor es in den übrigen Körperkreislauf verteilt wird.',
+      'Die oberflächlichen Armvenen sind zugleich das wichtigste Fenster für einfache Blutuntersuchungen.',
+      'Erhöhter Druck im Pfortadersystem (portale Hypertension) gehört zu den Hauptfolgen chronischer Lebererkrankungen.'
+    ],
+    { color: '#3b82f6', clearcoat: 0.4 }
+  ),
+  'v-vn-pelvis-legs': mkRich(
+    'Becken- & Beinvenen (blau)',
+    'Vv. iliacae, femorales & saphenae',
+    [
+      'Ein verzweigtes Netz aus tiefen Muskelvenen und langen oberflächlichen Hautvenen mit hunderten zarten Rückschlagklappen führt das Blut von den Füßen hinauf ins Becken.',
+      'Venöses Niederdrucksystem der unteren Körperhälfte aus oberflächlichen Rosenvenen (Vv. saphenae), tiefen Beinvenen und Beckenvenen.',
+      'Vv. saphenae magna/parva, Vv. perforantes, Vv. popliteae, Vv. femorales sowie Vv. iliacae externae/internae/communes.'
+    ],
+    [
+      'Arbeitet bei jedem Schritt mit den Wadenmuskeln als natürliche Pumpstation zusammen, um das Blut gegen die Schwerkraft mehr als einen Meter hoch zum Herzen zu drücken.',
+      'Venenklappen verhindern wie Rückschlagventile, dass Blut in den Stehpausen wieder in Richtung Knöchel absackt.',
+      'Wadenmuskelpumpe + intakter Klappenapparat senken den ambulanten Knöchelvenendruck und schützen vor venöser Stauung.'
+    ],
+    [
+      'Bewegung ist die beste Venenpflege: Schon einfaches Fußkreisen am Schreibtisch aktiviert die Muskelpumpe sofort!',
+      'Langes unbewegtes Stehen oder Sitzen lässt Blut in den Beinvenen versacken, wodurch Knöchel abends leicht anschwellen können.',
+      'Klappeninsuffizienz begünstigt Varizen (Krampfadern); Stase in den tiefen Venen erhöht das Risiko für Beinvenenthrombosen.'
+    ],
+    { color: '#2563eb', clearcoat: 0.4 }
+  ),
+  'cap-hands': mkRich(
+    'Arterielle Hand- & Finger-Endäste (rot)',
+    'Arcus palmares & Aa. digitales',
+    [
+      'Feine Endbögen der Schlagadern in der Handfläche, die sich in haarfeine Kapillarnetze bis in jede einzelne Fingerkuppe und unter die Fingernägel verzweigen.',
+      'Übergang von den oberflächlichen und tiefen Hohlhandbögen in die Endarteriolen und extrem dichten Kapillarschlingen der Fingerhaut.',
+      'Arteriovenöse Endstrombahn der Akren (Arcus palmares → Aa. digitales → Metarteriolen & Nagelfalzkapillaren).'
+    ],
+    [
+      'Hier gibt das rote Blut Sauerstoff und Zucker an die feinen Handmuskeln und Nerven ab und regelt über direkte Kurzschlussgefäße blitzschnell Wärmeabgabe oder Wärmeschutz.',
+      'Sichert hohe Tastsensibilität und feinmotorische Ausdauer durch extrem dichte Kapillarversorgung der Fingerbeeren.',
+      'Stoffaustausch (Diffusion & Filtration) nach Starling-Prinzip sowie sympathisch gesteuerte Thermoregulation über AV-Anastomosen.'
+    ],
+    [
+      'Drückst du kurz auf deinen Fingernagel, wird er weiß und binnen 1 bis 2 Sekunden wieder rosig – das nennt man Rekapillarisierungszeit, ein Schnelltest für deine kleinsten Gefäße!',
+      'Unter dem Mikroskop lassen sich am Nagelfalz die feinen Kapillarschlingen sogar direkt ohne Verletzung beobachten.',
+      'Anfallsartige Engstellung der Fingerarteriolen bei Kälte führt zum schmerzhaften Weißwerden der Finger (Raynaud-Phänomen).'
+    ],
+    { color: '#f43f5e', clearcoat: 0.45 }
+  ),
+  'cap-viscera-art': mkRich(
+    'Organ- & Darm-Endäste (rot)',
+    'Aa. renales & mesentericae → Kapillarbett',
+    [
+      'Fein verzweigte arterielle Zuflüsse in die Millionen Nierenfilter (Glomeruli) sowie in jede einzelne winzige Zotte der Darmschleimhaut.',
+      'Arterielle Endstrombahn der Nieren (Nierenkörperchen) und des gesamten Verdauungstrakts (Darmzotten-Kapillarnetze).',
+      'Fenestrierte Kapillaren in Darmzotten und renalen Glomeruli mit gezielter Drucksteuerung über Vas afferens und Vas efferens.'
+    ],
+    [
+      'In der Niere drücken diese feinen Gefäßknäuel täglich 180 Liter Vorharn ab, und im Darm liefern sie Energie und nehmen frisch verdaute Nährstoffe direkt aus der Nahrung auf!',
+      'Spezielle winzige Fenster (Poren) in der Kapillarwand lassen Wasser, Salze und kleine Nährstoffe blitzschnell hindurch, halten aber große Bluteiweiße und Blutzellen zurück.',
+      'Hohe hydrostatische Filtration in den Nierenglomeruli (~50 mmHg) und effiziente Resorption kleiner Moleküle in den Zottenkapillaren.'
+    ],
+    [
+      'Kein einziges Organ hat so spezialisierte Kapillaren wie Niere und Darm – ihre Poren wirken wie maßgeschneiderte molekulare Siebe!',
+      'Weil die Kapillaren nur eine einzige Zellschicht dünn sind, legen Sauerstoff und Nährstoffe nur Bruchteile eines Tausendstelmillimeters zurück.',
+      'Chronisch hoher Blutzucker (Diabetes) schädigt genau diese feinen Basalmembranen der Nieren- und Netzhautkapillaren (Mikroangiopathie).'
+    ],
+    { color: '#ef4444', clearcoat: 0.45 }
+  ),
+  'cap-feet': mkRich(
+    'Arterielle Fuß- & Zehen-Endäste (rot)',
+    'Aa. tibiales, dorsalis pedis & plantares',
+    [
+      'Schmale Endäste der Unterschenkelarterien, die sich auf dem Fußrücken und tief unter der Fußsohle zu dichten Kapillarnetzen bis in alle Zehenspitzen auffächern.',
+      'Distalste arterielle Endstrombahn des Körpers am weitesten entfernt vom Herzen, versorgt über vordere und hintere Schienbeinarterie.',
+      'A. dorsalis pedis & Arcus plantaris profundus als Übergang in das terminale Kapillarbett der unteren Extremität.'
+    ],
+    [
+      'Versorgen die Haut, Gelenke und kleinen Fußmuskeln am untersten Punkt des Körpers mit frischem Sauerstoff und halten deine Zehen warm.',
+      'Sichern Wundheilung und Gewebeernährung in der am stärksten druckbelasteten Körperregion.',
+      'Endstrombahn mit hoher Empfindlichkeit gegenüber Druckabfall und mikrovaskulärer Endothelschädigung.'
+    ],
+    [
+      'Kalte Füße im Winter sind oft ein cleverer Trick des Körpers: Die kleinen Fußarteriolen ziehen sich eng zusammen, damit möglichst wenig Wärme verloren geht.',
+      'Weil die Füße am weitesten vom Herzen entfernt liegen, machen sich Durchblutungsstörungen hier oft als Erstes bemerkbar.',
+      'Bei Diabetes mellitus erfordert die Kombination aus Nervenschaden und verengten Fußkapillaren besonders sorgfältige Fußpflege.'
+    ],
+    { color: '#dc2626', clearcoat: 0.44 }
+  ),
+  'cap-pulm': mkRich(
+    'Lungen-Austauschbett (O₂ / CO₂)',
+    'Truncus, Aa. & Vv. pulmonales',
+    [
+      'Die Lungenarterien teilen sich rund um die rund 300 Millionen Lungenbläschen in ein hauchdünnes, engmaschiges Netz aus Kapillaren, das nahtlos in die Lungenvenen übergeht.',
+      'Riesiges alveolokapilläres Austauschsystem (Fläche ~70–100 m²) mit nur rund 0,5 bis 1 Mikrometer dünner Trennschicht zwischen Atemluft und Blut.',
+      'Pulmonales Niederdruck-Kapillarbett (~8–12 mmHg) mit extrem geringer Diffusionsstrecke (Alveolarepithel, verschmolzene Basalmembran, Kapillarendothel).'
+    ],
+    [
+      'Hier findet der wichtigste Tausch des Lebens statt: In etwa einer Viertelsekunde gibt das Blut verbrauchtes Kohlendioxid an die Ausatemluft ab und belädt seine roten Blutzellen randvoll mit frischem Sauerstoff!',
+      'Trotz niedriger Drücke fließen hier in Ruhe 5 Liter und bei Sport über 20 Liter Blut pro Minute durch – ohne dass Flüssigkeit in die Lungenbläschen gedrückt wird.',
+      'Passiver Gastransport nach dem Fick-Diffusionsgesetz; physiologische Reserve durch Rekrutierung und Distension pulmonaler Kapillaren unter Belastung.'
+    ],
+    [
+      'Die feinen Lungenkapillaren sind so eng, dass rote Blutzellen dort brav einzeln hintereinander hindurchschlüpfen müssen – so liegt jede Zelle optimal direkt an der Luft!',
+      'Selbst bei schnellem Sprint reicht die kurze Kontaktzeit (~0,25–0,3 s) bei gesunder Lunge immer noch aus, das Blut vollständig mit Sauerstoff aufzuladen.',
+      'Flüssigkeitsansammlung in der hauchdünnen Blut-Luft-Schranke (Lungenödem) oder Vernarbung (Lungenfibrose) verlängert den Diffusionsweg und führt rasch zu Luftnot.'
+    ],
+    { color: '#a855f7', clearcoat: 0.45 }
+  ),
+  'cap-viscera-vn': mkRich(
+    'Venöse Nieren- & Pfortader-Rückführung (blau)',
+    'Vv. renales, V. portae & Vv. mesentericae',
+    [
+      'Aus den feinen Kapillarnetzen von Darm, Milz und Nieren sammeln kleine Venolen das Blut wieder ein und leiten es über die Pfortader zur Leber bzw. über die Nierenvenen zurück zur Hohlvene.',
+      'Postkapilläre venöse Sammelbahnen der Bauchorgane, die im Pfortadersystem sogar ein zweites Kapillarbett (Lebersinusoide) speisen.',
+      'Venöse Drainage des Splanchnikus- und Nierenkapillarbetts mit niedrigem hydrostatischem Druck zur Rückresorption von Gewebsflüssigkeit.'
+    ],
+    [
+      'Am venösen Ende jedes Kapillarnetzes zieht der Eiweiß-Sog im Blut den größten Teil der vorher abgegebenen Flüssigkeit sanft wieder zurück ins Gefäß. So schwellen die Gewebe nicht an, und alle Darm-Nährstoffe erreichen direkt die Leber.',
+      'Sichert das empfindliche Flüssigkeitsgleichgewicht zwischen Blut und Gewebe (Starling-Kräfte); die restlichen ~10 Prozent übernimmt das Lymphsystem.',
+      'Kolloidosmotische Rückresorption im venösen Kapillarschenkel und gerichteter Transport resorbierter Nährstoffe über die Pfortader.'
+    ],
+    [
+      'Auf diese Weise tauscht dein Körper täglich etwa 20 Liter Flüssigkeit zwischen Blut und Geweben aus – rund 18 Liter fließen direkt hier über die Venolen wieder zurück!',
+      'Fehlt im Blut genug Eiweiß (Albumin) oder steigt der venöse Rückstau, bleibt mehr Wasser im Gewebe zurück (Ödeme).',
+      'Das Zusammenspiel aus arteriellem Filterdruck, venöser Rückaufnahme und Lymphdrainage hält jedes Organ im idealen Feuchtigkeitsgleichgewicht.'
+    ],
+    { color: '#3b82f6', clearcoat: 0.4 }
+  ),
+
+  // === PHARYNX & LARYNX (pharynx.glb & larynx.glb) ===
+  'ph-constrictors': mkRich(
+    '3 Rachenschnürer & Raphe',
+    'Mm. constrictores pharyngis sup./med./inf.',
+    [
+      'Drei dachziegelartig übereinander geschichtete, halbkreisförmige Muskelbögen bilden die hintere und seitliche Wand deines Rachens. Hinten in der Mitte treffen linke und rechte Muskeln an einer festen Sehnennaht (Raphe pharyngis) zusammen.',
+      'Oberer, mittlerer und unterer Rachenschnürer umgreifen den Nasen-, Mund- und Kehlkopfrachen von hinten wie drei ineinander greifende Trichter. Der unterste Anteil bildet zugleich den oberen Schließmuskel der Speiseröhre.',
+      'Quergestreifte Schlundschnürer (innerviert über Plexus pharyngeus, Nn. IX & X) mit physiologischen Muskellücken für Gefäße/Nerven und dem Kilian-Dreieck am Ösophagusmund.'
+    ],
+    [
+      'Sobald du einen Bissen schluckst, ziehen sich diese drei Muskeln wie eine perfekte La-Ola-Welle von oben nach unten nacheinander zusammen! So drücken sie Essen und Trinken blitzschnell, sicher und rückflussfrei in die Speiseröhre.',
+      'Erzeugen die kräftige Schluckwelle der pharyngealen Schluckphase und halten den Eingang der Speiseröhre in Ruhe dicht geschlossen, damit beim Atmen keine Luft in den Magen geschluckt wird.',
+      'Sequenzielle reflexgesteuerte Kontraktion (Schluckzentrum in der Medulla oblongata) mit kurzzeitiger Relaxation des M. cricopharyngeus zur Boluspassage.'
+    ],
+    [
+      'Du schluckst etwa 600- bis 1.000-mal am Tag – sogar im Schlaf –, ohne jemals bewusst über diese hochkomplexe Muskelwelle nachdenken zu müssen!',
+      'Die gesamte Rachen-Schluckphase dauert weniger als eine Sekunde, während der die Atmung automatisch kurz angehalten wird.',
+      'An einer kleinen Muskelschwäche am unteren Rachenschnürer (Kilian-Dreieck) kann sich im höheren Alter eine kleine Schleimhauttasche vorwölben (Zenker-Divertikel).'
+    ],
+    { color: '#d16b73' }
+  ),
+  'ph-elevators': mkRich(
+    'Rachenheber (Schluckmuskeln)',
+    'Mm. stylo-, palato- & salpingopharyngeus',
+    [
+      'Drei schlanke, senkrecht verlaufende Längsmuskeln an der Innenseite der Rachenwand – sie hängen den Rachen wie elastische Zugseile oben an Schädelbasis, Gaumen und Ohrtrompete auf.',
+      'Längs verlaufende Hebermuskeln des Pharynx, die von oben nach unten in die Rachenwand und den hinteren Rand des Schildknorpels einstrahlen.',
+      'Mm. stylopharyngeus (N. IX), palatopharyngeus und salpingopharyngeus (N. X) als longitudinale Schlundheber.'
+    ],
+    [
+      'Beim Schlucken ziehen sie den gesamten Rachen und den Kehlkopf blitzschnell ein Stück nach oben über den ankommenden Bissen hinweg – ein bisschen wie man eine Socke über einen Fuß zieht! Gleichzeitig öffnet ein Ast dabei kurz die Ohrtrompete für den Druckausgleich.',
+      'Verkürzen und weiten den Rachenraum genau im Moment des Schluckens und helfen, den Kehlkopfeingang sicher unter den Zungengrund und Kehldeckel zu schieben.',
+      'Elevation von Pharynx und Larynx in der pharyngealen Schluckphase sowie aktive Öffnung des Ostium pharyngeum tubae auditivae beim Schluckakt.'
+    ],
+    [
+      'Wenn du beim Fliegen oder Bergfahren schluckst und es im Ohr sanft „ploppt“, haben genau diese kleinen Hebermuskeln die Ohrtrompete kurz geöffnet!',
+      'Das perfekte Teamwork zwischen Rachenhebern und Rachenschnürern verhindert, dass Krümel in die falsche Röhre geraten.',
+      'Eine Störung dieser koordinierten Schluckmuskulatur (Dysphagie) erfordert gezielte logopädische Schluckdiagnostik.'
+    ],
+    { color: '#e07a7c' }
+  ),
+  'ph-palate': mkRich(
+    'Gaumensegel & Zäpfchen',
+    'Velum palatinum & M. uvulae',
+    [
+      'Das bewegliche, weiche Muskelvorhang-Dach ganz hinten im Mund, das in der Mitte in dem kleinen herabhängenden Zäpfchen (Uvula) endet. Rechts und links gehen zwei Bögen ab, zwischen denen die Gaumenmandeln sitzen.',
+      'Weicher Gaumen aus einer sehnigen Platte und fünf kleinen Muskeln (u. a. Gaumensegelheber, -spanner und Zäpfchenmuskel), überzogen von feuchter Schleimhaut.',
+      'Palatum molle (M. levator & tensor veli palatini, M. uvulae) als muskuläre Trennklappe zwischen Nasopharynx (Epipharynx) und Oropharynx.'
+    ],
+    [
+      'Beim Schlucken klappt das Gaumensegel blitzschnell nach hinten hoch und verschließt den Weg zur Nase luft- und wasserdicht – sonst käme jedes Getränk wieder zur Nase heraus! Beim Sprechen schließt oder öffnet es den Nasenraum für klare Laute wie „b/p/k“ oder nasale Laute wie „m/n“.',
+      'Steuert sowohl den sicheren Nasenabschluss beim Schlucken als auch die Klangfarbe deiner Sprache und öffnet über den Gaumensegelspanner beim Gähnen die Ohrtrompete.',
+      'Velopharyngealer Verschluss (Passavant-Wulst) für fehlerfreie Artikulation, Schlucksicherheit und Tubenbelüftung.'
+    ],
+    [
+      'Wenn man beim Trinken plötzlich lachen muss, entspannt sich das Gaumensegel im falschen Moment – und schon landet ein Schluck in der Nase!',
+      'Im Schlaf erschlafft die Muskulatur des Gaumensegels etwas; schwingt es im Luftstrom mit, entsteht das typische Schnarchgeräusch.',
+      'Einseitige Schwäche (z. B. bei Vagusläsion) lässt beim „A“-Sagen das Zäpfchen zur gesunden Seite abweichen (Kulissenphänomen).'
+    ],
+    { color: '#f472b6' }
+  ),
+  'ph-cartilage': mkRich(
+    'Zungenbein & Kehlkopfknorpel',
+    'Os hyoideum & Cartilagines laryngis',
+    [
+      'Das feste, aber leichte Stützgerüst vorne unten am Rachen: ganz oben das hufeisenförmige Zungenbein, darunter Schildknorpel, Ringknorpel und die beiden drehbaren Stellknorpel.',
+      'Elastisch und hyalin aufgebaute Knorpelarchitektur des Kehlkopfs, aufgehängt über Bänder und Membranen am frei schwebenden Zungenbein.',
+      'Os hyoideum, Cartilago thyroidea, cricoidea & arytenoideae als mechanisches Widerlager für Pharynx, Larynx und Stimmlippen.'
+    ],
+    [
+      'Hält den empfindlichen Übergang zur Luftröhre rund um die Uhr zuverlässig offen und bietet den Schluck- und Stimmmuskeln präzise Hebelpunkte.',
+      'Hebt sich beim Schlucken als ganze Einheit nach vorne-oben an, wodurch sich gleichzeitig der Speiseröhreneingang öffnet und die Atemwege geschützt werden.',
+      'Formstabilität der oberen Atemwege und gelenkige Verstellbarkeit (Articulatio cricothyroidea & cricoarytenoidea) für Atmung, Schutzverschluss und Phonation.'
+    ],
+    [
+      'Lege zwei Finger sanft vorne an deinen Hals und schlucke einmal – du spürst deutlich, wie dieses gesamte Knorpelgerüst um rund zwei Zentimeter nach oben hüpft!',
+      'Die feine Abstimmung zwischen Zungenbein, Knorpeln und Zunge macht die menschliche Sprache erst so vielseitig.',
+      'Verletzungen oder starke Schwellungen am Kehlkopfgerüst können die Atemwege einengen und müssen sofort ärztlich geprüft werden.'
+    ],
+    { color: '#93c5fd' }
+  ),
+  'ph-neurovasc': mkRich(
+    'Rachengefäße & Schlucknerven',
+    'A./V. pharyngea & N. glossopharyngeus (IX)',
+    [
+      'Ein dichtes Bündel aus feinen Schlagadern, einem weiten Venennetz und hochsensiblen Nervenästen (vor allem 9. und 10. Hirnnerv) direkt an der Rachenwand.',
+      'Arterielle Versorgung (A. pharyngea ascendens), venöser Plexus pharyngeus und das Nervengeflecht aus N. glossopharyngeus (IX) und N. vagus (X).',
+      'Plexus pharyngeus (sensible Afferenzen N. IX, motorische Efferenzen N. X) sowie vaskuläre Versorgung aus der A. carotis externa.'
+    ],
+    [
+      'Die Nerven fühlen sofort, wenn ein gekauter Bissen den hinteren Zungengrund berührt, und lösen binnen Millisekunden den perfekt abgestimmten Schluckreflex aus! Gleichzeitig melden sie Temperatur, Berührung und drohendes Verschlucken.',
+      'Koordinieren die sensible Auslösung (N. IX) und die blitzschnelle motorische Ausführung (N. X) von Schluck- und Würgereflex.',
+      'Afferenter und efferenter Schenkel des pharyngealen Schluck- und Würgereflexbogens mit zentraler Verschaltung im Hirnstamm.'
+    ],
+    [
+      'Dieser feine Reflex ist so präzise, dass er sogar im Dunkeln automatisch zwischen Speichel, Wasser und festen Bissen unterscheidet.',
+      'Der Würgereflex ist ein wichtiger eingebauter Sicherheitsmechanismus, der verhindert, dass zu große oder unverdauliche Gegenstände in die Atemwege geraten.',
+      'Bei neurologischen Erkrankungen oder nach einem Schlaganfall kann eine Abschwächung dieses Nervenbogens zu stillem Verschlucken führen.'
+    ],
+    { color: '#facc15' }
+  ),
+  'larynx-arytenoids': mkRich(
+    'Stellknorpel & Stimmbänder',
+    'Cartilagines arytenoideae & Ligamenta vocalia',
+    [
+      'Hinten auf dem Ringknorpel sitzen zwei winzige, dreieckige Stellknorpel (Aryknorpel) wie zwei drehbare Scharniere. Von ihren Spitzen spannen sich nach vorne zum Schildknorpel die beiden perlmuttweißen, elastischen Stimmbänder (Stimmlippen) über den Luftweg.',
+      'Paarige pyramidenförmige Stellknorpel mit Stimmfortsatz (Processus vocalis) und Muskelfortsatz sowie die elastischen Stimm- und Taschenbänder, die zusammen die Stimmritze (Glottis) umrahmen.',
+      'Cartilagines arytenoideae (gelenkig auf der Ringknorpelplatte) und Plicae vocales (Lig. vocale + M. vocalis + mehrschichtiges Plattenepithel mit Reinke-Raum).'
+    ],
+    [
+      'Beim ruhigen Atmen drehen die Stellknorpel die Stimmbänder weit auseinander zu einem offenen V. Beim Sprechen oder Singen schließen sie die Ritze sanft – ausströmende Luft versetzt die gespannten Bänder in hunderte Schwingungen pro Sekunde und erzeugt deine einzigartige Stimme!',
+      'Steuern Öffnung, Schluss und Grundspannung der Stimmritze: Bei Frauen schwingen die kürzeren Stimmbänder im Mittel ~200–250 Mal pro Sekunde, bei Männern die längeren ~100–130 Mal pro Sekunde.',
+      'Aerodynamisch-myoelastische Phonation (Bernoulli-Effekt + Randkantenverschiebung im lockeren Reinke-Raum) sowie fester Glottisschluss bei Husten und Bauchpresse.'
+    ],
+    [
+      'Beim Flüstern legen sich die Stimmbänder vorne aneinander, während hinten zwischen den Stellknorpeln ein kleines Dreieck offen bleibt, durch das die Luft leise rauscht!',
+      'Auch wenn du etwas sehr Schweres hebst, schließen sich die Stimmbänder kurz fest, damit die Luft im Brustkorb als stabiles Polster den Rücken stützt.',
+      'Schwellungen der feinen Stimmlippenschleimhaut (bei Erkältung oder Überlastung) verändern sofort die Schwingung und machen die Stimme heiser – Stimmruhe hilft am besten!'
+    ],
+    { color: '#fde047' }
+  ),
+  'larynx-muscles': mkRich(
+    'Innere Kehlkopfmuskulatur',
+    'Musculi laryngis (inkl. M. vocalis)',
+    [
+      'Eine Gruppe winziger, hochpräziser Muskeln rund um Schild-, Ring- und Stellknorpel – darunter ein einziger spezieller Öffner-Muskel (M. cricoarytenoideus posterior) und mehrere feine Schließer- und Spannmuskeln direkt neben und in den Stimmlippen.',
+      'Innere Kehlkopfmuskeln zur Feineinstellung von Stimmritzenweite, Stimmlippenlänge und innerer Spannung; fast alle werden vom rückläufigen Kehlkopfnerv (N. laryngeus recurrens) gesteuert.',
+      'M. cricoarytenoideus posterior („Posticus“, einziger Glottisöffner), M. cricoarytenoideus lateralis, M. arytenoideus, M. thyroarytenoideus/vocalis (alle N. recurrens) & M. cricothyroideus (N. laryngeus superior).'
+    ],
+    [
+      'Sie stellen deine Stimme feiner ein als ein Konzertpianist ein Klavier: Der äußere Spannmuskel kippt den Schildknorpel für hohe Töne nach vorne, der Stimmbandmuskel formt feinste Klangfarben, und der Öffner hält die Luftstraße beim Einatmen zuverlässig weit!',
+      'Ermöglichen blitzschnelle Wechsel zwischen Atmen, Sprechen, Singen über mehrere Oktaven und schlagartigem Schutzverschluss beim Husten.',
+      'Präzise Tonhöhen-, Lautstärke- und Registermodulation durch antagonistische Steuerung von Länge, Masse und Spannung der Plicae vocales.'
+    ],
+    [
+      'Von allen Kehlkopfmuskeln gibt es nur ein einziges Paar, das die Stimmritze aktiv öffnet (der „Posticus“) – er arbeitet bei jedem einzigen Atemzug deines Lebens!',
+      'Professionelle Sängerinnen und Sänger trainieren das Zusammenspiel dieser winzigen Muskeln über Jahre wie Hochleistungssportler.',
+      'Weil der Stimmbandnerv (N. laryngeus recurrens) dicht hinter der Schilddrüse vorbeiläuft, wird er bei Schilddrüsenoperationen heute besonders schonend überwacht (Neuromonitoring).'
+    ],
+    { color: '#dc2626' }
+  ),
+
+  // === FEMALE REPRODUCTIVE (reproductive.glb) ===
+  'uterus-corpus': mkRich(
+    'Gebärmutter (Fundus & Korpus)',
+    'Fundus & Corpus uteri',
+    [
+      'Ein dickwandiges, birnenförmiges Muskelorgan (nicht schwanger etwa 7 bis 8 Zentimeter lang) zentral im kleinen Becken zwischen Harnblase und Mastdarm. Seine Wand besteht aus drei Schichten: einer schützenden Außenhaut, einer riesigen glatten Muskelschicht (Myometrium) und der zyklisch wechselnden Innen-Schleimhaut (Endometrium).',
+      'Unterteilt in die gewölbte Kuppel oben (Fundus) und den kräftigen Hauptkörper (Korpus), in den links und rechts oben die beiden Eileiter einmünden. Die innere Schleimhaut baut sich jeden Monat unter Östrogen- und Progesteroneinfluss neu auf.',
+      'Dreischichtige Uteruswand (Perimetrium, spiralig verflochtenes Myometrium, Endometrium aus Stratum basale & functionale) in physiologischer Anteversion/Anteflexion.'
+    ],
+    [
+      'Die Gebärmutter ist der sichere Schutz- und Wachstumsraum für ein heranwachsendes Kind: Während einer Schwangerschaft kann sie sich auf mehr als das Zwanzigfache ihres Gewichts vergrößern! Findet keine Befruchtung statt, stößt sie die vorbereitete oberste Schleimhautschicht als Menstruation wieder ab.',
+      'Nimmt die befruchtete Eizelle in der nährstoffreichen Schleimhaut auf, schützt und versorgt das Kind über die Plazenta und bringt es bei der Geburt durch kräftige, rhythmische Muskelwellen (Wehen) zur Welt.',
+      'Hormonell gesteuerte zyklische Endometrium-Transformation (Proliferations-, Sekretions-, Desquamationsphase) und oxytocinvermittelte myometrane Kontraktilität.'
+    ],
+    [
+      'Das Myometrium der Gebärmutter ist im Verhältnis zu seiner Größe einer der stärksten und anpassungsfähigsten Muskeln im gesamten menschlichen Körper!',
+      'Nach einer Geburt bildet sich die riesig gedehnte Gebärmutter binnen rund sechs Wochen fast wieder auf ihre ursprüngliche Größe zurück.',
+      'Gutartige Muskelknoten der Gebärmutterwand (Myome) sind sehr häufig und bleiben oft völlig beschwerdefrei.'
+    ],
+    { color: '#c94c6f', clearcoat: 0.28 }
+  ),
+  'uterus-cervix': mkRich(
+    'Gebärmutterhals (Zervix)',
+    'Cervix uteri & Ostia',
+    [
+      'Der schmale, etwa 3 bis 4 Zentimeter lange untere Halsabschnitt der Gebärmutter, der mit dem Muttermund ein kleines Stück in die Scheide hineinragt. Im Gegensatz zum weicheren Gebärmutterkörper besteht er überwiegend aus festem, elastischem Bindegewebe.',
+      'Bildet den engen Zervikalkanal zwischen innerem und äußerem Muttermund; seine Drüsen produzieren den feinen Zervixschleim. Am äußeren Muttermund treffen Schleimhaut des Kanals und Plattenepithel der Scheide aufeinander.',
+      'Portio supravaginalis & Portio vaginalis cervicis mit Transformationszone (Platten-/Zylinderepithelgrenze) und hormonabhängiger Mukussekretion.'
+    ],
+    [
+      'Er wirkt wie eine schlaue biologische Sicherheitstür: Fast den ganzen Monat über verschließt zäher Schleim den Kanal dicht gegen Bakterien. Rund um den Eisprung wird der Schleim plötzlich klar und durchlässig für Spermien – und in einer Schwangerschaft hält die feste Zervix das Kind sicher bis zur Geburt!',
+      'Schützt die keimfreie Gebärmutterhöhle vor aufsteigenden Infektionen, steuert die Durchlässigkeit im Zyklus und weitet sich erst unter den Geburtswehen auf rund 10 Zentimeter.',
+      'Zyklusabhängige Rheologie des Zervixschleims (Östrogen → dünnflüssig/spinnbar; Progesteron → zäher Pfropf) und strukturelle Zervixreifung sub partu.'
+    ],
+    [
+      'Die Veränderung des Zervixschleims im Zyklus ist ein faszinierendes Beispiel dafür, wie präzise Hormone ein Organ binnen Tagen umstellen können.',
+      'Regelmäßige Vorsorgeabstriche (Pap-Test / HPV-Test) untersuchen genau die empfindliche Übergangszone am äußeren Muttermund, um Zellveränderungen sehr früh und gut behandelbar zu erkennen.',
+      'Eine Impfung gegen humane Papillomviren (HPV) im Jugendalter senkt das Risiko für Gebärmutterhalskrebs drastisch.'
+    ],
+    { color: '#b83d62' }
+  ),
+  vagina: mkRich(
+    'Scheide (Vagina)',
+    'Vagina',
+    [
+      'Ein etwa 8 bis 10 Zentimeter langer, extrem dehnbarer Muskel- und Schleimhautkanal zwischen Gebärmutterhals und äußerem Scheideneingang. Im entspannten Zustand liegen ihre quer gefalteten Wände weich aneinander.',
+      'Ausgekleidet mit mehrschichtigem unverhorntem Plattenepithel, das unter Östrogeneinfluss viel Zucker (Glykogen) einlagert; umgeben von elastischem Bindegewebe und glatter Muskulatur zwischen Blase vorne und Mastdarm hinten.',
+      'Fibromuskulärer Schlauch mit Rugae vaginales, Fornix vaginae (Scheidengewölbe um die Portio) und physiologischer Laktobazillen-Flora (Döderlein-Stäbchen).'
+    ],
+    [
+      'Sie verbindet die Gebärmutter mit der Außenwelt, leitet das Menstruationsblut ab, ermöglicht Geschlechtsverkehr und dehnt sich bei einer Geburt weit als natürlicher Geburtskanal. Gleichzeitig bildet sie eine wirksame Selbstreinigungs- und Schutzbarriere gegen Keime!',
+      'Nützliche Milchsäurebakterien verwandeln den Zucker der Schleimhautzellen in schützende Milchsäure (saurer pH-Wert ~3,8–4,5), der schädliche Bakterien und Pilze zuverlässig fernhält.',
+      'Physiologisches Säureschutzmilieu durch Lactobacilli, hohe elastische Compliance und autonome Lubrikation über venöse Gefäßplexus.'
+    ],
+    [
+      'Dank der natürlichen Milchsäurebakterien reinigt sich die Scheide ganz von selbst – scharfe Seifen oder Spülungen stören dieses gesunde Gleichgewicht eher, als dass sie helfen.',
+      'Die feinen Querfalten der Innenwand wirken wie eine Ziehharmonika und erlauben enorme Dehnbarkeit ohne Verletzung.',
+      'Eine Störung des sauren pH-Werts (z. B. nach Antibiotika) begünstigt vorübergehend harmlose, aber lästige Pilz- oder Bakterieninfektionen.'
+    ],
+    { color: '#d46a88' }
+  ),
+  tubes: mkRich(
+    'Eileiter (Isthmus & Ampulle)',
+    'Tubae uterinae',
+    [
+      'Zwei dünne, etwa 10 bis 14 Zentimeter lange bewegliche Muskelschläuche, die oben links und rechts von der Gebärmutter in elegantem Bogen zu den Eierstöcken ziehen. Ihr innerer Kanal ist von mikroskopisch feinen Flimmerhärchen ausgekleidet.',
+      'Gliedern sich von der Gebärmutter nach außen in engen Isthmus, weitere geschlängelte Ampulle (Ort der Befruchtung) und den trichterförmigen Ausgang. Ihre Wand kombiniert feine Muskelwellen mit einem dichten Flimmerepithel.',
+      'Tuba uterina (Pars uterina, Isthmus, Ampulla, Infundibulum) mit hormonell reguliertem Flimmerepithel und sekretorischen Zellen zur Ernährung der frühen Zygote.'
+    ],
+    [
+      'Sie sind viel mehr als nur Röhren: Im weiteren Abschnitt (Ampulle) treffen Eizelle und Spermium zur Befruchtung aufeinander! Danach tragen rhythmische Muskelwellen und tausende Flimmerhärchen die befruchtete Eizelle in rund vier bis fünf Tagen sanft bis in die Gebärmutter.',
+      'Transportieren die selbst nicht aktiv schwimmfähige Eizelle gezielt Richtung Gebärmutter, während sie gleichzeitig den ersten Zellteilungen der befruchteten Eizelle eine nährstoffreiche Umgebung bieten.',
+      'Gerichteter mucoziliärer und peristaltischer Transport (Ampulle → Cavum uteri) sowie optimale biochemische Mikroumgebung für Kapazitation und frühe Furchungsteilungen.'
+    ],
+    [
+      'Während die Eizelle mehrere Tage gemütlich durch den Eileiter wandert, teilt sie sich bereits mehrfach zu einem kleinen Zellball (Blastozyste), bevor sie sich in der Gebärmutter einnistet.',
+      'Verklebungen der feinen Eileiter nach unbehandelten Beckenentzündungen können den Transportweg blockieren.',
+      'Bleibt eine befruchtete Eizelle im Eileiter hängen und wächst dort weiter, entsteht eine Eileiterschwangerschaft – ein Zustand, der frühzeitig ärztlich behandelt werden muss.'
+    ],
+    { color: '#e67e98' }
+  ),
+  fimbriae: mkRich(
+    'Fimbrientrichter',
+    'Fimbriae tubae',
+    [
+      'Die fransenförmigen, weich beweglichen Enden beider Eileiter direkt neben den Eierstöcken – sie sehen ein bisschen aus wie zarte Unterwasser-Seeanemonen! Ein etwas längerer Fransenarm liegt dem Eierstock fast direkt an.',
+      'Trichterförmige Mündung des Eileiters (Infundibulum) mit rund 15 bis 20 gefäßreichen, flimmerbesetzten Schleimhautfransen, die frei in die Bauchhöhle ragen.',
+      'Fimbriae tubae (inkl. Fimbria ovarica) als offene Verbindung zwischen weiblichem Genitaltrakt und Peritonealhöhle.'
+    ],
+    [
+      'Kurz vor dem Eisprung schwellen die Fransen leicht an und streichen sanft wie feine Finger über die Oberfläche des Eierstocks! Sobald die reife Eizelle herausspringt, fangen sie sie sicher auf und fächeln sie mit ihren Flimmerhärchen in den Eileiter hinein.',
+      'Sichern den zuverlässigen Übergang der ovulierten Eizelle aus dem Eierstock in den Eileiterkanal, da Eierstock und Eileiter nicht fest miteinander verwachsen sind.',
+      'Östrogen-getriggerte Hyperämie und gerichtete Zilienbewegung zum Einfangen des Cumulus-oocyte-Komplexes unmittelbar nach der Ovulation.'
+    ],
+    [
+      'Erstaunlich: Weil beide Eileiter offen beweglich sind, kann bei Verlust eines Eileiters manchmal sogar der Eileiter der anderen Seite eine Eizelle herüberfischen!',
+      'Diese offene Verbindung zur Bauchhöhle ist anatomisch einzigartig und erklärt, warum Entzündungen im kleinen Becken frühzeitig ernst genommen werden sollten.',
+      'Die sanfte Saugströmung der Flimmerhärchen lenkt die nur rund 0,15 Millimeter große Eizelle zielgenau ins Innere des Eileiters.'
+    ],
+    { color: '#f472b6' }
+  ),
+  ovaries: mkRich(
+    'Eierstöcke (L & R)',
+    'Ovaria (sinistrum & dextrum)',
+    [
+      'Zwei mandelförmige, etwa 3 bis 4 Zentimeter große Organe links und rechts neben der Gebärmutter im kleinen Becken. In ihrer äußeren Rinde schlummern tausende winzige Eibläschen (Follikel) in verschiedenen Reifestufen.',
+      'Paarige weibliche Keimdrüsen, aufgehängt an elastischen Bändern; bestehen aus der follikelreichen Rinde außen und dem gefäß- und nervenreichen Mark innen.',
+      'Gonaden mit Cortex ovarii (Primordial-, Primär-, Sekundär-, Graaf-Follikel & Corpus luteum) und Medulla ovarii; gesteuert über die Hypothalamus-Hypophysen-Achse (FSH/LH).'
+    ],
+    [
+      'Sie erfüllen zwei zentrale Aufgaben zugleich: Etwa einmal im Monat lassen sie eine reife Eizelle heranwachsen und beim Eisprung freisetzen, und sie bilden die weiblichen Geschlechtshormone Östrogen und Progesteron! Diese Hormone steuern Zyklus, Knochengesundheit, Herzschutz und Schwangerschaft.',
+      'Nach dem Eisprung wandelt sich die leere Hülle des Eibläschens in den Gelbkörper (Corpus luteum) um, der Progesteron zur Vorbereitung der Gebärmutterschleimhaut produziert.',
+      'Zyklische Follikulogenese und Ovulation (LH-Peak) sowie steroidale Hormonbiosynthese (Östradiol in Granulosa-/Thekazellen, Progesteron im Corpus luteum).'
+    ],
+    [
+      'Alle Eizellen einer Frau werden schon vor ihrer eigenen Geburt angelegt – etwa 400 davon reifen im Laufe des Lebens tatsächlich bis zum Eisprung heran!',
+      'Um das 50. Lebensjahr herum ist der Follikelvorrat erschöpft und die Hormonproduktion geht langsam zurück (Wechseljahre / Menopause).',
+      'Kleine flüssigkeitsgefüllte Bläschen (funktionelle Ovarialzysten) sind meist harmlose Nebenprodukte des Zyklus und bilden sich oft von selbst zurück.'
+    ],
+    { color: '#f5d0d8', clearcoat: 0.28 }
+  ),
+  'uterus-ligs': mkRich(
+    'Haltebänder (Bandapparat)',
+    'Ligg. latum, teres, sacrouterina & ovarii',
+    [
+      'Ein elastisches Netz aus Bauchfellfalten und kräftigen Bindegewebsbändern spannt sich wie die Seile einer Hängematte von Gebärmutter und Eierstöcken zur Beckenwand, zum Kreuzbein und zur Leiste.',
+      'Umfasst das breite Mutterband (Lig. latum), die runden Mutterbänder nach vorne, die kräftigen Kreuzbein-Gebärmutterbänder nach hinten sowie die Aufhängebänder der Eierstöcke.',
+      'Parametrium & Retinaculum uteri (Lig. cardinale, Lig. sacrouterinum, Lig. teres uteri, Lig. suspensorium ovarii) als elastische Aufhängung über dem Beckenboden.'
+    ],
+    [
+      'Sie halten Gebärmutter, Eileiter und Eierstöcke flexibel an ihrem Platz im Becken – fest genug für sicheren Halt beim Springen und Laufen, aber gleichzeitig dehnbar genug für volle Blase, Darm und eine Schwangerschaft!',
+      'Leiten außerdem schützend alle großen Blutgefäße, Lymphbahnen und Nerven bis in die Gebärmutter und die Eierstöcke hinein.',
+      'Sichert die physiologische Beweglichkeit und Lage der inneren Genitalorgane und bildet die Leitstruktur für Uterus- und Ovarialgefäße.'
+    ],
+    [
+      'In der Schwangerschaft dehnen sich besonders die runden Mutterbänder stark mit – das spüren viele Schwangere als kurzes, harmloses Ziehen in der Leiste!',
+      'Das breite Mutterband trägt den Eileiter und Eierstock wie ein weiches Tuch, ohne sie starr festzuklemmen.',
+      'Zusammen mit der Beckenbodenmuskulatur verhindern diese Bänder eine schmerzhafte Gebärmuttersenkung.'
+    ],
+    { color: '#e5dcc8', opacity: 0.72 }
+  ),
+  'uterus-vessels': mkRich(
+    'Uterus- & Eierstockgefäße',
+    'Aa. & Vv. uterinae',
+    [
+      'Kräftige, charakteristisch geschlängelte Schlagadern und ein weit verzweigtes Venennetz ziehen von beiden Beckenwänden seitlich an Gebärmutterhals und Gebärmutterkörper heran.',
+      'Die paarige Gebärmutterarterie (A. uterina) entspringt der inneren Beckenarterie, überkreuzt kurz vor der Gebärmutter den Harnleiter und verbindet sich oben mit der Eierstockarterie.',
+      'A. uterina (aus A. iliaca interna) mit geschlängeltem Verlauf (Reserve für Gravidität), Anastomose mit A. ovarica und Drainage über den Plexus venosus uterinus.'
+    ],
+    [
+      'Sie versorgen die aktive Gebärmuttermuskulatur und die monatlich neu wachsende Schleimhaut mit frischem Blut. Durch ihren gewellten, geschlängelten Verlauf können sie sich in der Schwangerschaft einfach glatt strecken und ihren Blutfluss auf mehr als das Zehnfache steigern!',
+      'Stellen sicher, dass eine wachsende Gebärmutter und später die Plazenta bis zu einem halben Liter Blut pro Minute erhalten können.',
+      'Massive schwangerschaftsbedingte Gefäßremodellierung (Spiralarterien-Umbau) zur Niederdruck-Hochfluss-Perfusion der Plazenta.'
+    ],
+    [
+      'Dass die Gebärmutterarterie im Ruhezustand wie eine kleine Spirale geschlängelt ist, hat einen genialen Grund: So reißt sie nicht, wenn die Gebärmutter während einer Schwangerschaft enorm in die Höhe wächst!',
+      'Die enge Kreuzung von Gebärmutterarterie und Harnleiter („Wasser fließt unter der Brücke“) ist ein berühmtes Merkbild der Becken-Anatomie.',
+      'Kräftige Venengeflechte rund um die Gebärmutter sichern auch unter hohem Bauchdruck einen verlässlichen Blutabfluss.'
+    ],
+    { color: '#ef4444' }
+  ),
+
+  // === THYROID, THYMUS & PELVIC FLOOR ===
+  'thy-r': mkRich(
+    'Rechter Schilddrüsenlappen',
+    'Lobus dexter glandulae thyroideae',
+    [
+      'Der rechte „Schmetterlingsflügel“ der Schilddrüse schmiegt sich seitlich vorne an Luftröhre und unteren Kehlkopf – oft ist er bei Menschen sogar eine Spur größer als der linke. Innen besteht er aus Millionen winziger, mit Hormon-Vorrat gefüllter Bläschen (Follikel).',
+      'Kegelförmiger Drüsenlappen rechts der Trachea, dicht benachbart zur großen Halsschlagader und zum feinen Stimmbandnerv an seiner Rückseite.',
+      'Lobus dexter mit Follikel-Epithelzellen (T₃/T₄-Synthese im Kolloid), parafollikulären C-Zellen (Calcitonin) und enger topografischer Beziehung zu A. carotis communis und N. laryngeus recurrens.'
+    ],
+    [
+      'Produziert und speichert die Schilddrüsenhormone T₃ und T₄, die in fast jeder Zelle deines Körpers das Tempo des Stoffwechsels, die Körperwärme und den Energieverbrauch einstellen! Zusätzlich bilden besondere Zellen (C-Zellen) Calcitonin für den Kalziumhaushalt.',
+      'Speichert im gelartigen Kolloid seiner Bläschen einen Hormonvorrat für mehrere Wochen, sodass der Körper selbst bei schwankender Jodzufuhr stabil versorgt bleibt.',
+      'TSH-regulierte Jodidaufnahme, Thyreoglobulin-Jodierung und kontrollierte Hormonfreisetzung (T₄ als Prohormon, T₃ als biologisch hochaktive Form).'
+    ],
+    [
+      'Trotz seines geringen Gewichts von nur rund 10 Gramm pro Lappen gehört die Schilddrüse zu den am stärksten durchbluteten Organen deines gesamten Körpers!',
+      'Jodmangel zwingt die Schilddrüsenlappen dazu, größer zu werden, um jedes Molekül Jod einzufangen – so entsteht ein Kropf (Struma).',
+      'Per Ultraschall lassen sich Größe, Gewebestruktur und kleine Knoten in beiden Lappen schnell und strahlungsfrei beurteilen.'
+    ],
+    { color: '#c084fc' }
+  ),
+  'thy-l': mkRich(
+    'Linker Schilddrüsenlappen',
+    'Lobus sinister glandulae thyroideae',
+    [
+      'Der linke Schmetterlingsflügel der Schilddrüse liegt spiegelbildlich links neben der Luftröhre direkt hinter der dünnen vorderen Halsmuskulatur. Seine weiche Kapsel lässt die Drüse beim Schlucken sanft mit der Luftröhre auf und ab gleiten.',
+      'Linker Hauptlappen der Schilddrüse zwischen 2. und 4. Luftröhrenknorpel; hinten liegt er eng an der Speiseröhre und am linken Stimmbandnerv an.',
+      'Lobus sinister glandulae thyroideae mit identischer Follikel- und C-Zell-Architektur sowie enger Beziehung zu Ösophagus und linkem N. laryngeus recurrens.'
+    ],
+    [
+      'Arbeitet im perfekten Gleichklang mit dem rechten Lappen als Stoffwechsel-Regler: Er hält dein Herz kräftig, dein Gehirn wach, deine Verdauung aktiv und deine Körpertemperatur konstant bei rund 37 °C!',
+      'Setzt auf Signal der Hirnanhangsdrüse (TSH) genau dosierte Mengen T₄ und T₃ ins Blut frei, sobald Zellen mehr Energie benötigen.',
+      'Koordinierte endokrine Stoffwechselsteuerung (Steigerung von Grundumsatz, Lipolyse, Glykogenolyse und β-adrenerger Empfindlichkeit).'
+    ],
+    [
+      'Wenn Ärztinnen dich beim Abtasten des Halses bitten zu schlucken, nutzen sie genau aus, dass beide Schilddrüsenlappen an der Luftröhre mit nach oben gleiten!',
+      'Ein Zuviel an Schilddrüsenhormonen macht nervös, schwitzig und treibt den Puls hoch; ein Zuwenig macht müde, frierend und antriebslos.',
+      'Autoimmunprozesse wie Morbus Basedow (Überfunktion) oder Hashimoto-Thyreoiditis (Unterfunktion) betreffen typischerweise beide Lappen gleichzeitig.'
+    ],
+    { color: '#a855f7' }
+  ),
+  'thy-isthmus': mkRich(
+    'Schilddrüsen-Isthmus (Mittelbrücke)',
+    'Isthmus glandulae thyroideae',
+    [
+      'Der schmale, weiche Verbindungssteg genau vorne quer über der Luftröhre – er verbindet rechten und linken Schilddrüsenlappen zur typischen Schmetterlings- oder H-Form.',
+      'Liegt auf Höhe des 2. bis 4. Luftröhrenknorpels direkt unter der Haut und dünnen Halsmuskeln; bei etwa jedem dritten Menschen zieht ein kleiner schmaler Fortsatz (Lobus pyramidalis) noch etwas nach oben.',
+      'Isthmus glandulae thyroideae vor den Cartilagines tracheales II–IV; möglicher Lobus pyramidalis als embryonales Relikt des Ductus thyroglossus.'
+    ],
+    [
+      'Verbindet beide Schilddrüsenlappen anatomisch zu einer geschlossenen Drüseneinheit und trägt ebenso aktive, hormonbildende Follikel wie die beiden seitlichen Flügel.',
+      'Verankert die Schilddrüse elastisch an der Vorderseite der Luftröhre und führt feine Verbindungsgefäße zwischen linker und rechter Seite.',
+      'Endokrin aktives Verbindungsgewebe und klinisch wichtige Orientierungsmarke über der oberen Trachea.'
+    ],
+    [
+      'Dass die Schilddrüse manchmal einen kleinen Fortsatz nach oben besitzt, erinnert an ihre Reise vor der Geburt: Sie entsteht ursprünglich am Zungengrund und wandert bis in den Hals hinunter!',
+      'Bei gesunden Menschen ist der Isthmus so weich und flach, dass man ihn vorne am Hals kaum spürt.',
+      'Bei chirurgischen Zugängen zur Luftröhre (Tracheotomie) ist die genaue Lage des gut durchbluteten Isthmus entscheidend.'
+    ],
+    { color: '#d8b4fe' }
+  ),
+  'thy-para': mkRich(
+    '4 Nebenschilddrüsen',
+    'Glandulae parathyroideae (PTH)',
+    [
+      'Vier winzige, nur linsengroße (etwa 4 bis 6 Millimeter kleine), gelblich-braune Drüsenknötchen, die paarweise versteckt an der Rückseite beider Schilddrüsenlappen sitzen.',
+      'Obere und untere Nebenschilddrüsen (Epithelkörperchen) in der hinteren Bindegewebskapsel der Schilddrüse; obwohl sie direkt anliegen, sind sie völlig eigenständige Hormondrüsen.',
+      '4 Glandulae parathyroideae aus Hauptzellen (Parathormon-Synthese) und oxyphilen Zellen mit empfindlichen extrazellulären Calcium-Sensing-Rezeptoren (CaSR).'
+    ],
+    [
+      'Sie sind die unverzichtbaren Wächter deines Kalziumspiegels im Blut! Sinkt das Kalzium zu stark ab, schütten sie Parathormon (PTH) aus: Sofort geben Knochen etwas Kalzium frei, die Nieren sparen es ein und Vitamin D holt mehr Kalzium aus dem Darm – lebenswichtig für Nerven, Herz und Muskeln!',
+      'Halten die Kalziumkonzentration im Blut in extrem engen Grenzen konstant, indem sie Knochen, Nieren und Darm (über aktives Vitamin D / Calcitriol) präzise aufeinander abstimmen.',
+      'Parathormon (PTH) erhöht Serum-Ca²⁺ und senkt Phosphat über Osteoklasten-Aktivierung (RANKL), renale Ca²⁺-Rückresorption und Stimulation der renalen 1α-Hydroxylase.'
+    ],
+    [
+      'Trotz ihrer winzigen Größe sind diese vier kleinen Linsen absolut lebensnotwendig: Ohne genug Kalzium im Blut würden Nerven und Muskeln sofort schmerzhaft verkrampfen!',
+      'Wegen ihrer versteckten Lage werden sie bei Schilddrüsenoperationen ganz besonders sorgfältig gesucht und geschont.',
+      'Ein gutartiges Knötchen einer Nebenschilddrüse (Hyperparathyreoidismus) führt zu dauerhaft erhöhtem Blutkalzium, Knochenabbau und Nierensteinen.'
+    ],
+    { color: '#facc15' }
+  ),
+  'thy-cart': mkRich(
+    'Kehlkopfknorpel & Luftröhre (Lagebezug)',
+    'Larynx & Trachea',
+    [
+      'Das feste Knorpelgerüst aus Zungenbein, Schildknorpel, Ringknorpel und der oberen Luftröhre bildet die zentrale Säule, um die sich die Schilddrüse vorne wie ein weicher Schal herumlegt.',
+      'Vordere Atemwegsachse vom Zungenbein über Kehlkopf bis in die knorpelgestützte obere Trachea als anatomisches Bett der Schilddrüse.',
+      'Laryngeales und tracheales Stützgerüst (Os hyoideum, Cartilago thyroidea/cricoidea, Trachea) in unmittelbarer topografischer Verankerung mit der Schilddrüsenkapsel.'
+    ],
+    [
+      'Hält den Luftweg stabil offen und verankert die Schilddrüse über feine Bindegewebsfasern so, dass sie alle Kopf- und Schluckbewegungen reibungslos mitmacht.',
+      'Schützt die Stimmbänder oberhalb der Schilddrüse und leitet die Atemluft frei hinab in beide Lungenflügel.',
+      'Mechanische Führung der Atemwege und Verankerungsebene der Glandula thyroidea im vorderen Halskompartiment.'
+    ],
+    [
+      'Weil die Schilddrüse die Luftröhre von vorne und den Seiten umgreift, kann eine stark vergrößerte Schilddrüse die Luftröhre spürbar einengen.',
+      'Im 3D-Modell siehst du sofort, wie knapp unterhalb des Kehlkopfs die Schilddrüse liegt.',
+      'Die feine Membran zwischen Schild- und Ringknorpel liegt direkt oberhalb des Schilddrüsen-Isthmus.'
+    ],
+    { color: '#cbd5e1' }
+  ),
+  'th-right': mkRich(
+    'Rechter Thymuslappen',
+    'Lobus dexter thymi',
+    [
+      'Der rechte Lappen des zweigeteilten Thymus liegt direkt hinter dem oberen Brustbein, sanft aufgelegt auf dem Herzbeutel und den großen herznahen Blutgefäßen. In der Kindheit ist er groß und rosig-grau; im Erwachsenenalter wandelt sich ein Großteil allmählich in weiches Fettgewebe um.',
+      'Rechter Hauptlappen des primären lymphatischen Organs im vorderen oberen Mittelfellraum, unterteilt in zahllose kleine Läppchen mit dichter Rinde und hellerem Mark.',
+      'Lobus dexter thymi im oberen Mediastinum mit Blut-Thymus-Schranke in der Rinde und Hassall-Körperchen im Mark.'
+    ],
+    [
+      'Er ist die strenge „Hochschule“ für deine T-Abwehrzellen: Unreife Vorläufer aus dem Knochenmark wandern hier ein und lernen, gefährliche Viren zu erkennen – während jede Zelle, die fälschlich deinen eigenen Körper angreifen würde, sofort aussortiert wird!',
+      'Steuert die Reifung und Sicherheitsprüfung der T-Lymphozyten (positive und negative Selektion), damit ein schlagkräftiges, aber selbsttolerantes Immunsystem entsteht.',
+      'Primäre T-Zell-Reifung (CD4⁺/CD8⁺-Differenzierung, zentrale Immuntoleranz über AIRE-vermittelte Selbstantigen-Präsentation im Thymusmark).'
+    ],
+    [
+      'Über 95 Prozent aller angehenden T-Zellen bestehen diese strenge Sicherheitsprüfung im Thymus nicht und werden abgebaut – genau das schützt dich vor Autoimmunerkrankungen!',
+      'In Kindheit und Jugend legt der Thymus einen riesigen Vorrat langlebiger T-Zellen an, von dem du noch bis ins hohe Alter profitierst.',
+      'Obwohl der Thymus nach der Pubertät schrumpft (Altersinvolution), bleiben kleine aktive Inseln oft jahrzehntelang funktionsfähig.'
+    ],
+    { color: '#2eb886' }
+  ),
+  'th-left': mkRich(
+    'Linker Thymuslappen',
+    'Lobus sinister thymi',
+    [
+      'Der linke Lappen liegt spiegelbildlich links direkt vor dem Aortenbogen und dem oberen Herzrand hinter dem Brustbein. Lockeres Bindegewebe verbindet ihn weich mit dem rechten Thymuslappen.',
+      'Linker Teil des zweilappigen Thymus im oberen vorderen Mediastinum mit identischem Läppchen-, Rinden- und Markaufbau wie rechts.',
+      'Lobus sinister thymi in enger Lagebeziehung zu V. brachiocephalica sinistra, Arcus aortae und Perikard.'
+    ],
+    [
+      'Bildet gemeinsam mit dem rechten Lappen Millionen spezialisierte T-Helferzellen und T-Killerzellen aus, die danach über das Blut in Lymphknoten, Milz und Schleimhäute ausschwärmen.',
+      'Sorgt mit spezialisierten Thymus-Epithelzellen und Botenstoffen (Thymosin) dafür, dass jede entlassene T-Zelle eigene Körperzellen zuverlässig schont.',
+      'Zentrale T-Lymphopoese und Etablierung der zentralen Selbsttoleranz (inkl. Bildung regulatorischer T-Zellen, Treg).'
+    ],
+    [
+      'Erst in der modernen Medizin erkannte man die geniale Aufgabe dieses unscheinbaren Organs direkt vor dem Herzen!',
+      'Bei Neugeborenen ist der Thymus im Verhältnis zur Körpergröße am größten, weil das junge Immunsystem erst vollständig aufgebaut wird.',
+      'Seltene gut- oder bösartige Vergrößerungen (Thymome) stehen gelegentlich mit der Muskelschwäche-Erkrankung Myasthenia gravis in Verbindung.'
+    ],
+    { color: '#10b981' }
+  ),
+  'pelvic-floor': mkRich(
+    'Beckenbodenmuskulatur',
+    'M. levator ani (Pubococcygeus & Puborectalis)',
+    [
+      'Eine mehrschichtige, trichterförmige Muskelplatte spannt sich wie eine kräftige elastische Hängematte quer über den unteren Ausgang des knöchernen Beckens – vom Schambein vorne bis zum Steißbein hinten. Harnröhre, Mastdarm (und bei Frauen die Scheide) treten genau durch gezielte Muskelschlingen hindurch.',
+      'Zentrale Tragschicht des Diaphragma pelvis (insbesondere M. pubococcygeus und die U-förmige Schlinge des M. puborectalis), ergänzt durch tiefere Schließmuskelschichten.',
+      'Quergestreifte Beckenbodenmuskulatur (Diaphragma pelvis & urogenitale, innerviert über N. pudendus und direkte Sakraläste S3–S4) als dynamische Basis der Bauchhöhle.'
+    ],
+    [
+      'Sie trägt das gesamte Gewicht deiner Bauch- und Beckenorgane, federt jeden Sprung und jedes Husten blitzschnell ab und knickt Harnröhre und Enddarm wie eine sanfte Schlinge dicht ab, damit du jederzeit sicher dicht hältst!',
+      'Arbeitet automatisch mit dem Zwerchfell zusammen: Beim Husten, Niesen oder Heben spannt sie sich reflexartig an und stabilisiert Blase, Gebärmutter bzw. Prostata und Enddarm.',
+      'Sicherung der Harn- und Stuhlkontinenz (u. a. durch anorektale Abknickung über den M. puborectalis) sowie dynamische Gegenlagerung des intraabdominellen Drucks.'
+    ],
+    [
+      'Obwohl man sie von außen nicht sieht, lässt sich die Beckenbodenmuskulatur genauso gezielt trainieren wie Arm- oder Bauchmuskeln – das stärkt Haltung, Rückengesundheit und Blasenkontrolle in jedem Alter!',
+      'Schwangerschaft, Geburten, chronischer Husten oder langes schweres Heben beanspruchen diese Muskelschicht besonders stark.',
+      'Gezieltes Beckenbodentraining ist eine hochwirksame, nebenwirkungsfreie Vorbeugung und Therapie bei Belastungsinkontinenz und Organsenkungen.'
+    ],
+    { color: '#b91c1c' }
+  )
 };
 
 /** Fallback German anatomical keyword translator for fine BodyParts3D / Z-Anatomy mesh names */
@@ -498,19 +1782,19 @@ function buildCategoryFallback(
   if (/arter|aorta|trunk|palmar/.test(key)) {
     return {
       structure: {
-        grundschule: `${german} gehört zu den roten Schlagadern mit kräftiger, elastischer Gefäßwand.`,
-        matura: `${german} (${latin}) besitzt eine muskelstarke Tunica media für den hohen arteriellen Blutdruck.`,
-        uni: `Hochdruckgefäß (${latin}): Endothel (Intima), Lamina elastica, kräftige glatte Media und Adventitia.`
+        grundschule: `${german} gehört zu den roten Schlagadern des Hochdrucksystems. Ihre kräftige, elastische Muskelwand federt den Druck jedes einzelnen Herzschlags sicher ab.`,
+        matura: `${german} (${latin}) besitzt eine dreischichtige Wand mit besonders starker glatter Muskelschicht (Tunica media), um dem hohen arteriellen Blutdruck standzuhalten.`,
+        uni: `Hochdruckgefäß (${latin}): glattes Endothel (Intima), elastische Grenzmembranen, kräftige glatte Muskulatur (Media) und äußere Bindegewebsschicht (Adventitia).`
       },
       func: {
-        grundschule: `Transportiert frisches, sauerstoffreiches Blut vom Herzen gezielt in die zugehörige Körperregion.`,
-        matura: `Versorgt das Zielgewebe kontinuierlich mit Sauerstoff, Glukose und Hormonen und passt seine Weite dem Bedarf an.`,
-        uni: `Sichert bedarfsgerechte Organperfusion über myogene Autoregulation, endotheliale NO-Dilatation und Sympathikotonus.`
+        grundschule: `Transportiert frisches, sauerstoffreiches Blut vom Herzen gezielt in die zugehörige Körperregion. Je nach Bewegung kann sich das Gefäß etwas weiten oder verengen.`,
+        matura: `Versorgt das Zielgewebe pausenlos mit Sauerstoff, Nährstoffen und Hormonen und passt seine Weite in Sekunden dem aktuellen Energiebedarf an.`,
+        uni: `Sichert bedarfsgerechte Organperfusion über myogene Autoregulation, endotheliale NO-vermittelte Gefäßerweiterung und sympathische Gefäßsteuerung.`
       },
       clinical: {
-        grundschule: `Regelmäßige Bewegung hält Schlagadern elastisch und frei von Ablagerungen.`,
-        matura: `Verengungen durch Gefäßverkalkung (Arteriosklerose) mindern die Durchblutung unter Belastung.`,
-        uni: `Klinische Relevanz: Stenosen, Aneurysmen oder thromboembolische Verschlüsse im Versorgungsgebiet.`
+        grundschule: `Regelmäßige Bewegung, ausgewogene Ernährung und Nichtrauchen halten Schlagadern ein Leben lang glatt, elastisch und frei von Ablagerungen.`,
+        matura: `Verengungen durch Gefäßverkalkung (Arteriosklerose) drosseln den Blutfluss vor allem bei körperlicher Belastung und erhöhen das Risiko für Durchblutungsstörungen.`,
+        uni: `Klinische Relevanz: arteriosklerotische Stenosen, krankhafte Gefäßerweiterungen (Aneurysmen) oder akute thromboembolische Verschlüsse im Versorgungsgebiet.`
       }
     };
   }
@@ -518,19 +1802,19 @@ function buildCategoryFallback(
   if (/vein|vene|cava|azygos|jugular/.test(key)) {
     return {
       structure: {
-        grundschule: `${german} gehört zu den blauen Venen mit dünnerer, dehnbarer Wand und feinen Rückschlagklappen.`,
-        matura: `${german} (${latin}) ist ein dehnbares Kapazitätsgefäß des venösen Niederdrucksystems.`,
-        uni: `Niederdruck-Kapazitätsgefäß (${latin}) mit dünnerer Media und (in den Extremitäten) Endothel-Taschenklappen.`
+        grundschule: `${german} gehört zu den blauen Venen mit einer dünneren, sehr dehnbaren Gefäßwand. In Armen und Beinen sitzen innen zarte Venenklappen wie kleine Einbahn-Ventile.`,
+        matura: `${german} (${latin}) ist ein dehnbares Kapazitätsgefäß des venösen Niederdrucksystems, das große Blutmengen flexibel zwischenspeichern kann.`,
+        uni: `Niederdruck-Kapazitätsgefäß (${latin}) mit dünnerer Muskelschicht (Media) und – vor allem in den Extremitäten – Endothel-Taschenklappen gegen Rückfluss.`
       },
       func: {
-        grundschule: `Sammelt verbrauchtes Blut aus dem Gewebe ein und führt es zurück Richtung Herz.`,
-        matura: `Gewährleistet den venösen Rückstrom mithilfe von Venenklappen, Muskelpumpe und Atem-Sog.`,
-        uni: `Speichert das Hauptblutvolumen (~65 %) und reguliert über den venösen Rückstrom die kardiale Vorlast.`
+        grundschule: `Sammelt das verbrauchte, sauerstoffarme Blut aus dem Gewebe ein und führt es ruhig zurück Richtung Herz. Muskeln und Atembewegung helfen dabei wie kleine Pumpen mit.`,
+        matura: `Gewährleistet den stetigen venösen Rückstrom zum rechten Herzen mithilfe von Venenklappen, umgebender Muskelpumpe und dem Unterdruck beim Einatmen.`,
+        uni: `Speichert das Hauptblutvolumen (~65 % im Niederdrucksystem) und steuert über den venösen Rückstrom direkt die Füllung (Vorlast) des Herzens.`
       },
       clinical: {
-        grundschule: `Beinbewegung aktiviert die Muskelpumpe und hilft dem Blut gegen die Schwerkraft hinauf.`,
-        matura: `Langes unbewegtes Sitzen oder Klappenschwäche begünstigen Blutstau und Krampfadern.`,
-        uni: `Stase, Endothelschaden und Hyperkoagulabilität (Virchow-Trias) erhöhen das Risiko für Venenthrombosen.`
+        grundschule: `Regelmäßige Bewegung – besonders Gehen und Fußwippen – aktiviert die Muskelpumpe und verhindert, dass sich Blut in den Venen staut.`,
+        matura: `Langes unbewegtes Sitzen oder nachgebende Venenklappen begünstigen Blutstau, geschwollene Knöchel und erweiterte Krampfadern.`,
+        uni: `Verlangsamter Blutfluss (Stase), Endothelschaden und erhöhte Gerinnungsneigung (Virchow-Trias) steigern das Risiko für Venenthrombosen.`
       }
     };
   }
@@ -538,19 +1822,19 @@ function buildCategoryFallback(
   if (/nerv|plexus|cauda|spinal|medulla-oblongata/.test(key)) {
     return {
       structure: {
-        grundschule: `${german} besteht aus tausenden feinen Nervenfasern gebündelt wie ein isoliertes Datenkabel.`,
-        matura: `${german} (${latin}) bündelt myelinisierte und unmyelinisierte Axone in schützenden Bindegewebshüllen.`,
-        uni: `Nervenstruktur (${latin}) aus Faszikeln (Epi-/Peri-/Endoneurium) mit Schwann-Zell-Myelin für schnelle Leitung.`
+        grundschule: `${german} besteht aus tausenden hauchfeinen Nervenfasern, die wie ein gut isoliertes Datenkabel zu einem festen Strang gebündelt sind. Hüllen aus Bindegewebe schützen die empfindlichen Fasern.`,
+        matura: `${german} (${latin}) bündelt schnell leitende (myelinisierte) und feine unmyelinisierte Nervenfasern (Axone) in schützenden Bindegewebshüllen.`,
+        uni: `Periphere bzw. spinale Nervenstruktur (${latin}) aus Faszikeln (Epi-, Peri- und Endoneurium) mit Schwann-Zell-Myelinscheiden für schnelle Erregungsleitung.`
       },
       func: {
-        grundschule: `Leitet blitzschnell Bewegungsbefehle an Muskeln und Sinnesmeldungen zurück ans Gehirn!`,
-        matura: `Überträgt elektrische Aktionspotentiale (bis >100 m/s) für Motorik, Tastsinn, Schmerz und Reflexe.`,
-        uni: `Saltatorische Erregungsleitung an Ranvier-Schnürringen für somatomotorische, sensible und autonome Steuerung.`
+        grundschule: `Leitet blitzschnell elektrische Bewegungsbefehle an die Muskeln und meldet gleichzeitig Berührung, Wärme, Kälte und Schmerz zurück ans Gehirn!`,
+        matura: `Überträgt elektrische Nervenimpulse (Aktionspotentiale) mit bis zu über 100 Metern pro Sekunde für präzise Bewegungen, feines Fühlen und Schutzreflexe.`,
+        uni: `Sprunghafte (saltatorische) Erregungsleitung an den Ranvier-Schnürringen für somatomotorische, sensible und autonome Informationsübertragung.`
       },
       clinical: {
-        grundschule: `Wenn ein Nerv kurz gedrückt wird, kribbelt der Arm oder das Bein wie „eingeschlafen“.`,
-        matura: `Anhaltende Nerveneinklemmung verursacht Taubheitsgefühle, Kribbeln oder Muskelschwäche.`,
-        uni: `Klinische Diagnostik über Kennmuskeln, Dermatome, Reflexstatus und Nervenleitgeschwindigkeit (NLG).`
+        grundschule: `Wenn ein Nerv kurz durch ungünstiges Sitzen gedrückt wird, kribbelt der betroffene Bereich wie „eingeschlafen“ – nach etwas Bewegung erholt er sich rasch wieder.`,
+        matura: `Anhaltender Druck oder eine Entzündung an einem Nerv führt zu Taubheitsgefühlen, brennendem Kribbeln oder nachlassender Muskelkraft im Versorgungsgebiet.`,
+        uni: `Neurologische Funktionsprüfung über Kennmuskeln, Hautareale (Dermatome), Reflexstatus sowie Messung der Nervenleitgeschwindigkeit (NLG).`
       }
     };
   }
@@ -558,19 +1842,19 @@ function buildCategoryFallback(
   if (/bone|knochen|bein|schädel|wirbel|rippe|becken|sternum|femur|tibia|fibula|humerus|radius|ulna|clavic|scapul|patella|sacrum|mandib|maxill|zahn|tooth|teeth|incisor|canine|premolar|molar|disc|bandscheibe|knorpel|cartilage/.test(key)) {
     return {
       structure: {
-        grundschule: `${german} besteht aus hartem, zugleich leichtem Knochengewebe als stabiles Stützelement.`,
-        matura: `${german} (${latin}) vereint feste äußere Rindenschicht (Kompakta) und federnde innere Bälkchen (Spongiosa).`,
-        uni: `Osteologische Struktur (${latin}): Lamellenknochen aus Osteonen (Kollagen I + Hydroxylapatit) mit Periost.`
+        grundschule: `${german} besteht aus lebendigem, gleichzeitig hartem und erstaunlich leichtem Stützgewebe. Außen schützt eine feste Rindenschicht, innen sorgt ein leichtes Bälkchengerüst für Stabilität.`,
+        matura: `${german} (${latin}) vereint eine dichte äußere Rindenschicht (Kompakta) mit feinen inneren Knochenbälkchen (Spongiosa), die genau entlang der größten Belastungslinien ausgerichtet sind.`,
+        uni: `Stützstruktur (${latin}): lebendiger Lamellenknochen aus Osteonen (elastisches Kollagen Typ I + druckfestes Hydroxylapatit) umhüllt von gefäß- und nervenreicher Knochenhaut (Periost).`
       },
       func: {
-        grundschule: `Gibt deinem Körper Halt, schützt empfindliche Organe und dient Muskeln als stabiler Hebel!`,
-        matura: `Überträgt mechanische Kräfte entlang der Belastungslinien und speichert Kalzium und Phosphat.`,
-        uni: `Biomechanische Kraftübertragung, Mineralhomöostase und lebenslanges Remodeling (Osteoblasten/Osteoklasten).`
+        grundschule: `Gibt deinem Körper festen Halt, schützt empfindliche Organe darunter und dient den Muskeln als stabiler Hebel für jede Bewegung! Gleichzeitig speichert Knochen wichtiges Kalzium.`,
+        matura: `Überträgt Zug- und Druckkräfte bei Bewegung zuverlässig weiter, schützt angrenzende Organe und dient als zentraler Mineralspeicher für Kalzium und Phosphat.`,
+        uni: `Biomechanische Kraftübertragung, Mineralhomöostase und zeitlebens dynamischer Umbau (Remodeling) durch knochenaufbauende Osteoblasten und abbauende Osteoklasten.`
       },
       clinical: {
-        grundschule: `Bewegung, Kalzium und Vitamin D machen Knochen ein Leben lang stark und belastbar!`,
-        matura: `Knochen passt seine Dichte aktiv der Belastung an – bei Inaktivität baut er rasch ab.`,
-        uni: `Frakturen heilen über Hämatom → Kallus → Remodeling; Hormon-/Bewegungsmangel fördert Osteoporose.`
+        grundschule: `Regelmäßige Bewegung, Sonnenlicht für Vitamin D und kalziumreiche Ernährung halten Knochen und Gelenke ein Leben lang stark und belastbar!`,
+        matura: `Knochen passt seine Dichte aktiv der mechanischen Belastung an – bei längerer Bettruhe oder Bewegungsmangel baut der Körper rasch Knochensubstanz ab.`,
+        uni: `Knochenbrüche heilen stufenweise über Bluterguss, Bindegewebs- und Knochenkallus bis zur vollständigen Umformung; Östrogen- oder Bewegungsmangel fördert Osteoporose.`
       }
     };
   }
@@ -578,19 +1862,19 @@ function buildCategoryFallback(
   if (/musc|muskel|constrictor|levator|tensor|palat|stylo|salpingo|myo|pelvic-floor|face|neck|chest|back|arms|thigh|leg/.test(key)) {
     return {
       structure: {
-        grundschule: `${german} besteht aus vielen parallel gebündelten, elastischen Muskelfasern.`,
-        matura: `${german} (${latin}) ist aus Faszikeln, Muskelfasern und mikroskopischen Aktin-Myosin-Sarkomeren aufgebaut.`,
-        uni: `Quergestreifte Muskelgruppe (${latin}): von Faszie/Epimysium umhüllte motorische Einheiten.`
+        grundschule: `${german} besteht aus tausenden parallel gebündelten, elastischen Muskelfasern, die über feste Sehnen am Skelett oder an Nachbarstrukturen ansetzen. Dichte Blutgefäße liefern laufend Energie.`,
+        matura: `${german} (${latin}) ist hierarchisch aus Muskelbündeln (Faszikeln), einzelnen Muskelfasern und mikroskopisch feinen Eiweißfäden (Aktin und Myosin) aufgebaut.`,
+        uni: `Quergestreifte Muskelstruktur (${latin}): von Bindegewebshüllen (Faszie, Epimysium) gefasste motorische Einheiten mit charakteristischer Sarkomer-Architektur.`
       },
       func: {
-        grundschule: `Zieht sich auf Nervenbefehl zusammen und erzeugt genau abgestimmte Bewegung und Haltung!`,
-        matura: `Wandelt chemische ATP-Energie in mechanische Zugkraft um und stabilisiert Gelenke im Team mit Gegenspielern.`,
-        uni: `Elektromechanische Kopplung (Ca²⁺ → Troponin C → Querbrückenzyklus) für dynamische und isometrische Kraft.`
+        grundschule: `Zieht sich auf elektrischen Befehl deiner Nerven gezielt zusammen und erzeugt im Zusammenspiel mit Gegenspieler-Muskeln flüssige Bewegungen und stabile Haltung!`,
+        matura: `Wandelt chemische Energie (ATP) blitzschnell in mechanische Zugkraft um, stabilisiert Gelenke und erzeugt nebenbei einen Großteil deiner angenehmen Körperwärme.`,
+        uni: `Elektromechanische Kopplung (Kalzium-Freisetzung → Troponin C → Aktin-Myosin-Querbrückenzyklus) für dynamische Bewegung und haltende isometrische Spannung.`
       },
       clinical: {
-        grundschule: `Gute Durchblutung und Aufwärmen schützen Muskeln vor Zerrungen und Krämpfen.`,
-        matura: `Gezieltes Training vergrößert den Faserquerschnitt (Hypertrophie) und verbessert die Koordination.`,
-        uni: `Störungen reichen von muskulärer Dysbalance und Faserriss bis zu neurogenen Paresen.`
+        grundschule: `Kurzes Aufwärmen vor dem Sport, ausreichend Wasser und ausgewogene Bewegung schützen Muskeln vor Zerrungen, Muskelkater und Krämpfen.`,
+        matura: `Gezieltes Training vergrößert den Querschnitt der Muskelfasern (Hypertrophie) und verbessert das Zusammenspiel zwischen Nerven und Muskelbündeln.`,
+        uni: `Klinische Störungsbilder reichen von schmerzhaften Verspannungen und Muskelfaserrissen bis zu nervenbedingten Muskelschwächen (Paresen).`
       }
     };
   }
@@ -598,38 +1882,38 @@ function buildCategoryFallback(
   if (/lymph|thymus|nodi/.test(key)) {
     return {
       structure: {
-        grundschule: `${german} gehört zum weit verzweigten Abwehr- und Drainagenetz deines Körpers.`,
-        matura: `${german} (${latin}) besteht aus lymphatischen Filterknoten und feinen klappentragenden Sammelbahnen.`,
-        uni: `Kompartiment des Systema lymphoideum (${latin}) mit hoher Dichte an T-, B-Lymphozyten und Makrophagen.`
+        grundschule: `${german} gehört zum weit verzweigten Abwehr- und Entwässerungsnetz deines Körpers. Feine Gefäße mit kleinen Klappen verbinden hunderte Filterknoten voller Abwehrzellen.`,
+        matura: `${german} (${latin}) besteht aus spezialisiertem lymphatischem Filtergewebe und feinen klappentragenden Sammelbahnen, die Gewebsflüssigkeit kontrolliert ableiten.`,
+        uni: `Kompartiment des lymphatischen Systems (${latin}) mit hoher Dichte an T- und B-Lymphozyten, dendritischen Antigen-Präsentierern und Makrophagen.`
       },
       func: {
-        grundschule: `Filtert Gewebsflüssigkeit sauber und schickt Abwehrzellen gezielt gegen Bakterien und Viren!`,
-        matura: `Prüft abfließende Lymphe auf Krankheitserreger und führt überschüssige Gewebsflüssigkeit ins Blut zurück.`,
-        uni: `Regionale Antigen-Surveillance, adaptive Immunaktivierung und interstitielle Flüssigkeitsdrainage.`
+        grundschule: `Filtert überschüssige Gewebsflüssigkeit blitzsauber, fängt eingedrungene Bakterien und Viren ab und schickt gezielte Abwehrzellen in den Einsatz!`,
+        matura: `Prüft abfließende Lymphe mehrstufig auf Krankheitserreger, startet die spezifische Antikörper- und T-Zell-Abwehr und führt täglich rund 2 Liter Flüssigkeit ins Blut zurück.`,
+        uni: `Regionale Immunüberwachung (Antigen-Surveillance), Aktivierung adaptiver Immunantworten sowie Aufrechterhaltung des interstitiellen Flüssigkeitsgleichgewichts.`
       },
       clinical: {
-        grundschule: `Vorübergehend geschwollene Lymphknoten zeigen oft einfach, dass deine Abwehr fleißig arbeitet.`,
-        matura: `Regionale Lymphknoten schwellen gezielt im Abflussgebiet entzündeter Organe an.`,
-        uni: `Klinische Beurteilung nach Größe, Konsistenz, Verschieblichkeit und Druckdolenz (Differenzialdiagnostik).`
+        grundschule: `Vorübergehend geschwollene, leicht druckempfindliche Lymphknoten bei einer Erkältung sind meist ein gutes Zeichen: Deine Immunabwehr arbeitet auf Hochtouren.`,
+        matura: `Regionale Lymphknoten schwellen gezielt im Abflussgebiet entzündeter Organe an und helfen Ärztinnen, den Ursprungsort eines Infekts einzugrenzen.`,
+        uni: `Klinische Beurteilung nach Größe, Konsistenz, Verschieblichkeit und Druckschmerz erlaubt die wichtige Unterscheidung zwischen reaktiver Entzündung und anderen Ursachen.`
       }
     };
   }
 
   return {
     structure: {
-      grundschule: `${german} ist ein eigenständiger, präzise geformter Baustein dieser Körperregion.`,
-      matura: `${german} (${latin}) – dreidimensional abgegrenzte anatomische Struktur aus dem medizinischen Referenzscan.`,
-      uni: `Anatomisches Originalkompartiment (${latin}, BodyParts3D / Z-Anatomy) in topografischer Einbettung.`
+      grundschule: `${german} ist ein eigenständiger, genau geformter anatomischer Baustein dieser Körperregion. Im 3D-Modell kannst du seine genaue Größe und direkte Nachbarschaft frei aus jedem Winkel betrachten.`,
+      matura: `${german} (${latin}) ist eine dreidimensional exakt abgegrenzte anatomische Struktur aus dem medizinischen Referenzscan in realistischer Proportion zu allen Nachbarorganen.`,
+      uni: `Originalgetreues anatomisches Kompartiment (${latin}) in topografischer Einbettung innerhalb der zugehörigen Organ- und Systemarchitektur.`
     },
     func: {
-      grundschule: `Arbeitet eng mit den direkt benachbarten Strukturen zusammen, damit das ganze Organ reibungslos läuft.`,
-      matura: `Erfüllt eine klar abgegrenzte Teilfunktion im Zusammenspiel mit den umliegenden Gefäßen, Nerven und Geweben.`,
-      uni: `Spezifischer struktureller und physiologischer Beitrag innerhalb der regionalen Organarchitektur.`
+      grundschule: `Arbeitet eng mit den direkt angrenzenden Geweben, Gefäßen und Nerven zusammen, damit das gesamte Organ zuverlässig und reibungslos funktioniert.`,
+      matura: `Erfüllt eine klar definierte strukturelle oder physiologische Teilaufgabe im unmittelbaren Zusammenspiel mit der umliegenden Organ- und Gefäßarchitektur.`,
+      uni: `Spezifischer morphologischer und funktioneller Beitrag innerhalb des regionalen Organverbunds.`
     },
     clinical: {
-      grundschule: `Drehe das 3D-Modell und nutze den Zerlegungs-Regler, um die genaue Lage zu allen Nachbarteilen zu sehen!`,
-      matura: `Die exakte räumliche Nachbarschaft im 3D-Modell erklärt viele klinische Zusammenhänge und Symptome.`,
-      uni: `Exakte topografische Kenntnis der Lagebeziehungen ist Grundlage für Bildgebung und klinische Diagnostik.`
+      grundschule: `Nutze den Zerlegungs-Regler und drehe das Modell rundherum, um genau zu sehen, wie dieser Baustein mit seinen Nachbarn zusammenhängt!`,
+      matura: `Die exakte dreidimensionale Lagebeziehung zu Nachbarstrukturen erklärt viele typische Beschwerdebilder und Untersuchungsbefunde.`,
+      uni: `Präzise Kenntnis der räumlichen Topografie bildet die Grundlage für sichere Bildgebungs-Interpretation (CT, MRT, Sonografie) und klinische Diagnostik.`
     }
   };
 }

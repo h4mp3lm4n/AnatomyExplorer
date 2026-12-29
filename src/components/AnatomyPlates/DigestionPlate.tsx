@@ -11,9 +11,9 @@ const PINS: AtlasPin[] = [
     x: 44,
     y: 14,
     desc: {
-      grundschule: 'Wärmt, befeuchtet und reinigt die Luft, während sie deine Riechfühler mit Düften füttert.',
-      matura: 'Respiratorisches Epithel klimatisiert die Luft; in der oberen Regio olfactoria sitzen die Riechsinneszellen.',
-      uni: 'Drei Nasenmuscheln, Nasennebenhöhlen (Sinus) und Lamina cribrosa für die Fila olfactoria (N. I).'
+      grundschule: 'Durch die Nase gelangt frische Atemluft in den Körper. Die geschwungenen Nasenmuscheln wärmen, befeuchten und reinigen sie auf dem kurzen Weg zur Lunge, während ganz oben im Nasendach feine Riechzellen Düfte erkennen. Riechen und Schmecken arbeiten beim Essen eng zusammen und sorgen erst für das volle Aroma.',
+      matura: 'Die drei paarigen Nasenmuscheln vergrößern die innere Schleimhautfläche erheblich, sodass eingeatmete Luft verwirbelt, temperiert und von Staub gereinigt wird. Oben unter der Schädelbasis liegt die Riechregion (Regio olfactoria), deren Duftwahrnehmung maßgeblich den feinen Geschmackseindruck von Speisen mitprägt. Umgebende luftgefüllte Nebenhöhlen erleichtern den Schädel und dienen als Resonanzraum der Stimme.',
+      uni: 'Die Conchae nasales superior, media et inferior gliedern die Nasengänge mit respiratorischem Flimmerepithel und gut durchbluteten Schwellkörpern. Über die durchlöcherte Lamina cribrosa des Siebbeins ziehen die marklosen Fila olfactoria (N. olfactorius, I) zum Bulbus olfactorius. Der retronasale Duftweg aus dem Rachenraum verknüpft die olfaktorische und gustatorische Verarbeitung im orbitofrontalen Kortex.'
     }
   },
   {
@@ -24,9 +24,9 @@ const PINS: AtlasPin[] = [
     x: 45,
     y: 21,
     desc: {
-      grundschule: 'Zähne mahlen, Speichel macht alles rutschig, die Zunge schmeckt und formt den Bissen.',
-      matura: 'Geschmacksknospen (5 Qualitäten), Bolusformung und Start der Stärkespaltung durch α-Amylase.',
-      uni: 'Intrinsische/extrinsische Zungenmuskeln (N. XII), Parotis/Submandibularis/Sublingualis, Lysozym & sIgA.'
+      grundschule: 'In der Mundhöhle beginnt die eigentliche Verdauung: Die Zähne zerkleinern die Nahrung, und der Speichel weicht jeden Bissen gleitfähig ein. Die bewegliche Zunge schmeckt süß, sauer, salzig, bitter und herzhaft (umami), schiebt die Nahrung zwischen die Zähne und formt sie schließlich zu einem schluckfertigen Bissen.',
+      matura: 'Die Zunge verbindet Geschmackswahrnehmung über Geschmacksknospen auf den Zungenpapillen mit der mechanischen Bolusformung und der Lautbildung beim Sprechen. Bereits im Mund startet das Speichelenzym α-Amylase den ersten Abbau von Stärke zu kürzeren Zuckerbausteinen. Beim Schlucken drückt die Zunge den Bissen gegen den harten Gaumen und löst im Rachen den unwillkürlichen Schluckreflex aus.',
+      uni: 'Die komplexe Beweglichkeit beruht auf fein verzahnten intrinsischen und extrinsischen Skelettmuskeln, motorisch innerviert vom N. hypoglossus (XII). Die sensorische Geschmacksleitung trennt sich regional (vordere zwei Drittel über Chorda tympani / N. VII, hinteres Drittel über N. IX, Zungengrund über N. X). Große Speicheldrüsen (Parotis, Submandibularis, Sublingualis) liefern neben α-Amylase auch Muzine, Lysozym und sekretorisches IgA.'
     }
   },
   {
@@ -37,9 +37,9 @@ const PINS: AtlasPin[] = [
     x: 51,
     y: 35,
     desc: {
-      grundschule: 'Der Muskelschlauch schiebt dein Essen in kräftigen Wellen bis in den Magen.',
-      matura: 'Ca. 25 cm lang; 3 Schluckphasen & Peristaltik (4–8 s) mit unterem Ösophagussphinkter.',
-      uni: 'Plattenepithel → Z-Linie; Auerbach-Plexus (NO/VIP) steuert Sphinkter-Relaxation; 3 Engstellen.'
+      grundschule: 'Die Speiseröhre ist ein dehnbarer Muskelschlauch hinter der Luftröhre, der den geschluckten Bissen direkt in den Magen bringt. Durch wellenförmige Muskelbewegungen (Peristaltik) schiebt sie das Essen sogar im Kopfstand zuverlässig weiter. Ganz unten sitzt ein muskulärer Schließring, der nur beim Schlucken öffnet, damit keine Magensäure nach oben zurückläuft.',
+      matura: 'Der rund 25 cm lange Oesophagus transportiert Nahrung in 4–8 Sekunden durch koordinierte Ring- und Längsmuskelwellen (Peristaltik) vom Rachen in den Magen. Der Schluckakt läuft in drei Phasen ab: willkürlich im Mund, reflektorisch im Rachen und wellenförmig in der Speiseröhre. Am Übergang zum Magen verhindert der untere Ösophagussphinkter gemeinsam mit dem Zwerchfell das Zurückfließen sauren Mageninhalts (Reflux).',
+      uni: 'Das mehrschichtige unverhornte Plattenepithel geht an der Z-Linie (Ora serrata) abrupt in das schleimhautbildende Zylinderepithel der Kardia über. Im oberen Drittel liegt quergestreifte, im unteren glatte Muskulatur, gesteuert über den Plexus myentericus (Auerbach; Relaxation des unteren Sphinkters durch NO und VIP). Drei physiologische Engstellen — Ringknorpel, Aortenbogen/Linker Hauptbronchus und Zwerchfelldurchtritt (Th10) — sind klinisch für Fremdkörper und Endoskopie bedeutsam.'
     }
   },
   {
@@ -50,9 +50,9 @@ const PINS: AtlasPin[] = [
     x: 44,
     y: 49,
     desc: {
-      grundschule: 'Die große rote Fabrik rechts im Bauch – entgiftet, speichert und macht Galle.',
-      matura: 'Größte Stoffwechselzentrale (~1,5 kg) mit doppelter Blutversorgung (A. hepatica + Pfortader).',
-      uni: '8 Couinaud-Segmente, sechseckige Leberläppchen (Glisson-Trias), Kupffer-/Ito-Zellen & CYP450.'
+      grundschule: 'Die Leber ist die größte und schwerste Drüse im Körper und liegt gut geschützt rechts unter dem Rippenbogen. Sie arbeitet wie eine vielseitige Stoffwechselzentrale: Sie speichert Zucker als Energiereserve, baut giftige Stoffe ab, stellt lebenswichtige Eiweiße her und produziert die grüngelbe Gallenflüssigkeit für die Fettverdauung.',
+      matura: 'Mit rund 1,5 kg Gewicht erhält die Leber Blut aus zwei Quellen zugleich: sauerstoffreiches Blut über die Leberarterie und nährstoffreiches Blut direkt aus Magen und Darm über die Pfortader (V. portae). Dadurch kann sie sämtliche aufgenommenen Nährstoffe prüfen, speichern oder umbauen, bevor sie in den übrigen Körper gelangen. Außerdem bildet sie täglich bis zu einem Liter Galle sowie wichtige Gerinnungsfaktoren.',
+      uni: 'Funktionell gliedert sich die Leber in 8 Couinaud-Segmente mit eigener Gefäß- und Gallengangs-Versorgung. Histologisch bilden sechseckige Leberläppchen (Lobuli hepatici) mit peripherer Glisson-Trias (Ast der A. hepatica, V. portae, Ductus bilifer) und zentraler V. centralis die Grundeinheit. Hepatozyten leisten Gluconeogenese, Harnstoffzyklus und Biotransformation (CYP450), während Kupffer-Zellen Phagozytose und Ito-Zellen die Vitamin-A-Speicherung übernehmen.'
     }
   },
   {
@@ -63,9 +63,9 @@ const PINS: AtlasPin[] = [
     x: 43,
     y: 56,
     desc: {
-      grundschule: 'Hebt die Galle auf und spritzt sie wie Spülmittel auf fettiges Essen.',
-      matura: 'Dickt Galle bis 10-fach ein; CCK löst die Entleerung über die Papilla Vateri aus.',
-      uni: 'Ductus cysticus im Calot-Dreieck; Gallensäuren im enterohepatischen Kreislauf.'
+      grundschule: 'Die kleine birnenförmige Gallenblase klebt an der Unterseite der Leber und bewahrt die dort gebildete Gallenflüssigkeit auf. Sobald eine fettreiche Mahlzeit in den Dünndarm gelangt, zieht sie sich zusammen und gibt einen Schwall Galle ab. Die Galle zerteilt das Fett wie Spülmittel in winzige Tröpfchen, damit die Verdauungsenzyme es gut abbauen können.',
+      matura: 'Die Gallenblase speichert die von der Leber produzierte Galle und dickt sie durch Wasserentzug bis auf das Zehnfache ein. Trifft fetthaltiger Speisebrei im Zwölffingerdarm ein, setzt die Darmwand das Hormon Cholezystokinin (CCK) frei, das die Gallenblase zur Entleerung anregt. Über den Hauptgallengang (Ductus choledochus) fließt die Galle gemeinsam mit dem Pankreassaft in den Dünndarm.',
+      uni: 'Der Ductus cysticus vereinigt sich mit dem Ductus hepaticus communis zum Ductus choledochus, der über die Papilla duodeni major (Vateri) ins Duodenum mündet. Das im Calot-Dreieck wichtige Gefäß-Gangs-Verhältnis dient der Orientierung bei der Cholezystektomie. Gallensäuren emulgieren Lipide zu Mizellen und werden zu etwa 95 % im terminalen Ileum rückresorbiert (enterohepatischer Kreislauf).'
     }
   },
   {
@@ -76,9 +76,9 @@ const PINS: AtlasPin[] = [
     x: 56,
     y: 56,
     desc: {
-      grundschule: 'Knetet alles zu Brei und macht Keime mit starker Magensäure unschädlich.',
-      matura: 'Belegzellen (HCl, Intrinsic Factor), Hauptzellen (Pepsinogen), Nebenzellen (Schutzschleim).',
-      uni: 'Drei Muskelschichten; H⁺/K⁺-ATPase, Gastrin/Histamin (H₂)/ACh (M₃) und Schleim-HCO₃⁻-Barriere.'
+      grundschule: 'Der Magen ist ein kräftiger, dehnbarer Muskelsack mit tiefen Schleimhautfalten im Inneren, der sich bei einer Mahlzeit weit entfalten kann. Er knetet das Essen stundenlang zu einem glatten Brei und gibt starke Magensäure dazu, die Krankheitserreger zuverlässig abtötet. Eine dicke Schleimschicht schützt dabei seine eigene Wand, damit die Säure ihn nicht angreift.',
+      matura: 'Im Magen wird der Nahrungsbrei (Chymus) zwischengespeichert, mechanisch durchgemischt und enzymatisch vorverdaut. Belegzellen bilden Salzsäure (pH 1–2) sowie den für die Vitamin-B₁₂-Aufnahme nötigen Intrinsic Factor; Hauptzellen geben die Eiweißschere Pepsinogen ab, während Nebenzellen schützenden Schleim sezernieren. Portionsweise entlässt der ringförmige Magenpförtner (Pylorus) den Brei in den Zwölffingerdarm.',
+      uni: 'Drei Muskelschichten (Fibrae obliquae, Ring- und Längsmuskulatur) erzeugen die intensive Antrumperistaltik. Die HCl-Sekretion der Parietalzellen erfolgt über die luminale H⁺/K⁺-ATPase, stimuliert durch Gastrin, Histamin (H₂-Rezeptor) und Acetylcholin (M₃-Rezeptor). Die Schleim-Bikarbonat-Barriere, enge Tight Junctions, schnelle Epithelregeneration und Prostaglandine (PGE₂) schützen die Mukosa vor Autodigestion.'
     }
   },
   {
@@ -89,9 +89,9 @@ const PINS: AtlasPin[] = [
     x: 50,
     y: 63,
     desc: {
-      grundschule: 'Schickt Verdauungs-Helfer in den Darm UND regelt mit Insulin deinen Blutzucker.',
-      matura: 'Exokrin (HCO₃⁻, Amylase, Lipase, Proteasen) und endokrin (Insulin & Glukagon).',
-      uni: 'Zentroazinäre Zellen (HCO₃⁻), seröse Azini (Zymogene) und Langerhans-Inseln (β/α/δ-Zellen).'
+      grundschule: 'Die Bauchspeicheldrüse liegt quer hinter dem Magen und hat gleich zwei ganz verschiedene Berufe. Erstens schickt sie kraftvolle Verdauungssäfte in den Dünndarm, die Fette, Eiweiße und Kohlenhydrate fein zerlegen. Zweitens gibt sie Hormone wie Insulin direkt ins Blut ab, damit dein Blutzucker genau im gesunden Bereich bleibt.',
+      matura: 'Das Pankreas vereint eine exokrine und eine endokrine Funktion: Der exokrine Teil liefert täglich rund 1,5 Liter Verdauungssaft mit säureneutralisierendem Bikarbonat sowie Enzymen für Kohlenhydrate (Amylase), Fette (Lipase) und Eiweiße (Proteasen). Der endokrine Teil sitzt verstreut in den Langerhans-Inseln und reguliert den Blutzuckerspiegel über Insulin (senkend) und Glukagon (steigernd).',
+      uni: 'Seröse Azini produzieren Verdauungsenzyme überwiegend als inaktive Zymogene (z. B. Trypsinogen), die erst im Duodenum durch Enteropeptidase aktiviert werden, um eine Selbstverdauung zu verhindern. Zentroazinäre und Gangzellen sezernieren sekretinabhängig HCO₃⁻ zur Neutralisation des Chymus. Endokrine Langerhans-Inseln enthalten β-Zellen (Insulin, ~70 %), α-Zellen (Glukagon, ~20 %) und δ-Zellen (Somatostatin).'
     }
   },
   {
@@ -102,9 +102,9 @@ const PINS: AtlasPin[] = [
     x: 50,
     y: 74,
     desc: {
-      grundschule: 'Ein langer Schlauch voller kleiner Finger (Zotten), die deine Energie aufsaugen.',
-      matura: 'Duodenum, Jejunum, Ileum; Falten + Zotten + Mikrovilli vergrößern die Fläche auf ~30–40 m².',
-      uni: 'SGLT1/GLUT2, PEPT1, Chylomikronen; Brunner-Drüsen (Duodenum) und Peyer-Plaques (Ileum).'
+      grundschule: 'Der Dünndarm liegt in vielen weichen Schlingen in der Mitte deines Bauches und ist der eigentliche Ort, an dem Nährstoffe ins Blut wandern. Seine Innenwand ist mit Millionen winziger, fingerförmiger Zotten bedeckt, die wie ein samtiger Teppich wirken. Durch diese riesige Fläche kann dein Körper fast alle wertvollen Baustoffe aus dem Essen restlos aufnehmen.',
+      matura: 'Der rund 4–5 Meter lange Dünndarm gliedert sich in Zwölffingerdarm (Duodenum), Leerdarm (Jejunum) und Krummdarm (Ileum). Durch dreifache Oberflächenvergrößerung — Ringfalten, fingerförmige Zotten und mikroskopische Mikrovilli (Bürstensaum) — erreicht er rund 30–40 m² Aufnahmefläche. Hier werden Zucker, Aminosäuren, Fettsäuren, Vitamine und Mineralstoffe gezielt ins Blut und in die Lymphe transportiert.',
+      uni: 'Die Resorption erfolgt selektiv über epitheliale Transporter: Glukose/Galaktose über SGLT1 (sekundär aktiv) und basolateral GLUT2, Fruktose über GLUT5, Di-/Tripeptide über PEPT1 sowie langkettige Lipide nach Resynthese als Chylomikronen in die zentralen Lymphkapillaren (Chylusgefäße). Charakteristische Wandmerkmale sind Brunner-Drüsen (Duodenum), hohe Kerckring-Falten (Jejunum) und gehäufte Peyer-Plaques (Ileum).'
     }
   },
   {
@@ -115,9 +115,9 @@ const PINS: AtlasPin[] = [
     x: 42,
     y: 68,
     desc: {
-      grundschule: 'Spart das Wasser aus dem Essen und beherbergt Milliarden Helfer-Bakterien!',
-      matura: 'Haustren, Tänien, Wasser-/Elektrolytresorption und Fermentation durch das Mikrobiom.',
-      uni: 'Zottenfreie tiefe Krypten, ENaC (aldosteronabhängig), Butyrat für Kolonozyten.'
+      grundschule: 'Der Dickdarm legt sich wie ein weiter Rahmen um den Dünndarm und gewinnt aus dem flüssigen Nahrungsrest wertvolles Wasser und Salze zurück. Gleichzeitig leben hier Billionen nützlicher Darmbakterien, die unverdauliche Pflanzenfasern zerlegen und wichtige Vitamine herstellen. Der kleine Wurmfortsatz unten rechts unterstützt dabei die körpereigene Abwehr.',
+      matura: 'Der etwa 1,5 m lange Dickdarm umfasst Blinddarm mit Wurmfortsatz (Appendix vermiformis), aufsteigendes, queres, absteigendes und S-förmiges Kolon sowie den Mastdarm (Rektum). Charakteristisch sind seine typischen Ausbuchtungen (Haustren) und drei Längsmuskelbänder (Tänien). Neben der Eindickung des Stuhls fermentiert das Darmmikrobiom Ballaststoffe zu kurzkettigen Fettsäuren, die die Darmschleimhaut direkt ernähren.',
+      uni: 'Im Gegensatz zum Dünndarm besitzt das Kolon keine Zotten, sondern tiefe, becherzellreiche Krypten. Die finale Wasser- und Elektrolytrückresorption erfolgt unter anderem über aldosteronregulierte ENaC-Natriumkanäle. Die mikrobielle Fermentation erzeugt Acetat, Propionat und vor allem Butyrat (Hauptenergiesubstrat der Kolonozyten) sowie Vitamin K; die Appendix enthält reichlich schleimhautassoziiertes Lymphgewebe (GALT).'
     }
   }
 ];
@@ -127,7 +127,7 @@ export const DigestionPlate: React.FC<{ level: KnowledgeLevel }> = ({ level }) =
     <InteractiveAtlasPlate
       title="Verdauungssystem — Gesamtübersicht (Tafel)"
       subtitle={{
-        grundschule: 'Vom ersten Bissen bis zum Dickdarm – alle Bauch-Organe auf einen Blick!',
+        grundschule: 'Vom ersten Bissen bis zum Dickdarm – alle Bauch-Organe auf einen Blick.',
         matura: 'Kopf-, Brust- und Bauchabschnitt mit Leber, Galle, Magen, Pankreas & Darm',
         uni: 'Systema digestorium: topografische Beziehungen & Ausführungsgänge'
       }}

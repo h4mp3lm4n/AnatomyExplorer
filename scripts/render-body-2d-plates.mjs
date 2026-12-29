@@ -30,7 +30,7 @@ const HTML_CONTENT = `<!doctype html>
       renderer.setPixelRatio(1);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.06;
+      renderer.toneMappingExposure = 1.08;
       document.body.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
@@ -100,9 +100,9 @@ const HTML_CONTENT = `<!doctype html>
           const meta = resolveMeshMeta(obj.name, obj.parent?.name);
           if (!meta && !isSkinRaw) return;
           const isSkin = isSkinRaw || meta?.layer === 'skin';
-          const isEye = meta?.organId === 'auge' || origKey.includes('eye_');
-          // Hide corrupted GLB meshes replaced by real scans
-          if (origKey === 'larynx' || origKey === 'pharynx' || origKey === 'spinal_cord' || meta?.organId === 'kehlkopf' || meta?.organId === 'rachen') {
+          const isEye = origKey === 'eyeball_l' || origKey === 'eyeball_r';
+          // Hide legacy bundled eye meshes & corrupted GLB meshes replaced by real scans
+          if (origKey === 'eye_l' || origKey === 'eye_r' || origKey === 'larynx' || origKey === 'pharynx' || origKey === 'spinal_cord' || meta?.organId === 'kehlkopf' || meta?.organId === 'rachen') {
             obj.visible = false;
             return;
           }
@@ -180,7 +180,7 @@ const HTML_CONTENT = `<!doctype html>
             continue;
           }
           if (mode === 'skin') {
-            if (it.isSkinMesh || it.organId === 'auge') {
+            if (it.isSkinMesh || it.key === 'eyeball_l' || it.key === 'eyeball_r') {
               it.mesh.visible = true;
             }
           } else if (mode === 'muscles') {
@@ -250,16 +250,11 @@ const HTML_CONTENT = `<!doctype html>
           const maleCam = setupOrtho(male.bodyBox, 1.07);
           scene.add(male.wrapper);
           for (const [mode, fname] of [
-            ['skin', 'body-skin-male.jpg'],
-            ['muscles', 'body-muscles-male.jpg'],
-            ['organs', 'body-organs-male.jpg'],
-            ['vessels', 'body-vessels.jpg'],
-            ['nerves', 'body-nerves.jpg'],
-            ['lymph', 'body-lymph.jpg']
+            ['skin', 'body-skin-male.jpg']
           ]) {
             applyMode(male, mode);
             renderer.render(scene, maleCam);
-            window.__RESULTS__[fname] = renderer.domElement.toDataURL('image/jpeg', 0.90);
+            window.__RESULTS__[fname] = renderer.domElement.toDataURL('image/jpeg', 0.92);
           }
           scene.remove(male.wrapper);
 
@@ -267,13 +262,11 @@ const HTML_CONTENT = `<!doctype html>
           const femaleCam = setupOrtho(female.bodyBox, 1.07);
           scene.add(female.wrapper);
           for (const [mode, fname] of [
-            ['skin', 'body-skin-female.jpg'],
-            ['muscles', 'body-muscles-female.jpg'],
-            ['organs', 'body-organs-female.jpg']
+            ['skin', 'body-skin-female.jpg']
           ]) {
             applyMode(female, mode);
             renderer.render(scene, femaleCam);
-            window.__RESULTS__[fname] = renderer.domElement.toDataURL('image/jpeg', 0.90);
+            window.__RESULTS__[fname] = renderer.domElement.toDataURL('image/jpeg', 0.92);
           }
           scene.remove(female.wrapper);
         } catch (err) {

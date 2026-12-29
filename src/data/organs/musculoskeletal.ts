@@ -164,7 +164,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
           'Nach dem 4. Lebensjahr werden Bandscheiben nicht mehr direkt durchblutet – sie ernähren sich per Diffusion durch Bewegung!'
         ],
         highlightLabel: 'Vertiefender Zusammenhang',
-        highlightText: 'Reihenfolge von oben: 7 Zervikal – 12 Thorakal – 5 Lumbal – 5 Sakral – 4–5 Kokzygeal (Eselsbrücke: Frühstück 7 Uhr, Mittag 12 Uhr, Abendessen 5 Uhr!).',
+        highlightText: 'Gliederung von oben nach unten: 7 Halswirbel (zervikal), 12 Brustwirbel (thorakal), 5 Lendenwirbel (lumbal), 5 verwachsene Kreuzbeinwirbel (sakral) und 4–5 Steißbeinwirbel (kokzygeal).',
         vocabulary: [
           { term: 'Lordose / Kyphose', explanation: 'Vorwärtskrümmung (HWS/LWS) vs. Rückwärtskrümmung (BWS/Kreuzbein).' },
           { term: 'Nucleus pulposus', explanation: 'Gelartiger Kern der Bandscheibe mit hohem Wasserbindungsvermögen.' }
@@ -373,7 +373,7 @@ export const MUSCULOSKELETAL_ORGANS: OrganData[] = [
         highlightText: 'Knochenanzahl einer Hand: 8 Ossa carpi + 5 Ossa metacarpi + 14 Phalangen = 27 Knochen (Daumen nur 2 Phalangen!).',
         vocabulary: [
           { term: 'Rotatorenmanschette', explanation: '4 stabilisierende Muskeln um den Oberarmkopf.' },
-          { term: 'Pronation / Supination', explanation: 'Einwärts- vs. Auswärtsdrehung des Unterarms (Eselsbrücke: Suppe löffeln).' }
+          { term: 'Pronation / Supination', explanation: 'Einwärtsdrehung (Handfläche nach unten) vs. Auswärtsdrehung des Unterarms (Handfläche nach oben).' }
         ],
         quiz: {
           question: 'Welcher Gelenktyp ermöglicht dem Daumen seine einzigartige Oppositionsbewegung?',

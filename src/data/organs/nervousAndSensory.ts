@@ -734,7 +734,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
     systemId: 'sinnesorgane',
     region: 'kopf-hals',
     hotspot: { x: 180, y: 74 },
-    animationId: 'lungs',
+    animationId: 'smellTaste',
     metrics: [
       { label: 'Riechzellen', value: '~10–30 Mio.' },
       { label: 'Rezeptortypen', value: 'ca. 400' },
@@ -837,7 +837,7 @@ export const NERVOUS_AND_SENSORY_ORGANS: OrganData[] = [
     systemId: 'sinnesorgane',
     region: 'kopf-hals',
     hotspot: { x: 180, y: 92 },
-    animationId: 'digestion',
+    animationId: 'smellTaste',
     metrics: [
       { label: 'Geschmacksrichtungen', value: '5 Grundarten' },
       { label: 'Knospen', value: 'ca. 2.000–5.000' },

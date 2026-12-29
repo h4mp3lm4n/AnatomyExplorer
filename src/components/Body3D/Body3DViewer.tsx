@@ -473,8 +473,8 @@ export const Body3DViewer: React.FC<Body3DViewerProps> = ({
           });
         });
 
-        // Subtle golden subcutaneous fat shell inside skin mesh
-        const skinEntry = entries.find((e) => e.meshKey === 'skin');
+        // Subtle golden subcutaneous fat shell inside harmonized skin mesh
+        const skinEntry = entries.find((e) => e.layer === 'skin');
         if (skinEntry) {
           const fatClone = skinEntry.mesh.clone();
           const fatMat = buildRealisticMaterial(

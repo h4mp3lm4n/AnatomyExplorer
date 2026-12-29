@@ -11,9 +11,9 @@ const PINS: AtlasPin[] = [
     x: 24,
     y: 38,
     desc: {
-      grundschule: 'Hier planst du deine Ideen, bewegst deine Muskeln und überlegst, was du sagen willst!',
-      matura: 'Steuert Willkürmotorik (Gyrus praecentralis), Planung, Impulskontrolle und Sprache (Broca-Areal).',
-      uni: 'Präfrontaler Cortex (Exekutivfunktionen), prämotorisches Areal, M1 (Betz-Zellen Lamina V) und Broca (BA 44/45).'
+      grundschule: 'Der vorderste Teil deines Gehirns direkt hinter deiner Stirn! Hier schmiedest du Pläne, entscheidest, was du als Nächstes tust, formst deine Wörter und gibst deinen Muskeln Startbefehle zum Winken, Laufen oder Schreiben.',
+      matura: 'Größter Hirnlappen für Planung, Entscheidungsfindung, Impulskontrolle (präfrontaler Cortex) und bewusste Bewegungen (primärer Motorcortex). Auf der meist linken Seite sitzt hier zusätzlich das Broca-Areal, das die Sprache motorisch formt.',
+      uni: 'Gliedert sich in den präfrontalen Cortex (Exekutivfunktionen, Arbeitsgedächtnis), prämotorische/supplementärmotorische Areale, den Gyrus praecentralis (M1 mit Betz-Riesenpyramidenzellen) und das Broca-Sprachzentrum (Brodmann-Areale 44/45).'
     }
   },
   {
@@ -24,9 +24,9 @@ const PINS: AtlasPin[] = [
     x: 60,
     y: 23,
     desc: {
-      grundschule: 'Merkt jede Berührung, Wärme, Kälte und sagt dir, wo deine Hände und Füße gerade sind.',
-      matura: 'Primär somatosensorischer Cortex (Gyrus postcentralis) für Tastsinn, Schmerz, Temperatur und Raumorientierung.',
-      uni: 'S1 (BA 3,1,2) mit somatotopem Homunkulus, posteriorer Parietalcortex (visuell-motorische Koordination).'
+      grundschule: 'Sitzt oben unter dem Scheitel deines Kopfes! Er spürt jede zarte Berührung, ob Wasser warm oder eiskalt ist, und sagt dir jederzeit, wo sich deine Hände und Füße im Raum befinden – selbst mit geschlossenen Augen.',
+      matura: 'Verarbeitet alle körperlichen Empfindungen (Tastsinn, Druck, Schmerz, Temperatur) im primären somatosensorischen Cortex. Darüber hinaus hilft er dir, räumliche Abstände beim Greifen oder Rechnen richtig einzuschätzen.',
+      uni: 'Der Gyrus postcentralis (S1, Brodmann-Areale 3, 1, 2) bildet den Körper somatotop als sensiblen Homunkulus ab; der posteriore Parietalcortex integriert somatosensorische, visuelle und propriozeptive Informationen für zielgerichtete Greifbewegungen.'
     }
   },
   {
@@ -37,9 +37,9 @@ const PINS: AtlasPin[] = [
     x: 82,
     y: 42,
     desc: {
-      grundschule: 'Das Kino in deinem Kopf! Hier werden die Bilder aus deinen Augen zusammengesetzt.',
-      matura: 'Primäre und sekundäre Sehrinde (V1/V2) zur Verarbeitung von Farben, Formen und Bewegung.',
-      uni: 'Cortex striatus (BA 17, Gennari-Streifen) um den Sulcus calcarinus; Projektion über Radiatio optica.'
+      grundschule: 'Das bunte Kino ganz hinten in deinem Kopf! Deine Augen schicken nur Lichtmeldungen los – erst hier im Hinterhauptslappen werden daraus scharfe Bilder voller Farben, Formen und Bewegungen zusammengesetzt.',
+      matura: 'Beherbergt die primäre und sekundäre Sehrinde (V1/V2). Hier werden Helligkeitskanten, Farben, Tiefenschärfe und Bewegungsrichtungen ausgewertet und an andere Hirnregionen zur Objekterkennung weitergegeben.',
+      uni: 'Die primäre Sehrinde (Cortex striatus, Brodmann-Areal 17 mit charakteristischem Gennari-Streifen) flankiert den Sulcus calcarinus und empfängt Signale über die Radiatio optica aus dem Corpus geniculatum laterale des Thalamus.'
     }
   },
   {
@@ -50,9 +50,9 @@ const PINS: AtlasPin[] = [
     x: 37,
     y: 65,
     desc: {
-      grundschule: 'Hört Musik und Stimmen und hilft dir, Wörter und Gesichter gut zu merken.',
-      matura: 'Enthält Hörrinde, Sprachverständnis (Wernicke-Areal) und den Hippocampus für das Gedächtnis.',
-      uni: 'Heschl-Querwindung (A1), Wernicke (BA 22), Hippocampusformation (LTP) und Amygdala im medialen Temporallappen.'
+      grundschule: 'Liegt seitlich hinter deinen Ohren! Er hilft dir, Musik und Stimmen zu verstehen, und bewahrt tief im Inneren wichtige Erinnerungen auf – etwa den Namen deines besten Freundes oder ein schönes Erlebnis.',
+      matura: 'Zentrum für Hören (primäre Hörrinde), Sprachverständnis (Wernicke-Areal) und Gedächtnisbildung (Hippocampus tief im Inneren). Auch das Erkennen vertrauter Gesichter wird hier wesentlich verarbeitet.',
+      uni: 'Enthält die Heschl-Querwindungen (A1), das Wernicke-Areal (BA 22), die Hippocampusformation (Konsolidierung deklarativer Gedächtnisinhalte via Langzeitpotenzierung) sowie die Amygdala zur emotionalen Bewertung von Reizen.'
     }
   },
   {
@@ -63,9 +63,9 @@ const PINS: AtlasPin[] = [
     x: 46,
     y: 34,
     desc: {
-      grundschule: 'Die große Datenbrücke zwischen deiner linken und rechten Gehirnhälfte.',
-      matura: 'Faserbrücke aus ~200 Mio. Axonen verbindet beide Großhirnhemisphären.',
-      uni: 'Kommissurenfaserbündel (Rostrum, Genu, Truncus, Splenium) zur interhemisphärischen Synchronisation.'
+      grundschule: 'Die riesige helle Brücke mitten zwischen deiner linken und rechten Gehirnhälfte! Sie trägt Millionen von Datenkabeln hin und her, damit beide Hälften immer genau wissen, was die andere gerade sieht, fühlt und plant.',
+      matura: 'Dichtes Faserbündel aus rund 200 Millionen Nervenfasern, das die Großhirnrinde beider Hemisphären verbindet. Erst dadurch arbeiten Motorik, Sprache, Bildverarbeitung und Koordination als einheitliches Ganzes zusammen.',
+      uni: 'Größte Kommissurenbahn des Telencephalons, gegliedert in Rostrum, Genu, Truncus und Splenium. Verbindet vor allem homotope Rindenareale und ermöglicht den blitzschnellen interhemisphärischen Informationstransfer.'
     }
   },
   {
@@ -76,9 +76,9 @@ const PINS: AtlasPin[] = [
     x: 48,
     y: 47,
     desc: {
-      grundschule: 'Das schlaue Postamt im Gehirn – sortiert fast alle Sinnesmeldungen, bevor sie weitergehen!',
-      matura: 'Zentraler Filter und Umschaltstation („Tor zum Bewusstsein“) für fast alle aufsteigenden Sinnesbahnen.',
-      uni: 'Spezifische und unspezifische Thalamuskerne (VPL, VPM, CGL, CGM, VL) mit kortikothalamischen Rückkopplungsschleifen.'
+      grundschule: 'Das schlaue Postamt tief in der Mitte des Kopfes! Fast alles, was du siehst, hörst oder spürst, kommt zuerst hier vorbei. Der Thalamus sortiert aus, was wirklich wichtig ist, damit dein Gehirn nicht von zu vielen Reizen überfordert wird.',
+      matura: 'Großer eiförmiger Kernkomplex im Zwischenhirn („Tor zum Bewusstsein“). Fast alle aufsteigenden Sinnesbahnen – außer dem Geruchssinn – werden hier gefiltert, vorverarbeitet und gezielt an die zuständige Hirnrinde weitergeleitet.',
+      uni: 'Paarige dienzephale Kerngruppe mit spezifischen Relaiskernen (VPL/VPM für Somatosensorik, CGL für Sehen, CGM für Hören, VL/VA für Basalganglien-/Kleinhirn-Rückkopplung) und unspezifischen intralaminären Kernen zur Wachheitssteuerung.'
     }
   },
   {
@@ -89,9 +89,9 @@ const PINS: AtlasPin[] = [
     x: 41,
     y: 60,
     desc: {
-      grundschule: 'Die winzige Hormon-Chefin unter deinem Gehirn – steuert Wachstum, Hunger und Durst.',
-      matura: 'Verbindet Nervensystem und Hormonsystem; steuert Schilddrüse, Nebennieren, Wachstum und Fortpflanzung.',
-      uni: 'Adeno- und Neurohypophyse; Portalgefäße für Releasing-Hormone, Oxytocin-/ADH-Axone aus Nucl. supraopticus/paraventricularis.'
+      grundschule: 'Ein superwichtiges Chef-Duo an der Unterseite des Gehirns! Der Hypothalamus merkt, ob dir warm, kalt oder durstig ist, und die winzige Hypophyse darunter schickt passende Botenstoffe (Hormone) ins Blut.',
+      matura: 'Brücke zwischen Nervensystem und Hormonsystem: Der Hypothalamus regelt Körpertemperatur, Schlaf, Hunger und Wasserhaushalt und steuert über Steuerhormone die Hypophyse, die wiederum Schilddrüse, Nebennieren und Gonaden dirigiert.',
+      uni: 'Über das hypophysäre Pfortadersystem steuert der Hypothalamus die Adenohypophyse (Vorderlappen: TSH, ACTH, FSH/LH, GH, PRL); über den Tractus hypothalamohypophysialis gelangen ADH und Oxytocin direkt in die Neurohypophyse (Hinterlappen).'
     }
   },
   {
@@ -102,9 +102,9 @@ const PINS: AtlasPin[] = [
     x: 69,
     y: 66,
     desc: {
-      grundschule: 'Sorgt für super Gleichgewicht beim Balancieren und geschmeidige Bewegungen.',
-      matura: 'Koordiniert Feinmotorik, Muskeltonus und Gleichgewicht; im Schnitt erkennt man den „Lebensbaum“ (Arbor vitae).',
-      uni: 'Dreischichtige Rinde (Purkinje-Zellen, GABAerg), tiefe Kerne und zerebelläre LTD für motorisches Lernen.'
+      grundschule: 'Sieht im Schnitt aus wie ein hübscher kleiner Lebensbaum! Es sorgt dafür, dass du sicher balancieren, einen Ball fangen und ganz weich und geschickt schreiben kannst, ohne dass deine Hände zittern.',
+      matura: 'Koordiniert Feinmotorik, Gleichgewicht und Muskelspannung, indem es die geplante Bewegung mit den tatsächlichen Rückmeldungen aus Muskeln und Ohren abgleicht. Gelernte Bewegungsabläufe (z. B. Radfahren) werden hier automatisiert.',
+      uni: 'Dreischichtige Rinde mit inhibitorischen Purkinje-Zellen (GABAerg) und vier tiefen Kernpaaren; die weiße Substanz bildet den verzweigten Arbor vitae. Störungen verursachen ipsilaterale Ataxie, Intentionstremor und Dysdiadochokinese.'
     }
   },
   {
@@ -115,9 +115,9 @@ const PINS: AtlasPin[] = [
     x: 52,
     y: 73,
     desc: {
-      grundschule: 'Dein automatischer Lebenswächter für Atmung, Herzschlag und Schutzreflexe.',
-      matura: 'Mittelhirn, Brücke (Pons) und verlängertes Mark (Medulla oblongata) mit Atem- & Kreislaufzentren.',
-      uni: 'Hirnnervenkerne III–XII, Prä-Bötzinger-Komplex, NTS, ARAS und Decussatio pyramidum.'
+      grundschule: 'Dein automatischer Lebenswächter unten am Gehirn! Selbst wenn du tief und fest schläfst, passt der Hirnstamm zuverlässig darauf auf, dass dein Herz im Takt schlägt und deine Lunge ruhig weiteratmet.',
+      matura: 'Verbindet Groß- und Kleinhirn mit dem Rückenmark und gliedert sich in Mittelhirn, Brücke (Pons) und verlängertes Mark (Medulla oblongata). Steuert unbewusste Grundfunktionen wie Atmung, Blutdruck, Schlucken, Husten und Wachheit.',
+      uni: 'Beherbergt die meisten Hirnnervenkerne (III–XII), das aufsteigende retikuläre Aktivierungssystem (ARAS), den Prä-Bötzinger-Komplex (Atemrhythmus), den Nucleus tractus solitarii (Kreislauf) sowie die Pyramidenbahnkreuzung.'
     }
   }
 ];

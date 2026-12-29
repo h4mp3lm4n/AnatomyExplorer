@@ -30,6 +30,7 @@ export const BrainSynapseAnimation: React.FC<Props> = ({ level, organId }) => {
 
   const jumpToPhase = (phaseIdx: number) => {
     const ph = SYNAPSE_PHASES[phaseIdx];
+    setPlaying(false); // auto-pause so reader can inspect the chosen step calmly
     setTime((ph.start + ph.end) * 0.5);
   };
 

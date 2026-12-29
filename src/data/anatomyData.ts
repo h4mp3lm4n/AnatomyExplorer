@@ -1,4 +1,5 @@
 import type { BiologicalSex, KnowledgeLevel, OrganData, PlateId } from '../types/anatomy';
+import { ALL_COMPENDIUM } from './compendium';
 import { ENRICHMENT_A } from './enrichmentA';
 import { ENRICHMENT_B } from './enrichmentB';
 import { CARDIO_AND_RESPIRATORY_ORGANS } from './organs/cardioAndRespiratory';
@@ -29,7 +30,7 @@ const ORGAN_ATLAS_MAP: Record<string, AtlasPlacement> = {
   'periphere-nerven': { x: 78, y: 382, pos3d: [-0.295, 0.25, 0.016], plateId: 'brain', cutawayDepth: 5 },
   auge: { x: 192, y: 74, pos3d: [-0.032, 0.835, 0.088], plateId: 'eye', cutawayDepth: 5 },
   ohr: { x: 242, y: 78, pos3d: [0.095, 0.838, 0.0], plateId: 'ear', cutawayDepth: 5 },
-  nase: { x: 210, y: 89, pos3d: [0, 0.825, 0.096], plateId: 'lungs', cutawayDepth: 4 },
+  nase: { x: 210, y: 89, pos3d: [0, 0.825, 0.096], plateId: 'nose', cutawayDepth: 4 },
   zunge: { x: 210, y: 112, pos3d: [0, 0.785, 0.072], plateId: 'digestion', cutawayDepth: 4 },
 
   // Cardio & Respiratory
@@ -37,8 +38,8 @@ const ORGAN_ATLAS_MAP: Record<string, AtlasPlacement> = {
   arterien: { x: 201, y: 356, pos3d: [0.012, 0.34, 0.012], plateId: 'heart', cutawayDepth: 5 },
   venen: { x: 173, y: 632, pos3d: [-0.095, -0.34, 0.032], plateId: 'heart', cutawayDepth: 5 },
   kapillaren: { x: 354, y: 454, pos3d: [0.335, 0.04, 0.036], plateId: 'heart', cutawayDepth: 4 },
-  rachen: { x: 210, y: 132, pos3d: [0, 0.725, 0.025], plateId: 'lungs', cutawayDepth: 5 },
-  kehlkopf: { x: 210, y: 158, pos3d: [0, 0.675, 0.044], plateId: 'lungs', cutawayDepth: 4 },
+  rachen: { x: 210, y: 132, pos3d: [0, 0.725, 0.025], plateId: 'pharynxLarynx', cutawayDepth: 5 },
+  kehlkopf: { x: 210, y: 158, pos3d: [0, 0.675, 0.044], plateId: 'pharynxLarynx', cutawayDepth: 4 },
   luftroehre: { x: 210, y: 198, pos3d: [0, 0.585, 0.034], plateId: 'lungs', cutawayDepth: 5 },
   lunge: { x: 175, y: 256, pos3d: [-0.072, 0.48, 0.056], plateId: 'lungs', cutawayDepth: 5 },
   zwerchfell: { x: 210, y: 318, pos3d: [0, 0.358, 0.045], plateId: 'lungs', cutawayDepth: 5 },
@@ -54,7 +55,7 @@ const ORGAN_ATLAS_MAP: Record<string, AtlasPlacement> = {
   dickdarm: { x: 174, y: 446, pos3d: [-0.088, 0.19, 0.048], plateId: 'digestion', cutawayDepth: 5 },
   nieren: { x: 239, y: 398, pos3d: [0.064, 0.258, -0.036], plateId: 'kidney', cutawayDepth: 5 },
   harnleiter: { x: 189, y: 468, pos3d: [-0.042, 0.155, 0.012], plateId: 'kidney', cutawayDepth: 5 },
-  harnblase: { x: 210, y: 506, pos3d: [0, 0.068, 0.056], plateId: 'kidney', cutawayDepth: 5 },
+  harnblase: { x: 210, y: 506, pos3d: [0, 0.068, 0.056], plateId: 'bladder', cutawayDepth: 5 },
 
   // Musculoskeletal
   schaedel: { x: 210, y: 34, pos3d: [0, 0.925, 0.0], plateId: 'musculoskeletal', cutawayDepth: 4 },
@@ -67,9 +68,9 @@ const ORGAN_ATLAS_MAP: Record<string, AtlasPlacement> = {
   skelettmuskulatur: { x: 102, y: 312, pos3d: [-0.235, 0.455, 0.036], plateId: 'musculoskeletal', cutawayDepth: 3 },
 
   // Endocrine, Immune, Skin, Reproductive
-  'hypothalamus-hypophyse': { x: 210, y: 78, pos3d: [0, 0.805, 0.02], plateId: 'endocrineImmune', cutawayDepth: 5 },
-  schilddruese: { x: 210, y: 178, pos3d: [0, 0.635, 0.052], plateId: 'endocrineImmune', cutawayDepth: 4 },
-  nebennieren: { x: 181, y: 380, pos3d: [-0.064, 0.28, -0.026], plateId: 'endocrineImmune', cutawayDepth: 5 },
+  'hypothalamus-hypophyse': { x: 210, y: 78, pos3d: [0, 0.805, 0.02], plateId: 'endocrine', cutawayDepth: 5 },
+  schilddruese: { x: 210, y: 178, pos3d: [0, 0.635, 0.052], plateId: 'endocrine', cutawayDepth: 4 },
+  nebennieren: { x: 181, y: 380, pos3d: [-0.064, 0.28, -0.026], plateId: 'endocrine', cutawayDepth: 5 },
   knochenmark: { x: 182, y: 598, pos3d: [-0.088, -0.22, 0.032], plateId: 'musculoskeletal', cutawayDepth: 4 },
   thymus: { x: 210, y: 216, pos3d: [0, 0.545, 0.068], plateId: 'endocrineImmune', cutawayDepth: 4 },
   milz: { x: 246, y: 356, pos3d: [0.096, 0.328, -0.014], plateId: 'endocrineImmune', cutawayDepth: 5 },
@@ -91,23 +92,28 @@ const RAW_ORGANS: OrganData[] = [
 export const ALL_ORGANS: OrganData[] = RAW_ORGANS.map((organ) => {
   const placement = ORGAN_ATLAS_MAP[organ.id];
   const enrich = ALL_ENRICHMENTS[organ.id];
-  const enrichedLevels = enrich
-    ? (Object.fromEntries(
-        LEVELS.map((lvl) => {
-          const base = organ.levels[lvl];
-          const extra = enrich.extraProcesses?.[lvl] ?? [];
-          return [
-            lvl,
-            {
-              ...base,
-              structureDetail: base.structureDetail ?? enrich.structureDetail[lvl],
-              clinicalContext: base.clinicalContext ?? enrich.clinicalContext[lvl],
-              keyProcesses: [...base.keyProcesses, ...extra]
-            }
-          ];
-        })
-      ) as OrganData['levels'])
-    : organ.levels;
+  const comp = ALL_COMPENDIUM[organ.id];
+  const enrichedLevels = Object.fromEntries(
+    LEVELS.map((lvl) => {
+      const base = organ.levels[lvl];
+      const extra = enrich?.extraProcesses?.[lvl] ?? [];
+      const c = comp?.[lvl];
+      return [
+        lvl,
+        {
+          ...base,
+          summary: c?.summary ?? base.summary,
+          howItWorks: c?.howItWorks ?? base.howItWorks,
+          structureDetail: c?.structureDetail ?? base.structureDetail ?? enrich?.structureDetail[lvl],
+          clinicalContext: c?.clinicalContext ?? base.clinicalContext ?? enrich?.clinicalContext[lvl],
+          highlightLabel: c?.highlightLabel ?? base.highlightLabel,
+          highlightText: c?.highlightText ?? base.highlightText,
+          keyProcesses: c?.keyProcesses ?? [...base.keyProcesses, ...extra],
+          vocabulary: c?.vocabulary ?? base.vocabulary
+        }
+      ];
+    })
+  ) as OrganData['levels'];
 
   if (!placement) return { ...organ, levels: enrichedLevels };
   return {

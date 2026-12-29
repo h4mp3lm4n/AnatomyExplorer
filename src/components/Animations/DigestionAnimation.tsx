@@ -321,7 +321,7 @@ export const DigestionAnimation: React.FC<Props> = ({ level, organId }) => {
 
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(true);
-  const { time: autoTime, setTime: setAutoTime } = useSimClock(auto && viewMode === 'overview', 1, 1 / 2.4);
+  const { time: autoTime } = useSimClock(auto && viewMode === 'overview', 1, 1 / 8); // generous 8s reading dwell per station
 
   useEffect(() => {
     const next = resolveOrganFlowKey(organId);
@@ -338,8 +338,6 @@ export const DigestionAnimation: React.FC<Props> = ({ level, organId }) => {
     const nextIdx = Math.floor(autoTime) % STATIONS.length;
     setIndex((prev) => (prev === nextIdx ? prev : nextIdx));
   }, [autoTime, auto, viewMode]);
-
-  void setAutoTime;
 
   const activeStation = STATIONS[index];
   const organFlow = ORGAN_FLOWS[selectedOrganKey] ?? ORGAN_FLOWS.magen;

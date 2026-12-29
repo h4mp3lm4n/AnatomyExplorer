@@ -41,18 +41,26 @@ export type AnimationId =
   | 'boneJoint'
   | 'liver'
   | 'reproCycle'
-  | 'hearing';
+  | 'hearing'
+  | 'bloodPressure'
+  | 'vocalCords'
+  | 'smellTaste'
+  | 'gasTransport';
 
 export type PlateId =
   | 'brain'
   | 'eye'
   | 'ear'
+  | 'nose'
+  | 'pharynxLarynx'
   | 'heart'
   | 'lungs'
   | 'digestion'
   | 'kidney'
+  | 'bladder'
   | 'musculoskeletal'
   | 'skin'
+  | 'endocrine'
   | 'endocrineImmune';
 
 export type LayerKey =

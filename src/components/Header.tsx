@@ -195,7 +195,23 @@ export const Header: React.FC<HeaderProps> = ({
             title="Männliches Anatomiemodell"
             aria-label="Männliches Anatomiemodell"
           >
-            ♂<span className="sex-btn-label"> Mann</span>
+            <svg
+              className="sex-glyph"
+              width="13"
+              height="13"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="6.5" cy="9.5" r="4" />
+              <path d="M9.4 6.6 13.5 2.5" />
+              <path d="M10 2.5h3.5V6" />
+            </svg>
+            <span className="sex-btn-label">Mann</span>
           </button>
           <button
             type="button"
@@ -204,7 +220,23 @@ export const Header: React.FC<HeaderProps> = ({
             title="Weibliches Anatomiemodell"
             aria-label="Weibliches Anatomiemodell"
           >
-            ♀<span className="sex-btn-label"> Frau</span>
+            <svg
+              className="sex-glyph"
+              width="13"
+              height="13"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="5.8" r="3.8" />
+              <path d="M8 9.6V14" />
+              <path d="M5.6 12h4.8" />
+            </svg>
+            <span className="sex-btn-label">Frau</span>
           </button>
         </div>
 

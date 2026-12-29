@@ -46,6 +46,14 @@ function indexGLB(root: THREE.Object3D): GLBIndex {
     const box = boxes.get(key) ?? new THREE.Box3();
     box.expandByObject(node);
     boxes.set(key, box);
+
+    // Also alias `skin_1` (or children of `skin` group) under canonical `'skin'` key
+    if (key !== 'skin' && (key.startsWith('skin_') || node.parent?.name === 'skin')) {
+      if (!meshes.has('skin')) meshes.set('skin', node);
+      const sBox = boxes.get('skin') ?? new THREE.Box3();
+      sBox.expandByObject(node);
+      boxes.set('skin', sBox);
+    }
   });
   return { meshes, boxes };
 }
@@ -945,6 +953,7 @@ const ALL_FACIAL_MUSCLES = new Set<string>([...STRICT_HEAD_FACE_MUSCLES, 'platys
 
 async function mountRealFacialMuscles(
   glb: GLBIndex,
+  landmarks: FacialSkinLandmarks,
   clippingPlanes: THREE.Plane[],
   parent: THREE.Group,
   entries: AugmentedMeshEntry[]
@@ -975,8 +984,8 @@ async function mountRealFacialMuscles(
   const skullCx = (skullBox.min.x + skullBox.max.x) * 0.5;
   const chinY = mandBox ? mandBox.min.y : skullBox.min.y - (skullBox.max.y - skullBox.min.y) * 0.24;
   const dstHeadBox = new THREE.Box3(
-    new THREE.Vector3(skullCx - skullW * 0.54, chinY, skullBox.min.z - 0.004),
-    new THREE.Vector3(skullCx + skullW * 0.54, skullBox.max.y + 0.006, skullBox.max.z + 0.006)
+    new THREE.Vector3(skullCx - skullW * 0.56, chinY, skullBox.min.z - 0.004),
+    new THREE.Vector3(skullCx + skullW * 0.56, skullBox.max.y + 0.006, skullBox.max.z + 0.006)
   );
 
   const wrapper = new THREE.Group();
@@ -984,6 +993,19 @@ async function mountRealFacialMuscles(
   wrapper.add(scene);
   applyAffineBoxFit(wrapper, srcHeadBox, dstHeadBox, false);
   parent.add(wrapper);
+
+  // Align orbicularis-oculi palpebral opening vertically to the EXACT skin/eyeball orbital center!
+  // On Female, the eyes sit proportionally higher (50.8% of chin-to-crown) than in BodyParts3D (45.4%),
+  // so linear chin-to-crown box-fitting previously placed Female's orbicularis-oculi ~11 mm too low.
+  const orbOculiEntry = namedKept.find((x) => x.name === 'orbicularis-oculi');
+  let orbHoleY = landmarks.eyeLPos.y;
+  let deltaEyeY = 0;
+  if (orbOculiEntry) {
+    const orbBox = computeMeshesBox(wrapper, [orbOculiEntry.mesh]);
+    // Inner palpebral opening sits ~2.1 mm below orbicularis-oculi's outer bounding-box Y center
+    orbHoleY = (orbBox.min.y + orbBox.max.y) * 0.5 - 0.0021;
+    deltaEyeY = Math.max(-0.018, Math.min(0.018, landmarks.eyeLPos.y - orbHoleY));
+  }
 
   const skullCtr = skullBox.getCenter(new THREE.Vector3());
   const headOrigin = new THREE.Vector3(skullCx, (chinY + skullBox.max.y) * 0.50, skullCtr.z + 0.006);
@@ -1013,26 +1035,45 @@ async function mountRealFacialMuscles(
       v.fromBufferAttribute(pos, i).applyMatrix4(mw);
       if (name === 'platysma' && v.y < chinY - 0.006) continue;
 
-      const rBone = sampleSphericalMap(boneMap, v);
-      if (rBone <= 0.01) continue;
+      let vertChanged = false;
 
-      dir.subVectors(v, headOrigin);
-      const rVert = dir.length();
-      if (rVert < 1e-5) continue;
-
-      const clearance = name === 'epicranial-aponeurosis' ? 0.0044 : 0.0040;
-      const minTarget = rBone + clearance;
-      if (rVert < minTarget) {
-        let targetR = minTarget;
-        const rSkin = sampleSphericalMap(skinMap, v);
-        if (rSkin > rBone + 0.0020) {
-          targetR = Math.min(targetR, Math.max(rBone + 0.0024, rSkin - 0.0012));
+      // 1. Smooth anchored orbital-level vertical alignment warp (rigid across eyelid ring, pinned at chin & crown)
+      if (Math.abs(deltaEyeY) > 0.0004 && v.y > chinY && v.y < skullBox.max.y) {
+        const wBot = smoothstep(chinY, orbHoleY - 0.016, v.y);
+        const wTop = 1 - smoothstep(orbHoleY + 0.018, skullBox.max.y, v.y);
+        const dy = deltaEyeY * wBot * wTop;
+        if (Math.abs(dy) > 1e-5) {
+          v.y += dy;
+          vertChanged = true;
         }
-        dir.multiplyScalar(targetR / rVert);
-        v.copy(headOrigin).add(dir).applyMatrix4(invMw);
+      }
+
+      // 2. Spherical radial bone-clearance & skin-interior projection
+      const rBone = sampleSphericalMap(boneMap, v);
+      if (rBone > 0.01) {
+        dir.subVectors(v, headOrigin);
+        const rVert = dir.length();
+        if (rVert >= 1e-5) {
+          const clearance = name === 'epicranial-aponeurosis' ? 0.0044 : 0.0040;
+          const minTarget = rBone + clearance;
+          if (rVert < minTarget) {
+            let targetR = minTarget;
+            const rSkin = sampleSphericalMap(skinMap, v);
+            if (rSkin > rBone + 0.0020) {
+              targetR = Math.min(targetR, Math.max(rBone + 0.0024, rSkin - 0.0012));
+            }
+            dir.multiplyScalar(targetR / rVert);
+            v.copy(headOrigin).add(dir);
+            vertChanged = true;
+            pushedVerts++;
+          }
+        }
+      }
+
+      if (vertChanged) {
+        v.applyMatrix4(invMw);
         pos.setXYZ(i, v.x, v.y, v.z);
         modified = true;
-        pushedVerts++;
       }
     }
 
@@ -1720,7 +1761,7 @@ export async function buildAnatomicalAugmentsFromGLB(
   metrics.eyeballs = mountSymmetricEyeballs(landmarks, clippingPlanes, group, entries);
 
   const tasks: Promise<{ meshCount: number; bounds: string }>[] = [
-    mountRealFacialMuscles(glb, clippingPlanes, group, entries),
+    mountRealFacialMuscles(glb, landmarks, clippingPlanes, group, entries),
     mountSingleCleanJawAndTeeth(glb, clippingPlanes, group, entries),
     mountRealInnerEars(glb.boxes, landmarks, clippingPlanes, group, entries),
     mountRealSolidLungs(glb.boxes, clippingPlanes, group, entries),

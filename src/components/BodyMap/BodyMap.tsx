@@ -170,25 +170,25 @@ const SKELETON_HOTSPOTS: Record<string, [number, number]> = {
   knochenmark: [55.8, 62.0]
 };
 
-/** Exact verified pins for Thieme/Sobotta `public/plates/body-skin-male.jpg` */
+/** Exact verified pins for harmonized 3D-rendered `public/plates/body-skin-male.jpg` */
 const SKIN_MALE_HOTSPOTS: Record<string, [number, number]> = {
-  haut: [58.0, 37.0],
-  auge: [47.8, 13.5],
-  ohr: [55.6, 14.3],
-  nase: [50.0, 14.8],
-  mundhoehle: [50.0, 16.9],
-  'arme-haende': [27.5, 48.0],
-  'beine-fuesse': [43.5, 66.0]
+  haut: [58.0, 36.0],
+  auge: [47.7, 9.7],
+  ohr: [55.0, 10.1],
+  nase: [50.0, 11.4],
+  mundhoehle: [50.0, 13.0],
+  'arme-haende': [29.5, 50.5],
+  'beine-fuesse': [43.5, 67.0]
 };
 
-/** Exact verified pins for Thieme/Sobotta `public/plates/body-skin-female.jpg` */
+/** Exact verified pins for harmonized 3D-rendered `public/plates/body-skin-female.jpg` */
 const SKIN_FEMALE_HOTSPOTS: Record<string, [number, number]> = {
-  haut: [58.0, 37.5],
-  auge: [47.5, 11.8],
-  ohr: [55.2, 13.0],
-  nase: [50.0, 13.4],
-  mundhoehle: [50.0, 15.8],
-  'arme-haende': [27.5, 49.0],
+  haut: [58.0, 37.0],
+  auge: [47.7, 9.3],
+  ohr: [55.6, 10.5],
+  nase: [50.0, 11.0],
+  mundhoehle: [50.0, 13.1],
+  'arme-haende': [33.5, 49.5],
   'beine-fuesse': [43.2, 67.0]
 };
 
@@ -542,7 +542,7 @@ export const BodyMap: React.FC<BodyMapProps> = ({
               }
             }}
             onError={() => {
-              // No legacy fallback needed — all 9 Thieme/Sobotta plates live in public/plates/
+              // All anatomical plates live in public/plates/
             }}
             style={{ width: '100%', height: '100%', display: 'block', pointerEvents: 'none' }}
           />

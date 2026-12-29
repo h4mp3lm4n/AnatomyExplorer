@@ -58,7 +58,7 @@ function matchesRule(name: string, matcher: string[] | RegExp): boolean {
   if (Array.isArray(matcher)) {
     return matcher.includes(name);
   }
-  return matcher.test(name);
+  return matcher.test(name) || matcher.test(name.replace(/_/g, ' '));
 }
 
 /** Extracts hex color from an existing GLTF MeshStandardMaterial if present */
@@ -334,14 +334,15 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
     renderer.domElement.style.cursor = 'grab';
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, initW / initH, 0.04, 40);
+    const camera = new THREE.PerspectiveCamera(36, initW / initH, 0.012, 40);
     camera.position.set(1.0, 0.35, 2.35);
     cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 0.7;
+    controls.zoomSpeed = 1.05;
+    controls.minDistance = 0.16;
     controls.maxDistance = 7.5;
     controlsRef.current = controls;
 
@@ -536,6 +537,8 @@ export const Exploded3DViewer: React.FC<Exploded3DViewerProps> = ({
         if (cancelled) return;
 
         if (extracted.length === 0 || totalBox.isEmpty()) {
+          setParts([]);
+          setSelectedPartId('');
           setLoadError('3D-Strukturdaten konnten nicht extrahiert werden.');
           setLoading(false);
           return;

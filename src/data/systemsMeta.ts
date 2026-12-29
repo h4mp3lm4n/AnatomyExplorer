@@ -169,7 +169,7 @@ export const BODY_SYSTEMS: BodySystemMeta[] = [
     colorLight: '#9333ea',
     icon: 'Sparkles',
     defaultAnimationId: 'hormone',
-    defaultPlateId: 'endocrineImmune',
+    defaultPlateId: 'endocrine',
     layerKey: 'lymphEndocrine',
     shortDescription: {
       grundschule: 'Verschickt chemische Botenbriefe durch das Blut, die Wachstum und Stimmung steuern.',
@@ -407,6 +407,50 @@ export const ANIMATION_LIST: AnimationMeta[] = [
       grundschule: 'Wie dein Körper Bakterien und Viren unterschiedlich besiegt',
       matura: 'Extrazelluläre (bakterielle) vs. intrazelluläre (virale) Abwehrwege',
       uni: 'Komplement/Opsonisierung/Ig vs. Interferon/NK/MHC-I/CD8⁺-T-Zellen'
+    }
+  },
+  {
+    id: 'bloodPressure',
+    title: 'Blutdruck: Systole, Diastole & Widerstand',
+    systemId: 'herz-kreislauf',
+    relatedOrganIds: ['arterien', 'herz', 'kapillaren'],
+    subtitle: {
+      grundschule: 'Was die obere und untere Zahl beim Blutdruckmessen wirklich bedeuten',
+      matura: 'Systolischer/diastolischer Druck, Herzleistung & Gefäßwiderstand',
+      uni: 'Hämodynamik (RR = HZV × TPR), arterielle Steifigkeit & Pulswelle'
+    }
+  },
+  {
+    id: 'vocalCords',
+    title: 'Kehlkopf & Stimmbänder in Aktion',
+    systemId: 'atmung',
+    relatedOrganIds: ['kehlkopf', 'rachen'],
+    subtitle: {
+      grundschule: 'Wie deine Stimmlippen beim Atmen, Sprechen, Flüstern und Schlucken arbeiten',
+      matura: 'Stimmritze (Glottis), Tonhöhe (Spannung) & Schutzverschluss',
+      uni: 'Phonation, Bernoulli-Effekt, Stellknorpel-Mechanik & N. laryngeus recurrens'
+    }
+  },
+  {
+    id: 'smellTaste',
+    title: 'Riechen & Schmecken (Rezeptoren)',
+    systemId: 'sinnesorgane',
+    relatedOrganIds: ['nase', 'zunge'],
+    subtitle: {
+      grundschule: 'Wie Duft- und Geschmacksteilchen wie Schlüssel in Schlösser passen',
+      matura: 'Riechschleimhaut → Riechkolben & die 5 Grundgeschmäcker der Zunge',
+      uni: 'Olfaktorische cAMP-Kaskade (G_olf) & gustatorische GPCR-/Ionenkanal-Transduktion'
+    }
+  },
+  {
+    id: 'gasTransport',
+    title: 'Hämoglobin, O₂-Kurve & Bohr-Effekt',
+    systemId: 'atmung',
+    relatedOrganIds: ['lunge', 'arterien', 'venen'],
+    subtitle: {
+      grundschule: 'Wie rote Blutkörperchen Sauerstoff in der Lunge aufladen und im Muskel abladen',
+      matura: 'Sigmoidale O₂-Bindungskurve & pH-/CO₂-gesteuerte Freisetzung im Gewebe',
+      uni: 'Kooperative Hämoglobin-Allosterie (R/T-Zustand), Bohr-Effekt & P₅₀-Verschiebung'
     }
   }
 ];

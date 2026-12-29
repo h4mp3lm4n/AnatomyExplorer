@@ -61,7 +61,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
           'Die Herzkranzgefäße (Koronararterien) versorgen den Herzmuskel selbst mit Sauerstoff.'
         ],
         highlightLabel: 'Vertiefender Zusammenhang',
-        highlightText: 'Achtung Klassiker: Arterien führen IMMER vom Herzen weg (unabhängig vom O₂-Gehalt!). Die Lungenarterie trägt also O₂-armes Blut.',
+        highlightText: 'Wichtige Grundregel: Arterien führen IMMER vom Herzen weg – unabhängig davon, wie viel Sauerstoff im Blut ist! Deshalb trägt die Lungenarterie sauerstoffarmes Blut.',
         vocabulary: [
           { term: 'Systole / Diastole', explanation: 'Austreibungsphase (Kontraktion) und Füllungsphase (Erschlaffung) des Herzens.' },
           { term: 'Sinusknoten', explanation: 'Natürlicher Schrittmacher im rechten Vorhof (~60–80 Erregungen/min).' }
@@ -112,7 +112,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
     systemId: 'herz-kreislauf',
     region: 'bauch-becken',
     hotspot: { x: 173, y: 295 },
-    animationId: 'vessels',
+    animationId: 'bloodPressure',
     metrics: [
       { label: 'Größte Arterie', value: 'Aorta (~2,5 cm)' },
       { label: 'Blutdruck', value: '~120/80 mmHg' },
@@ -524,7 +524,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
     systemId: 'atmung',
     region: 'kopf-hals',
     hotspot: { x: 180, y: 129 },
-    animationId: 'lungs',
+    animationId: 'vocalCords',
     metrics: [
       { label: 'Lage', value: 'Hals (C4–C6)' },
       { label: 'Stimmbänder', value: '2 Stimmlippen' },
@@ -904,7 +904,7 @@ export const CARDIO_AND_RESPIRATORY_ORGANS: OrganData[] = [
         howItWorks:
           'Die 3 Hauptdurchtritte: Foramen venae cavae (Th8, Centrum tendineum; inkl. R. phrenicoabdominalis), Hiatus oesophageus (Th10, Crus dextrum; inkl. Trunci vagales) und Hiatus aorticus (Th12; inkl. Ductus thoracicus). Neben der Atmung stabilisiert es den Rumpf (Bauchpresse).',
         keyProcesses: [
-          { title: 'Merkhilfen für Öffnungen', description: '„Vena cava at 8 (Th8), Esophagus at 10 (Th10), Aortic hiatus at 12 (Th12).“' },
+          { title: 'Höhenlage der drei Öffnungen', description: 'Vena cava auf Höhe Th8, Speiseröhre (Hiatus oesophageus) auf Höhe Th10 und Aorta (Hiatus aorticus) auf Höhe Th12.' },
           { title: 'Zwerchfellhernie', description: 'Erweiterung des Hiatus oesophageus führt zu axialer Gleit- oder paraösophagealer Hernie mit Reflux.' },
           { title: 'Atemhilfsmuskulatur', description: 'Bei Dyspnoe unterstützen Mm. sternocleidomastoideus, scaleni und pectoralis minor (bei fixierten Armen).' }
         ],

@@ -61,7 +61,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Die benachbarte Zirbeldrüse (Epiphyse) produziert bei Dunkelheit das Schlafhormon Melatonin.'
         ],
         highlightLabel: 'Vertiefender Zusammenhang',
-        highlightText: 'Achtung Klassiker: ADH und Oxytocin werden im Hypothalamus produziert und in der Neurohypophyse lediglich gespeichert und freigesetzt!',
+        highlightText: 'Besonders wichtig für das Verständnis: ADH und Oxytocin werden im Hypothalamus gebildet und in der Neurohypophyse lediglich gespeichert und bei Bedarf freigesetzt.',
         vocabulary: [
           { term: 'Negative Rückkopplung', explanation: 'Selbststabilisierender Regelkreis, bei dem das Endprodukt seine eigene Nachproduktion hemmt.' },
           { term: 'STH (Somatotropin)', explanation: 'Wachstumshormon der Adenohypophyse.' }
@@ -266,7 +266,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Die Cortisolausschüttung zeigt einen klaren Tagesrhythmus: höchster Wert am frühen Morgen.'
         ],
         highlightLabel: 'Vertiefender Zusammenhang',
-        highlightText: 'Eselsbrücke für die 3 Rindenschichten von außen nach innen: „Salt (Aldosteron), Sugar (Cortisol), Sex (Androgene) – the deeper you go, the sweeter it gets!“',
+        highlightText: 'Die drei Rindenzonen von außen nach innen: Zona glomerulosa (Mineralokortikoide/Aldosteron für den Salzhaushalt), Zona fasciculata (Glukokortikoide/Cortisol für den Zucker- und Stresshaushalt) und Zona reticularis (Androgene).',
         vocabulary: [
           { term: 'Katecholamine', explanation: 'Adrenalin und Noradrenalin – wirken über den Sympathikus blitzschnell.' },
           { term: 'Cortisol', explanation: 'Wichtigstes Stresshormon (Glukokortikoid) aus der Nebennierenrinde.' }
@@ -433,7 +433,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
         summary:
           'Hinter deinem Brustbein liegt ein besonderes Reifungsorgan für deine Körperpolizei: der Thymus! Hier gehen junge Abwehrzellen (T-Zellen) hin und reifen gezielt heran.',
         howItWorks:
-          'Die wichtigste Schulregel lautet: „Kämpfe nur gegen fiese Viren und Bakterien – und greife niemals deinen eigenen Körper an!“ Wenn du erwachsen wirst, hat der Thymus die meisten Schüler ausgebildet und wird ganz klein.',
+          'Die wichtigste Grundregel lautet: „Kämpfe nur gegen fiese Viren und Bakterien – und greife niemals deinen eigenen Körper an!“ Wenn du erwachsen wirst, hat der Thymus die meisten T-Zellen ausgebildet und wird ganz klein.',
         keyProcesses: [
           { title: 'Freund erkennen', description: 'Die Zellen lernen, wie deine eigenen gesunden Zellen aussehen.' },
           { title: 'Feinde abwehren', description: 'Sie üben, fremde Eindringlinge sicher zu erkennen.' },
@@ -1089,7 +1089,7 @@ export const ENDOCRINE_IMMUNE_SKIN_REPRO_ORGANS: OrganData[] = [
           'Neutralisierende Antikörper blockieren die Bindungsstelle freier Viren, noch bevor diese eine Wirtszelle betreten können.'
         ],
         highlightLabel: 'Vertiefender Zusammenhang',
-        highlightText: 'Merksatz MHC-Wege: Extrazelluläre Antigene (z. B. Bakterien) → MHC-II → CD4⁺-T-Helferzelle → B-Zell-Hilfe. Intrazelluläre Antigene (z. B. Viren) → MHC-I → CD8⁺-T-Killerzelle!',
+        highlightText: 'Wichtige Trennung der MHC-Wege: Extrazelluläre Antigene (z. B. Bakterien) werden auf MHC-II an CD4⁺-T-Helferzellen gezeigt; intrazelluläre Antigene (z. B. Viren) auf MHC-I an CD8⁺-T-Killerzellen.',
         vocabulary: [
           { term: 'Opsonisierung', explanation: 'Markierung von Bakterien mit C3b oder Antikörpern zur leichteren Phagozytose.' },
           { term: 'Interferone (IFN-α/β)', explanation: 'Botenstoffe virusbefallener Zellen, die Nachbarzellen warnen und die Virusreplikation hemmen.' }

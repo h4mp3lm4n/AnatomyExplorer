@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Bug, ShieldAlert, Sparkles } from 'lucide-react';
+import { Bug, Sparkles } from 'lucide-react';
 import type { KnowledgeLevel } from '../../types/anatomy';
-import { SimContextBox } from './SimHelpers';
+import { SimContextBox, SimStepBar, useSteppedAutoPlay } from './SimHelpers';
 
 interface Props {
   level: KnowledgeLevel;
@@ -96,7 +96,8 @@ const VIRAL_STEPS: DefenseStep[] = [
 
 export const ImmuneAnimation: React.FC<Props> = ({ level }) => {
   const [mode, setMode] = useState<PathogenMode>('bacterial');
-  const [step, setStep] = useState(0);
+  const player = useSteppedAutoPlay(4, 0, true, 8, 1);
+  const step = player.step;
 
   const steps = mode === 'bacterial' ? BACTERIAL_STEPS : VIRAL_STEPS;
   const active = steps[step];
@@ -104,7 +105,8 @@ export const ImmuneAnimation: React.FC<Props> = ({ level }) => {
 
   const handleMode = (next: PathogenMode) => {
     setMode(next);
-    setStep(0);
+    player.selectStep(0);
+    player.setAuto(true);
   };
 
   return (
@@ -118,9 +120,6 @@ export const ImmuneAnimation: React.FC<Props> = ({ level }) => {
             Phase {step + 1} / 4 · <strong>{active.title}</strong> ({active.badge})
           </span>
         </div>
-        <button className="sim-btn primary" type="button" onClick={() => setStep((s) => (s + 1) % 4)}>
-          <ShieldAlert size={14} /> {step === 3 ? 'Neu starten' : 'Weiter'}
-        </button>
       </div>
 
       {/* Mode toggle */}
@@ -303,19 +302,17 @@ export const ImmuneAnimation: React.FC<Props> = ({ level }) => {
         )}
       </div>
 
-      <div className="sim-controls" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-        {steps.map((st, idx) => (
-          <button
-            key={st.title}
-            type="button"
-            className={`sim-btn ${idx === step ? 'primary' : ''}`}
-            style={{ padding: '4px 8px', fontSize: '0.71rem' }}
-            onClick={() => setStep(idx)}
-          >
-            {idx + 1}. {st.title.split(' ')[0]}
-          </button>
-        ))}
-      </div>
+      <SimStepBar
+        labels={steps.map((st, idx) => `${idx + 1}. ${st.title.split(' ')[0]}`)}
+        activeIndex={step}
+        progress={player.progress}
+        auto={player.auto}
+        onSelect={player.selectStep}
+        onPrev={player.prevStep}
+        onNext={player.nextStep}
+        onToggleAuto={player.toggleAuto}
+        dwellHint="Wechselt ruhig alle 8 s (Klick auf Phase pausiert)"
+      />
 
       <div className="sim-note" style={{ borderLeft: `3px solid ${accent}` }}>
         <strong>{active.title}:</strong> {active.desc[level]}

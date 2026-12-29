@@ -128,33 +128,77 @@ const LYMPHATIC_SYSTEM_SPEC: MedicalAssemblySpec = {
   ]
 };
 
+const PNS_INCLUDE_RE =
+  /^(?!.*(nucleus|nuclei|choroid)).*(nerve|plexus|spinal[\s_]cord|cauda[\s_]equina|filum|sympathetic|ganglion|ramus|branch|root)/i;
+
+const PNS_GROUP_RULES: MedicalPartRule[] = [
+  {
+    id: 'pns-cranial',
+    match: /(?:^|[\s_-])(olfactory|optic|oculomotor|trochlear|trigeminal|ophthalmic|maxillary|mandibular|buccal|mental|mylohyoid|alveolar|lingual|abducens|facial|vestibulocochlear|cochlear|vestibular|glossopharyngeal|vagus|accessory|hypoglossal)/i,
+    label: 'Hirnnerven (Nn. I–XII)',
+    latin: 'Nervi craniales (I–XII)',
+    color: '#fef08a'
+  },
+  {
+    id: 'pns-spine',
+    match: /(?:^|[\s_-])(spinal[\s_]cord|cauda[\s_]equina|filum|spinal[\s_]ganglion|anterior[\s_]root|posterior[\s_]root|sympathetic)/i,
+    label: 'Rückenmark, Wurzeln & Grenzstrang',
+    latin: 'Medulla spinalis, Radices & Truncus sympathicus',
+    color: '#facc15'
+  },
+  {
+    id: 'pns-brachial',
+    match: /(?:^|[\s_-])(brachial|pectoral|musculocutaneous|antebrachial|ulnar|axillary|subscapular|radial|median|suprascapular|thoracodorsal|interosseous|palmar|dorsal[\s_]digital|long[\s_]thoracic|dorsal[\s_]scapular|subclavian|deltoid)/i,
+    label: 'Armplexus & Armnerven',
+    latin: 'Plexus brachialis (N. medianus, ulnaris & radialis)',
+    color: '#fbbf24'
+  },
+  {
+    id: 'pns-trunk',
+    match: /(?:^|[\s_-])(intercostal|subcostal|iliohypogastric|ilio-?inguinal|genitofemoral|pudendal|splanchnic|phrenic|cervical|supraclavicular|auricular|occipital|transverse[\s_]cervical|ansa)/i,
+    label: 'Rumpf- & Zwischenrippennerven',
+    latin: 'Nn. intercostales, N. phrenicus & Rumpfwurzeln',
+    color: '#eab308'
+  },
+  {
+    id: 'pns-lumbosacral',
+    match: /(?:^|[\s_-])(femoral|obturator|gluteal|saphenous|lumbosacral|piriformis|quadratus[\s_]femoris|thigh)/i,
+    label: 'Beinplexus & Oberschenkelnerven',
+    latin: 'Plexus lumbosacralis (N. femoralis & obturatorius)',
+    color: '#f59e0b'
+  },
+  {
+    id: 'pns-sciatic',
+    match: /(?:^|[\s_-])(sciatic|tibial|fibular|peroneal|sural|plantar|calcaneal|foot|toe|metatarsal|dorsal[\s_]cutaneous)/i,
+    label: 'Ischias-, Unterschenkel- & Fußnerven',
+    latin: 'N. ischiadicus, N. tibialis & N. fibularis',
+    color: '#d97706'
+  }
+];
+
 const NERVOUS_SYSTEM_SPEC: MedicalAssemblySpec = {
   source: 'medical-glb',
   filename: 'z-nervous.glb',
   title: 'Nervensystem — 3D-Gesamtsystem',
   subtitle: {
-    grundschule: 'Das komplette elektrische Leitungsnetz aus Hirnstamm, Rückenmark und allen Körpernerven!',
-    matura: 'Zentrales & peripheres Nervensystem: Hirnnerven, Rückenmark, Arm-, Rumpf- & Beinnerven',
-    uni: 'Systema nervosum (Z-Anatomy): ZNS-Kerne, Plexus brachialis/lumbosacralis & periphere Nerven'
+    grundschule: 'Das komplette elektrische Leitungsnetz aus Hirnnerven, Rückenmark und allen Körpernerven!',
+    matura: 'Hirnnerven, Rückenmark, Armplexus, Rumpfnerven, Beinplexus und Ischiasnerv im Zusammenhang',
+    uni: 'Systema nervosum (Z-Anatomy): 256 segmentierte ZNS-/PNS-Bahnen bis in Hände und Füße'
   },
   attribution: ATTR_ZANAT,
   cameraDir: [0.35, 0.14, 1.0],
-  groupRules: [
-    { id: 'ns-brainstem', match: /ventricle|medulla|pons|midbrain|olive|pyramid|nucleus|cerebell|peduncle|thalam|collicul|trigeminal|facial|vagus|glossopharyng|hypogloss|oculomotor|optic|olfactory|trochlear|abducen|vestibulocochlear|accessory|cranial/i, label: 'Hirnstamm & Hirnnerven', latin: 'Truncus encephali & Nn. craniales', color: '#fde047' },
-    { id: 'ns-spine', match: /spinal cord|cauda|filum|cervical|thoracic|lumbar|sacral|coccygeal|dorsal root|ventral root|ganglion|sympathetic|phrenic/i, label: 'Rückenmark & Spinalwurzeln', latin: 'Medulla spinalis & Radices', color: '#facc15' },
-    { id: 'ns-arm', match: /brachial|median|ulnar|radial|musculocutaneous|axillary|suprascapular|thoracodorsal|digital.*hand|palmar|antebrachial/i, label: 'Armplexus & Armnerven', latin: 'Plexus brachialis (N. medianus/ulnaris/radialis)', color: '#fbbf24' },
-    { id: 'ns-trunk', match: /intercostal|subcostal|iliohypogastric|ilioinguinal|genitofemoral|splanchnic|celiac|mesenteric|hypogastric|pudendal/i, label: 'Rumpf- & Zwischenrippennerven', latin: 'Nn. intercostales & Plexus autonomici', color: '#eab308' },
-    { id: 'ns-leg', match: /sciatic|tibial|fibular|peroneal|femoral|obturator|saphenous|sural|plantar|gluteal|cutane.*thigh|cutane.*leg/i, label: 'Beinplexus & Ischiasnerv', latin: 'Plexus lumbosacralis (N. ischiadicus/femoralis)', color: '#f59e0b' }
-  ]
+  includeNodes: PNS_INCLUDE_RE,
+  groupRules: PNS_GROUP_RULES
 };
 
 const VESSELS_FULL_RULES: MedicalPartRule[] = [
-  { id: 'v-head', match: ['carotid-arteries', 'vertebral-arteries', 'jugular-veins'], label: 'Kopf- & Halsgefäße', latin: 'Aa. carotides, vertebrales & Vv. jugulares', color: '#dc2626', clearcoat: 0.45 },
-  { id: 'v-central', match: ['ascending-aorta', 'aortic-arch', 'thoracic-aorta', 'brachiocephalic-trunk', 'pulmonary-trunk', 'pulmonary-arteries', 'pulmonary-veins', 'superior-vena-cava', 'brachiocephalic-veins', 'azygos-system', 'internal-thoracic-arteries'], label: 'Herz- & Brustgefäße', latin: 'Aorta thoracica, V. cava sup. & Vasa pulmonalia', color: '#ef4444', clearcoat: 0.45 },
-  { id: 'v-arms', match: ['subclavian-arteries', 'axillary-arteries', 'brachial-arteries', 'radial-arteries', 'ulnar-arteries', 'palmar-arches', 'subclavian-veins', 'axillary-veins', 'cephalic-veins', 'basilic-veins'], label: 'Arm- & Handgefäße', latin: 'Aa. & Vv. membri superioris', color: '#e11d48', clearcoat: 0.42 },
-  { id: 'v-abdomen', match: ['abdominal-aorta', 'celiac-trunk', 'hepatic-artery', 'splenic-artery', 'superior-mesenteric-artery', 'inferior-mesenteric-artery', 'renal-arteries', 'inferior-vena-cava', 'renal-veins', 'portal-vein', 'splenic-mesenteric-veins'], label: 'Bauch- & Organgefäße', latin: 'Aorta abdominalis, V. cava inf. & V. portae', color: '#b91c1c', clearcoat: 0.42 },
-  { id: 'v-pelvis', match: ['common-iliac-arteries', 'internal-iliac-arteries', 'external-iliac-arteries', 'common-iliac-veins', 'internal-iliac-veins', 'external-iliac-veins'], label: 'Beckengefäße', latin: 'Aa. & Vv. iliacae', color: '#3b82f6', clearcoat: 0.4 },
-  { id: 'v-legs', match: ['femoral-arteries', 'deep-femoral-arteries', 'popliteal-arteries', 'anterior-tibial-arteries', 'posterior-tibial-arteries', 'fibular-arteries', 'foot-arteries', 'femoral-veins', 'popliteal-veins', 'great-saphenous-veins', 'small-saphenous-veins'], label: 'Bein- & Fußgefäße', latin: 'Aa. & Vv. membri inferioris', color: '#2563eb', clearcoat: 0.4 }
+  { id: 'v-art-head', match: ['carotid-arteries', 'vertebral-arteries'], label: 'Kopf- & Halsarterien (rot)', latin: 'Aa. carotides & vertebrales', color: '#dc2626', clearcoat: 0.45 },
+  { id: 'v-art-central', match: ['ascending-aorta', 'aortic-arch', 'thoracic-aorta', 'brachiocephalic-trunk', 'internal-thoracic-arteries', 'pulmonary-trunk', 'pulmonary-arteries'], label: 'Aorta & Brustarterien (rot)', latin: 'Aorta thoracica & Truncus pulmonalis', color: '#ef4444', clearcoat: 0.48 },
+  { id: 'v-art-arms', match: ['subclavian-arteries', 'axillary-arteries', 'brachial-arteries', 'radial-arteries', 'ulnar-arteries', 'palmar-arches'], label: 'Arm- & Handarterien (rot)', latin: 'Aa. subclaviae bis Arcus palmares', color: '#f43f5e', clearcoat: 0.44 },
+  { id: 'v-art-abdomen-legs', match: ['abdominal-aorta', 'celiac-trunk', 'hepatic-artery', 'splenic-artery', 'superior-mesenteric-artery', 'inferior-mesenteric-artery', 'renal-arteries', 'common-iliac-arteries', 'internal-iliac-arteries', 'external-iliac-arteries', 'femoral-arteries', 'deep-femoral-arteries', 'popliteal-arteries', 'anterior-tibial-arteries', 'posterior-tibial-arteries', 'fibular-arteries', 'foot-arteries'], label: 'Bauch-, Becken- & Beinarterien (rot)', latin: 'Aorta abdominalis, Aa. iliacae & femorales', color: '#b91c1c', clearcoat: 0.44 },
+  { id: 'v-vn-central-head', match: ['jugular-veins', 'superior-vena-cava', 'brachiocephalic-veins', 'azygos-system', 'pulmonary-veins', 'inferior-vena-cava'], label: 'Hohl-, Kopf- & Brustvenen (blau)', latin: 'Vv. cavae, jugulares & pulmonales', color: '#1d4ed8', clearcoat: 0.42 },
+  { id: 'v-vn-arms-portal', match: ['subclavian-veins', 'axillary-veins', 'cephalic-veins', 'basilic-veins', 'renal-veins', 'portal-vein', 'splenic-mesenteric-veins'], label: 'Arm-, Nieren- & Pfortadervenen (blau)', latin: 'Vv. membri sup., renales & V. portae', color: '#3b82f6', clearcoat: 0.4 },
+  { id: 'v-vn-pelvis-legs', match: ['common-iliac-veins', 'internal-iliac-veins', 'external-iliac-veins', 'femoral-veins', 'popliteal-veins', 'great-saphenous-veins', 'small-saphenous-veins'], label: 'Becken- & Beinvenen (blau)', latin: 'Vv. iliacae, femorales & saphenae', color: '#2563eb', clearcoat: 0.4 }
 ];
 
 const SKELETON_SYSTEM_SPEC: MedicalAssemblySpec = {
@@ -185,6 +229,7 @@ export function hasDistinctSystemScope(plateId: PlateId, organId?: string): bool
     organId === 'ohr' ||
     organId === 'haut' ||
     organId === 'lunge' ||
+    organId === 'periphere-nerven' ||
     organId === 'fortpflanzung-w' ||
     organId === 'fortpflanzung-m' ||
     organId === 'skelettmuskulatur' ||
@@ -262,9 +307,16 @@ export function getMedicalAssemblySpec(
       case 'digestion':
         return DIGESTION_SYSTEM_SPEC;
       case 'kidney':
+      case 'bladder':
         return URINARY_SYSTEM_SPEC;
+      case 'nose':
+        return getMedicalAssemblySpec('lungs', 'kehlkopf', 'organ');
+      case 'pharynxLarynx':
+        return getMedicalAssemblySpec('lungs', 'lunge', 'organ');
       case 'musculoskeletal':
         return SKELETON_SYSTEM_SPEC;
+      case 'endocrine':
+        return ENDOCRINE_SYSTEM_SPEC;
       case 'endocrineImmune':
         if (['lymphknoten', 'immunsystem-abwehr', 'milz', 'thymus'].includes(organId ?? '')) {
           return LYMPHATIC_SYSTEM_SPEC;
@@ -320,11 +372,10 @@ export function getMedicalAssemblySpec(
       };
 
     case 'rueckenmark':
-    case 'periphere-nerven':
       return {
         source: 'medical-glb',
         filename: 'spinal-cord.glb',
-        title: organId === 'rueckenmark' ? 'Rückenmark & Nervenwurzeln — 3D-Zerlegung' : 'Spinalnerven & Plexus — 3D-Zerlegung',
+        title: 'Rückenmark & Nervenwurzeln — 3D-Zerlegung',
         subtitle: {
           grundschule: 'Entdecke das Rückenmark und alle Nervenstränge für Hals, Arme, Brust und Beine!',
           matura: 'Medulla oblongata, Rückenmark, Hals-/Brust-/Lendennerven, Armplexus & Cauda equina',
@@ -341,6 +392,22 @@ export function getMedicalAssemblySpec(
           { id: 'lumbar-sacral', match: /^nerve-[ls]\d+|lumbar|sacral|sciatic/i, label: 'Lenden- & Sakralnerven', latin: 'Nervi lumbales & sacrales', color: '#f59e0b' },
           { id: 'cauda-equina', match: /cauda-equina/i, label: 'Pferdeschweif (Cauda equina)', latin: 'Cauda equina', color: '#fef08a' }
         ]
+      };
+
+    case 'periphere-nerven':
+      return {
+        source: 'medical-glb',
+        filename: 'z-nervous.glb',
+        title: 'Periphere Nerven & Nervengeflechte — 3D-Zerlegung',
+        subtitle: {
+          grundschule: 'Vollständiges 3D-Nervennetz: Hirnnerven, Rückenmark, Armplexus, Rumpf-, Bein- & Ischiasnerven!',
+          matura: 'Hirnnerven (I–XII), Rückenmark & Grenzstrang, Plexus brachialis, Zwischenrippen- & Beinnerven',
+          uni: 'Systema nervosum periphericum (Z-Anatomy): 256 segmentierte periphere & spinale Nervenbahnen'
+        },
+        attribution: ATTR_ZANAT,
+        cameraDir: [0.35, 0.14, 1.0],
+        includeNodes: PNS_INCLUDE_RE,
+        groupRules: PNS_GROUP_RULES
       };
 
     case 'herz':
@@ -361,21 +428,22 @@ export function getMedicalAssemblySpec(
       return {
         source: 'medical-glb',
         filename: 'vessels.glb',
-        title: 'Arteriensystem — 3D-Zerlegung',
+        title: 'Arteriensystem (Schlagadern) — 3D-Zerlegung',
         subtitle: {
           grundschule: 'Alle roten Schlagadern, die frisches sauerstoffreiches Blut vom Herzen in den Körper tragen!',
-          matura: 'Aorta, Kopf-, Arm-, Organ-, Becken- und Beinarterien (bilateral)',
-          uni: 'Systema arteriosum (BodyParts3D): Hochdruck-Windkessel- und Widerstandsgefäße'
+          matura: 'Aorta, Kopf-, Arm-, Organ-, Becken- und Beinarterien (bilateral, streng arteriell in Rot)',
+          uni: 'Systema arteriosum (BodyParts3D): Hochdruck-Windkessel- und Widerstandsgefäße (rein arteriell)'
         },
         attribution: ATTR_BP3D,
         cameraDir: [0.35, 0.14, 1.0],
-        includeNodes: /aorta|arter|trunk|palmar-arches/i,
+        includeNodes: /^(?!.*(vein|cava|azygos|saphenous)).*(aorta|arter|trunk|palmar-arches)/i,
         groupRules: [
           { id: 'art-head', match: ['carotid-arteries', 'vertebral-arteries'], label: 'Kopf- & Halsarterien', latin: 'Aa. carotides & vertebrales', color: '#dc2626', clearcoat: 0.45 },
           { id: 'art-aorta', match: ['ascending-aorta', 'aortic-arch', 'thoracic-aorta', 'abdominal-aorta', 'brachiocephalic-trunk'], label: 'Aorta (Hauptschlagader)', latin: 'Aorta ascendens, Arcus, thoracica & abdominalis', color: '#ef4444', clearcoat: 0.48 },
           { id: 'art-arms', match: ['subclavian-arteries', 'axillary-arteries', 'brachial-arteries', 'radial-arteries', 'ulnar-arteries', 'palmar-arches', 'internal-thoracic-arteries'], label: 'Arm- & Handarterien (L & R)', latin: 'Aa. subclaviae bis Arcus palmares', color: '#f43f5e', clearcoat: 0.44 },
           { id: 'art-organs', match: ['celiac-trunk', 'hepatic-artery', 'splenic-artery', 'superior-mesenteric-artery', 'inferior-mesenteric-artery', 'renal-arteries', 'pulmonary-trunk', 'pulmonary-arteries'], label: 'Organ- & Lungenarterien', latin: 'Truncus coeliacus, Aa. renales & pulmonales', color: '#e11d48', clearcoat: 0.42 },
-          { id: 'art-legs', match: ['common-iliac-arteries', 'internal-iliac-arteries', 'external-iliac-arteries', 'femoral-arteries', 'deep-femoral-arteries', 'popliteal-arteries', 'anterior-tibial-arteries', 'posterior-tibial-arteries', 'fibular-arteries', 'foot-arteries'], label: 'Becken-, Bein- & Fußarterien (L & R)', latin: 'Aa. iliacae, femorales, tibiales & pedis', color: '#b91c1c', clearcoat: 0.44 }
+          { id: 'art-pelvis', match: ['common-iliac-arteries', 'internal-iliac-arteries', 'external-iliac-arteries'], label: 'Beckenarterien (L & R)', latin: 'Aa. iliacae communes, internae & externae', color: '#fb7185', clearcoat: 0.44 },
+          { id: 'art-legs', match: ['femoral-arteries', 'deep-femoral-arteries', 'popliteal-arteries', 'anterior-tibial-arteries', 'posterior-tibial-arteries', 'fibular-arteries', 'foot-arteries'], label: 'Bein- & Fußarterien (L & R)', latin: 'Aa. femorales, popliteae, tibiales & pedis', color: '#b91c1c', clearcoat: 0.44 }
         ]
       };
 
@@ -386,17 +454,17 @@ export function getMedicalAssemblySpec(
         title: 'Venensystem — 3D-Zerlegung',
         subtitle: {
           grundschule: 'Alle blauen Venen, die das Blut aus Kopf, Armen, Bauch und Beinen zurück zum Herzen sammeln!',
-          matura: 'Obere & untere Hohlvene, Pfortader, Drossel-, Arm-, Becken- und Beinvenen (bilateral)',
-          uni: 'Systema venosum (BodyParts3D): Kapazitätsgefäße & venöser Rückstrom'
+          matura: 'Obere & untere Hohlvene, Pfortader, Drossel-, Arm-, Becken- und Beinvenen (streng venös in Blau)',
+          uni: 'Systema venosum (BodyParts3D): Kapazitätsgefäße & venöser Rückstrom (rein venös)'
         },
         attribution: ATTR_BP3D,
         cameraDir: [0.35, 0.14, 1.0],
-        includeNodes: /vein|vena-cava|azygos/i,
+        includeNodes: /^(?!.*(aorta|arter|trunk|palmar-arches)).*(vein|vena-cava|azygos)/i,
         groupRules: [
           { id: 'vn-head', match: ['jugular-veins'], label: 'Hals- & Drosselvenen', latin: 'Vv. jugulares', color: '#2563eb', clearcoat: 0.4 },
           { id: 'vn-cava', match: ['superior-vena-cava', 'inferior-vena-cava', 'brachiocephalic-veins', 'azygos-system', 'pulmonary-veins'], label: 'Hohlvenen & Brustvenen', latin: 'Vv. cavae superior & inferior, V. azygos', color: '#1d4ed8', clearcoat: 0.42 },
           { id: 'vn-arms', match: ['subclavian-veins', 'axillary-veins', 'cephalic-veins', 'basilic-veins'], label: 'Armvenen (L & R)', latin: 'Vv. subclaviae, cephalicae & basilicae', color: '#3b82f6', clearcoat: 0.4 },
-          { id: 'vn-portal', match: ['portal-vein', 'splenic-mesenteric-veins', 'renal-veins'], label: 'Pfortader- & Nierenvenen', latin: 'V. portae hepatis & Vv. renales', color: '#6366f1', clearcoat: 0.38 },
+          { id: 'vn-portal', match: ['portal-vein', 'splenic-mesenteric-veins', 'renal-veins'], label: 'Pfortader- & Nierenvenen', latin: 'V. portae hepatis & Vv. renales', color: '#60a5fa', clearcoat: 0.38 },
           { id: 'vn-legs', match: ['common-iliac-veins', 'internal-iliac-veins', 'external-iliac-veins', 'femoral-veins', 'popliteal-veins', 'great-saphenous-veins', 'small-saphenous-veins'], label: 'Becken- & Beinvenen (L & R)', latin: 'Vv. iliacae, femorales & saphenae', color: '#1e40af', clearcoat: 0.4 }
         ]
       };
@@ -407,19 +475,19 @@ export function getMedicalAssemblySpec(
         filename: 'vessels.glb',
         title: 'Periphere Gefäßäste & Endstrombahn — 3D-Zerlegung',
         subtitle: {
-          grundschule: 'Die feinsten Verzweigungen in Händen, Füßen, Lunge und Bauchorganen versorgen jede Zelle!',
-          matura: 'Distale Endarterien, Gefäßarkaden und Übergangsgebiete in die kapillare Mikrozirkulation',
+          grundschule: 'Die feinsten roten Zuflüsse und blauen Abflüsse in Händen, Füßen, Lunge und Organen!',
+          matura: 'Distale arterielle Endäste (rot), venöse Rückflussbahnen (blau) & kapillare Übergangszonen',
           uni: 'Periphere Endstrombahn (BodyParts3D): Hand-/Fußarkaden, viszerale & pulmonale Verzweigungen'
         },
         attribution: ATTR_BP3D,
         cameraDir: [0.38, 0.16, 1.0],
         includeNodes: ['palmar-arches', 'radial-arteries', 'ulnar-arteries', 'foot-arteries', 'anterior-tibial-arteries', 'posterior-tibial-arteries', 'fibular-arteries', 'pulmonary-arteries', 'pulmonary-veins', 'hepatic-artery', 'splenic-artery', 'renal-arteries', 'renal-veins', 'portal-vein', 'splenic-mesenteric-veins', 'superior-mesenteric-artery', 'inferior-mesenteric-artery'],
         groupRules: [
-          { id: 'cap-pulm', match: ['pulmonary-arteries', 'pulmonary-veins'], label: 'Lungen-Austauschgefäße', latin: 'Vasa pulmonalia (Alveolarbett)', color: '#60a5fa', clearcoat: 0.4 },
-          { id: 'cap-hands', match: ['radial-arteries', 'ulnar-arteries', 'palmar-arches'], label: 'Unterarm- & Handarkaden', latin: 'Arcus palmares & Aa. digitales', color: '#ef4444', clearcoat: 0.44 },
-          { id: 'cap-viscera', match: ['hepatic-artery', 'splenic-artery', 'superior-mesenteric-artery', 'inferior-mesenteric-artery', 'portal-vein', 'splenic-mesenteric-veins'], label: 'Darm- & Leber-Kapillarbett', latin: 'Rete capillare mesentericum & hepaticum', color: '#a855f7', clearcoat: 0.4 },
-          { id: 'cap-renal', match: ['renal-arteries', 'renal-veins'], label: 'Nieren-Filtrationsgefäße', latin: 'Vasa renalia (Glomeruli)', color: '#dc2626', clearcoat: 0.42 },
-          { id: 'cap-feet', match: ['anterior-tibial-arteries', 'posterior-tibial-arteries', 'fibular-arteries', 'foot-arteries'], label: 'Unterschenkel- & Fußgefäße', latin: 'Aa. tibiales, fibulares & pedis', color: '#f43f5e', clearcoat: 0.42 }
+          { id: 'cap-hands', match: ['radial-arteries', 'ulnar-arteries', 'palmar-arches'], label: 'Unterarm- & Handarterien (rot)', latin: 'Arcus palmares & Aa. digitales', color: '#ef4444', clearcoat: 0.44 },
+          { id: 'cap-viscera-art', match: ['hepatic-artery', 'splenic-artery', 'superior-mesenteric-artery', 'inferior-mesenteric-artery', 'renal-arteries'], label: 'Organ- & Nierenarterien (rot)', latin: 'Aa. mesentericae, hepatica & renales', color: '#dc2626', clearcoat: 0.42 },
+          { id: 'cap-feet', match: ['anterior-tibial-arteries', 'posterior-tibial-arteries', 'fibular-arteries', 'foot-arteries'], label: 'Unterschenkel- & Fußarterien (rot)', latin: 'Aa. tibiales, fibulares & pedis', color: '#f43f5e', clearcoat: 0.42 },
+          { id: 'cap-pulm', match: ['pulmonary-arteries', 'pulmonary-veins'], label: 'Lungen-Austauschgefäße (Lungenbett)', latin: 'Vasa pulmonalia (Alveolarkapillaren)', color: '#a855f7', clearcoat: 0.4 },
+          { id: 'cap-viscera-vn', match: ['portal-vein', 'splenic-mesenteric-veins', 'renal-veins'], label: 'Pfortader- & Nierenvenen (blau)', latin: 'V. portae hepatis & Vv. renales', color: '#2563eb', clearcoat: 0.4 }
         ]
       };
 
@@ -550,23 +618,30 @@ export function getMedicalAssemblySpec(
       return {
         source: 'medical-glb',
         filename: 'skeleton.glb',
-        title: 'Nase, Nasenmuscheln & Nebenhöhlen — 3D-Zerlegung',
+        title: 'Nasenhöhle, Nasenmuscheln & Siebbein — 3D-Zerlegung',
         subtitle: {
-          grundschule: 'Echter 3D-Knochenscan: Nasenbeine, Nasenmuscheln, Nasenscheidewand und Nebenhöhlen-Knochen!',
-          matura: 'Siebbein (Riechplatte), Nasenbeine, Nasenmuscheln, Pflugscharbein, Stirn-, Kiefer- & Keilbein',
-          uni: 'Cavitas nasi ossea (BodyParts3D): Os ethmoidale, Conchae, Vomer, Maxilla, Os frontale & sphenoidale'
+          grundschule: 'Kompakter 3D-Nasenscan: Nasenrücken, Nasenmuscheln, Nasenscheidewand & Riechplatte im Siebbein!',
+          matura: 'Nasenbeine, Siebbein (Riechplatte & Siebbeinzellen), untere Nasenmuscheln, Pflugscharbein & Tränenbeine',
+          uni: 'Cavitas nasi ossea (BodyParts3D): kompakt isolierte Nasen- und Riechregion ohne Hirnschädel'
         },
         attribution: ATTR_BP3D,
-        cameraDir: [0.65, 0.22, 1.0],
-        includeNodes: ['ethmoid-bone', 'right-nasal-bone', 'left-nasal-bone', 'right-inferior-nasal-concha', 'left-inferior-nasal-concha', 'vomer', 'right-maxilla', 'left-maxilla', 'frontal-bone', 'sphenoid-bone', 'right-lacrimal-bone', 'left-lacrimal-bone', 'right-palatine-bone', 'left-palatine-bone'],
+        cameraDir: [0.78, 0.24, 1.0],
+        includeNodes: [
+          'ethmoid-bone',
+          'right-nasal-bone',
+          'left-nasal-bone',
+          'right-inferior-nasal-concha',
+          'left-inferior-nasal-concha',
+          'vomer',
+          'right-lacrimal-bone',
+          'left-lacrimal-bone'
+        ],
         groupRules: [
           { id: 'nasal-bones', match: ['right-nasal-bone', 'left-nasal-bone'], label: 'Nasenbeine (Nasenrücken)', latin: 'Ossa nasalia', color: '#f5efe0' },
-          { id: 'ethmoid-bone', match: ['ethmoid-bone'], label: 'Siebbein (Riechplatte & obere Muscheln)', latin: 'Os ethmoidale & Lamina cribrosa', color: '#facc15' },
-          { id: 'nasal-conchae', match: ['right-inferior-nasal-concha', 'left-inferior-nasal-concha'], label: 'Untere Nasenmuscheln', latin: 'Conchae nasales inferiores', color: '#fb7185' },
+          { id: 'ethmoid-bone', match: ['ethmoid-bone'], label: 'Siebbein (Riechplatte, obere Muscheln & Siebbeinzellen)', latin: 'Os ethmoidale & Lamina cribrosa', color: '#facc15' },
+          { id: 'nasal-conchae', match: ['right-inferior-nasal-concha', 'left-inferior-nasal-concha'], label: 'Untere Nasenmuscheln (L & R)', latin: 'Conchae nasales inferiores', color: '#fb7185' },
           { id: 'vomer', match: ['vomer'], label: 'Pflugscharbein (Nasenscheidewand)', latin: 'Vomer (Septum nasi osseum)', color: '#e8dec8' },
-          { id: 'maxilla-sinus', match: ['right-maxilla', 'left-maxilla', 'right-palatine-bone', 'left-palatine-bone', 'right-lacrimal-bone', 'left-lacrimal-bone'], label: 'Oberkiefer (Kieferhöhlen & Nasenboden)', latin: 'Maxillae (Sinus maxillaris) & Ossa palatina', color: '#efe6d2' },
-          { id: 'frontal-sinus', match: ['frontal-bone'], label: 'Stirnbein (Stirnhöhlen)', latin: 'Os frontale (Sinus frontales)', color: '#e6dcc6' },
-          { id: 'sphenoid-sinus', match: ['sphenoid-bone'], label: 'Keilbein (Keilbeinhöhle)', latin: 'Os sphenoidale (Sinus sphenoidalis)', color: '#d8caa9' }
+          { id: 'lacrimal-bones', match: ['right-lacrimal-bone', 'left-lacrimal-bone'], label: 'Tränenbeine (Nasentränengang)', latin: 'Ossa lacrimalia', color: '#93c5fd' }
         ]
       };
 
@@ -1154,12 +1229,16 @@ export function getMedicalAssemblySpec(
       };
   }
 
-  // Fallback by plateId
+  // Fallback by plateId (includes Wave 6 dedicated plates: nose, pharynxLarynx, bladder, endocrine)
   switch (plateId) {
     case 'eye':
       return getMedicalAssemblySpec('eye', 'auge', 'organ');
     case 'ear':
       return getMedicalAssemblySpec('ear', 'ohr', 'organ');
+    case 'nose':
+      return getMedicalAssemblySpec(plateId, 'nase', 'organ');
+    case 'pharynxLarynx':
+      return getMedicalAssemblySpec(plateId, organId === 'kehlkopf' ? 'kehlkopf' : 'rachen', 'organ');
     case 'heart':
       return getMedicalAssemblySpec('heart', 'herz', 'organ');
     case 'lungs':
@@ -1168,12 +1247,16 @@ export function getMedicalAssemblySpec(
       return getMedicalAssemblySpec('digestion', 'leber', 'organ');
     case 'kidney':
       return getMedicalAssemblySpec('kidney', 'nieren', 'organ');
+    case 'bladder':
+      return getMedicalAssemblySpec(plateId, 'harnblase', 'organ');
     case 'brain':
       return getMedicalAssemblySpec('brain', 'grosshirn', 'organ');
     case 'musculoskeletal':
       return getMedicalAssemblySpec('musculoskeletal', 'brustkorb', 'organ');
     case 'skin':
       return getMedicalAssemblySpec('skin', 'haut', 'organ');
+    case 'endocrine':
+      return getMedicalAssemblySpec(plateId, organId ?? 'schilddruese', 'organ');
     case 'endocrineImmune':
       return getMedicalAssemblySpec('endocrineImmune', 'lymphknoten', 'organ');
     default:

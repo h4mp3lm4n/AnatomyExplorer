@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { KnowledgeLevel } from '../../types/anatomy';
-import { SimContextBox, SimPlaybackBar, type SimSpeed, useSimClock } from './SimHelpers';
+import { SimContextBox, SimPlaybackBar, SimStepBar, type SimSpeed, useSimClock, useSteppedAutoPlay } from './SimHelpers';
 
 interface Props {
   level: KnowledgeLevel;
@@ -9,6 +9,27 @@ interface Props {
 
 type VesselMode = 'artery' | 'vein' | 'capillary';
 
+const VEIN_PHASES = [
+  {
+    shortLabel: '1. Muskel spannt an (Pumpphase)',
+    title: 'Pumpphase: Wadenmuskel drückt die Vene zusammen',
+    explanation: {
+      grundschule: 'Beim Gehen drücken deine Wadenmuskeln (rot) die Beinvene fest zusammen. Das Blut will nach oben UND unten ausweichen — doch die untere Klappe schnappt sofort ZU! Deshalb kann das Blut nur nach oben Richtung Herz steigen.',
+      matura: 'Die Muskelkontraktion erhöht den lokalen Venendruck schlagartig. Die obere Taschenklappe öffnet sich herzwärts (Blut wird nach oben gedrückt), während die untere Klappe sofort schließt und Rückfluss verhindert.',
+      uni: 'Systole der Muskelpumpe hebt den intraluminalen Druck in den tiefen Beinvenen (z. B. Vv. tibiales/fibulares) über den proximalen Druck: proximale Klappe öffnet, distale Klappe schließt dicht.'
+    }
+  },
+  {
+    shortLabel: '2. Muskel entspannt (Saugphase)',
+    title: 'Füllungsphase: Muskel lockert sich, Klappen verhindern Rückfall',
+    explanation: {
+      grundschule: 'Jetzt entspannt sich dein Muskel wieder. Die obere Klappe klappt fest ZU, damit das hochgepumpte Blut nicht wegen der Schwerkraft wieder hinunterfällt! Gleichzeitig öffnet sich die untere Klappe und lässt neues Blut aus dem Fuß nachfließen.',
+      matura: 'Bei Muskelrelaxation fällt der Venendruck ab: Schwerkraft drückt kurz nach unten und schließt die obere Klappe sofort dicht; aus dem Fuß-/Kapillargebiet strömt frisches venöses Blut über die geöffnete untere Klappe nach.',
+      uni: 'Diastole der Muskelpumpe senkt den peripheren Venendruck (~90 → ~25 mmHg beim Gehen). Taschenklappen unterbrechen die hydrostatische Blutsäule in kurze Segmente und sichern den gerichteten Rückstrom.'
+    }
+  }
+];
+
 export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
   const initialMode: VesselMode =
     organId === 'venen' ? 'vein' : organId === 'kapillaren' ? 'capillary' : 'artery';
@@ -16,34 +37,34 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
   const [mode, setMode] = useState<VesselMode>(initialMode);
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState<SimSpeed>(1);
-  // Shared parameter slider meaning depends on mode:
-  // artery: elastic compliance / heart rate pressure, vein: muscle pump strength, capillary: oncotic pressure / hydration
-  const [param, setParam] = useState(62);
+  const [param, setParam] = useState(65);
 
-  const { time } = useSimClock(playing, speed, mode === 'artery' ? 1.15 : mode === 'vein' ? 0.55 : 0.7);
+  // Calm stepped auto-play specifically for the venous muscle pump (8s dwell per phase!)
+  const veinPlayer = useSteppedAutoPlay(VEIN_PHASES.length, 0, true, 8, speed);
+
+  const { time } = useSimClock(playing, speed, mode === 'artery' ? 1.15 : 0.65);
   const phase = ((time % 1) + 1) % 1;
 
   // Artery Windkessel math
   const pulseWave = Math.pow(Math.max(0, Math.sin(phase * Math.PI * 2)), 2) * (phase < 0.5 ? 1 : 0.25);
-  const complianceFactor = 0.4 + (param / 100) * 0.9; // higher = softer elastic aorta
+  const complianceFactor = 0.4 + (param / 100) * 0.9;
   const wallStretch = pulseWave * 11 * complianceFactor;
   const systolicP = Math.round(115 + (1 - param / 100) * 45);
   const diastolicP = Math.round(68 + (param / 100) * 16);
   const meanFlowSpeed = 0.6 + (pulseWave * 0.7 + 0.35);
 
-  // Vein muscle pump math
-  const pumpCycle = Math.sin(phase * Math.PI * 2);
-  const calfSqueeze = Math.max(0, pumpCycle) * (param / 100);
-  const upperValveOpen = pumpCycle > -0.05;
-  const lowerValveOpen = pumpCycle < -0.15;
+  // Vein muscle pump math driven by active phase (0 = squeeze/pump, 1 = relax/refill)
+  const veinSqueezing = veinPlayer.step === 0;
+  const calfSqueeze = veinSqueezing ? 0.55 + (param / 100) * 0.45 : 0.05;
+  const upperValveOpen = veinSqueezing;
+  const lowerValveOpen = !veinSqueezing;
 
   // Capillary Starling exchange math
-  // Arterial end hydrostatic ~35 mmHg, Venous end ~15 mmHg, oncotic plasma pressure adjustable 18..34 mmHg
   const pOnc = Math.round(18 + (param / 100) * 16);
   const pHydroArt = 35;
   const pHydroVen = 15;
-  const netArt = pHydroArt - pOnc; // >0 = filtration out
-  const netVen = pHydroVen - pOnc; // <0 = resorption in
+  const netArt = pHydroArt - pOnc;
+  const netVen = pHydroVen - pOnc;
   const eqPos = Math.max(0.08, Math.min(0.92, (pHydroArt - pOnc) / (pHydroArt - pHydroVen)));
 
   const accent = mode === 'artery' ? '#ef4444' : mode === 'vein' ? '#3b82f6' : '#14b8a6';
@@ -56,12 +77,12 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
             {mode === 'artery'
               ? 'Arterieller Windkessel & Pulswelle'
               : mode === 'vein'
-              ? 'Venöse Muskelpumpe & Taschenklappen'
+              ? 'Venöse Muskelpumpe & Taschenklappen (Beinvene)'
               : 'Starling-Kapillaraustausch (Filtration & Resorption)'}
           </h4>
           <span>
             {mode === 'artery' && `RR ≈ ${systolicP}/${diastolicP} mmHg · ${pulseWave > 0.35 ? 'Systolische Dehnung' : 'Diastolische Rückstellung'}`}
-            {mode === 'vein' && (calfSqueeze > 0.25 ? 'Muskel kontrahiert → obere Klappe offen, Blut steigt ↑' : 'Muskel entspannt → untere Klappe öffnet, Rückfluss gestoppt')}
+            {mode === 'vein' && VEIN_PHASES[veinPlayer.step].title}
             {mode === 'capillary' && `Kolloidosmotischer Druck: ${pOnc} mmHg · Filtration: +${Math.max(0, netArt)} / Resorption: ${netVen} mmHg`}
           </span>
         </div>
@@ -80,7 +101,7 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
 
       <div className="sim-stage">
         {mode === 'artery' && (
-          <svg viewBox="0 0 420 210" aria-label="Arterieller Windkessel Animation">
+          <svg viewBox="0 0 420 212" aria-label="Arterieller Windkessel Animation">
             <defs>
               <linearGradient id="artWallGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#fda4af" />
@@ -99,55 +120,17 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
               </radialGradient>
             </defs>
 
-            {/* Elastic outer & inner arterial wall (Tunica media with elastic lamellae) */}
             <path
               d={`M20 ${68 - wallStretch * 0.45} Q160 ${68 - wallStretch} 270 ${68 - wallStretch * 0.4} L400 72 L400 138 L270 ${142 + wallStretch * 0.4} Q160 ${142 + wallStretch} 20 ${142 + wallStretch * 0.45} Z`}
               fill="url(#artWallGrad)"
               stroke="#fecdd3"
               strokeWidth="1.2"
             />
-            {/* Lumen */}
             <path
               d={`M20 ${80 - wallStretch * 0.45} Q160 ${80 - wallStretch} 270 ${80 - wallStretch * 0.4} L400 84 L400 126 L270 ${130 + wallStretch * 0.4} Q160 ${130 + wallStretch} 20 ${130 + wallStretch * 0.45} Z`}
               fill="url(#artLumenGrad)"
             />
 
-            {/* Elastic fiber dashed rings */}
-            <path
-              d={`M24 ${74 - wallStretch * 0.45} Q160 ${74 - wallStretch} 270 ${74 - wallStretch * 0.4} L396 78`}
-              fill="none"
-              stroke="#fde68a"
-              strokeWidth="1.3"
-              strokeDasharray="6 5"
-              opacity="0.7"
-            />
-            <path
-              d={`M24 ${136 + wallStretch * 0.45} Q160 ${136 + wallStretch} 270 ${136 + wallStretch * 0.4} L396 132`}
-              fill="none"
-              stroke="#fde68a"
-              strokeWidth="1.3"
-              strokeDasharray="6 5"
-              opacity="0.7"
-            />
-
-            {/* Windkessel energy storage arrows */}
-            {wallStretch > 2.2 ? (
-              <g stroke="#facc15" strokeWidth="1.8" opacity="0.9">
-                <line x1="160" y1="78" x2="160" y2={58 - wallStretch * 0.4} />
-                <polygon points={`156,${60 - wallStretch * 0.4} 164,${60 - wallStretch * 0.4} 160,${52 - wallStretch * 0.4}`} fill="#facc15" />
-                <line x1="160" y1="132" x2="160" y2={152 + wallStretch * 0.4} />
-                <polygon points={`156,${150 + wallStretch * 0.4} 164,${150 + wallStretch * 0.4} 160,${158 + wallStretch * 0.4}`} fill="#facc15" />
-              </g>
-            ) : (
-              <g stroke="#34d399" strokeWidth="1.8" opacity="0.85">
-                <line x1="160" y1="54" x2="160" y2="70" />
-                <polygon points="156,67 164,67 160,74" fill="#34d399" />
-                <line x1="160" y1="156" x2="160" y2="140" />
-                <polygon points="156,143 164,143 160,136" fill="#34d399" />
-              </g>
-            )}
-
-            {/* Flowing biconcave erythrocytes */}
             {[0, 0.14, 0.28, 0.42, 0.56, 0.70, 0.84].map((off, i) => {
               const p = ((time * meanFlowSpeed * 0.6 + off) % 1 + 1) % 1;
               const rx = 28 + p * 360;
@@ -161,14 +144,12 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
               );
             })}
 
-            {/* Labels & mini arterial pressure wave */}
-            <text x="160" y="34" textAnchor="middle" fill="#fde68a" fontSize="9.5" fontWeight="700">
-              {pulseWave > 0.35 ? 'Systole: Gefäßwand speichert Energie (Dehnung)' : 'Diastole: Elastische Rückstellung → Dauerfluss'}
+            <text x="160" y="34" textAnchor="middle" fill="#fde68a" fontSize="9.2" fontWeight="700">
+              {pulseWave > 0.35 ? 'Systole: Elastische Gefäßwand dehnt sich & speichert Energie' : 'Diastole: Wand zieht sich zurück → gleichmäßiger Weiterfluss'}
             </text>
             <text x="58" y="176" textAnchor="middle" fill="var(--text-muted)" fontSize="8">Vom linken Ventrikel</text>
-            <text x="348" y="176" textAnchor="middle" fill="var(--text-muted)" fontSize="8">Gleichmäßiger Fluss →</text>
+            <text x="348" y="176" textAnchor="middle" fill="var(--text-muted)" fontSize="8">Dauerfluss zu den Organen →</text>
 
-            {/* Real-time mini Windkessel pressure waveform */}
             <g transform="translate(128, 168)">
               <rect x="0" y="0" width="164" height="32" rx="6" fill="var(--bg-panel)" stroke="var(--border-subtle)" />
               <path
@@ -184,13 +165,13 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
         )}
 
         {mode === 'vein' && (
-          <svg viewBox="0 0 420 220" aria-label="Venöse Muskelpumpe und Taschenklappen">
+          <svg viewBox="0 0 420 242" aria-label="Venöse Muskelpumpe und Taschenklappen">
             <defs>
               <linearGradient id="veinWallGrad" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stopColor="#1e3a8a" />
-                <stop offset="20%" stopColor="#2563eb" />
+                <stop offset="25%" stopColor="#2563eb" />
                 <stop offset="50%" stopColor="#1d4ed8" />
-                <stop offset="80%" stopColor="#2563eb" />
+                <stop offset="75%" stopColor="#2563eb" />
                 <stop offset="100%" stopColor="#1e3a8a" />
               </linearGradient>
               <linearGradient id="muscleCalf" x1="0" y1="0" x2="1" y2="0">
@@ -200,90 +181,114 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
               </linearGradient>
             </defs>
 
-            {/* Left & Right calf muscles squeezing the vein */}
+            {/* Header arrow pointing to heart */}
+            <text x="210" y="16" textAnchor="middle" fill="#93c5fd" fontSize="8.8" fontWeight="700">
+              ↑ Richtung rechtes Herz (gegen die Schwerkraft!)
+            </text>
+
+            {/* Left & Right calf muscles */}
             <path
-              d={`M136 66 Q${118 + calfSqueeze * 22} 112 136 158 Q${164 + calfSqueeze * 32} 112 136 66 Z`}
+              d={`M124 74 Q${106 + calfSqueeze * 22} 122 124 170 Q${158 + calfSqueeze * 34} 122 124 74 Z`}
               fill="url(#muscleCalf)"
-              fillOpacity="0.72"
+              fillOpacity={veinSqueezing ? 0.92 : 0.48}
               stroke="#fca5a5"
-              strokeWidth="1.3"
+              strokeWidth="1.6"
+              style={{ transition: 'all 0.55s ease' }}
             />
             <path
-              d={`M284 66 Q${302 - calfSqueeze * 22} 112 284 158 Q${256 - calfSqueeze * 32} 112 284 66 Z`}
+              d={`M296 74 Q${314 - calfSqueeze * 22} 122 296 170 Q${262 - calfSqueeze * 34} 122 296 74 Z`}
               fill="url(#muscleCalf)"
-              fillOpacity="0.72"
+              fillOpacity={veinSqueezing ? 0.92 : 0.48}
               stroke="#fca5a5"
-              strokeWidth="1.3"
+              strokeWidth="1.6"
+              style={{ transition: 'all 0.55s ease' }}
             />
 
-            {/* Vein outer & lumen compressed in middle */}
+            {/* Force arrows pushing inward when squeezing */}
+            {veinSqueezing && (
+              <g stroke="#fde047" strokeWidth="2.4">
+                <line x1="94" y1="122" x2="132" y2="122" />
+                <polygon points="129,117 139,122 129,127" fill="#fde047" />
+                <line x1="326" y1="122" x2="288" y2="122" />
+                <polygon points="291,117 281,122 291,127" fill="#fde047" />
+              </g>
+            )}
+
+            {/* Beinvene (squeezed in middle during Phase 1) */}
             <path
-              d={`M172 16 L248 16 L248 64 Q${248 - calfSqueeze * 22} 112 248 160 L248 206 L172 206 L172 160 Q${172 + calfSqueeze * 22} 112 172 64 Z`}
+              d={`M172 28 L248 28 L248 74 Q${248 - calfSqueeze * 26} 122 248 172 L248 214 L172 214 L172 172 Q${172 + calfSqueeze * 26} 122 172 74 Z`}
               fill="url(#veinWallGrad)"
               stroke="#93c5fd"
-              strokeWidth="2"
+              strokeWidth="2.2"
+              style={{ transition: 'all 0.55s ease' }}
             />
 
-            {/* Dark venous RBCs rising upward */}
-            {[0, 0.16, 0.32, 0.48, 0.64, 0.8].map((off, i) => {
-              const p = ((time * (0.45 + (param / 100) * 0.65) + off) % 1 + 1) % 1;
-              const y = 198 - p * 176;
-              const x = 210 + ((i % 2 === 0 ? -1 : 1) * 14 * (1 - calfSqueeze * 0.55));
-              return (
-                <ellipse
-                  key={i}
-                  cx={x}
-                  cy={y}
-                  rx="8.5"
-                  ry="5"
-                  fill="#4c1d95"
-                  stroke="#c4b5fd"
-                  strokeWidth="0.9"
-                />
-              );
+            {/* Flowing venous erythrocytes clearly moving UP only in the open segment */}
+            {[0, 0.25, 0.5, 0.75].map((off, i) => {
+              const p = ((time * 0.65 + off) % 1 + 1) % 1;
+              const y = veinSqueezing
+                ? 162 - p * 124 // pushed up through upper open valve!
+                : 208 - p * 54; // refilling from foot into lower chamber!
+              const x = 210 + (i % 2 === 0 ? -12 : 12) * (veinSqueezing ? 0.55 : 0.9);
+              return <ellipse key={i} cx={x} cy={y} rx="8.5" ry="5" fill="#4c1d95" stroke="#ddd6fe" strokeWidth="0.9" />;
             })}
 
-            {/* Upper Venous Valve (pocket cusps pointing UP) */}
-            <g transform="translate(210, 62)">
+            {/* Upper Venous Valve */}
+            <g transform="translate(210, 72)">
               {upperValveOpen ? (
                 <>
-                  <path d="M-36 16 Q-28 0 -16 -12" fill="none" stroke="#e0f2fe" strokeWidth="4.2" strokeLinecap="round" />
-                  <path d="M36 16 Q28 0 16 -12" fill="none" stroke="#e0f2fe" strokeWidth="4.2" strokeLinecap="round" />
+                  <path d="M-36 16 Q-26 -2 -16 -14" fill="none" stroke="#34d399" strokeWidth="4.6" strokeLinecap="round" />
+                  <path d="M36 16 Q26 -2 16 -14" fill="none" stroke="#34d399" strokeWidth="4.6" strokeLinecap="round" />
+                  <path d="M0 10 L0 -18" stroke="#34d399" strokeWidth="3" />
+                  <polygon points="-5,-14 5,-14 0,-23" fill="#34d399" />
                 </>
               ) : (
                 <>
-                  <path d="M-36 16 Q-18 -2 -1 -6" fill="none" stroke="#fef08a" strokeWidth="4.2" strokeLinecap="round" />
-                  <path d="M36 16 Q18 -2 1 -6" fill="none" stroke="#fef08a" strokeWidth="4.2" strokeLinecap="round" />
+                  <path d="M-36 16 Q-18 -2 -2 -6" fill="none" stroke="#facc15" strokeWidth="4.6" strokeLinecap="round" />
+                  <path d="M36 16 Q18 -2 2 -6" fill="none" stroke="#facc15" strokeWidth="4.6" strokeLinecap="round" />
                 </>
               )}
             </g>
 
             {/* Lower Venous Valve */}
-            <g transform="translate(210, 162)">
+            <g transform="translate(210, 174)">
               {lowerValveOpen ? (
                 <>
-                  <path d="M-36 16 Q-28 0 -16 -12" fill="none" stroke="#e0f2fe" strokeWidth="4.2" strokeLinecap="round" />
-                  <path d="M36 16 Q28 0 16 -12" fill="none" stroke="#e0f2fe" strokeWidth="4.2" strokeLinecap="round" />
+                  <path d="M-36 16 Q-26 -2 -16 -14" fill="none" stroke="#34d399" strokeWidth="4.6" strokeLinecap="round" />
+                  <path d="M36 16 Q26 -2 16 -14" fill="none" stroke="#34d399" strokeWidth="4.6" strokeLinecap="round" />
+                  <path d="M0 12 L0 -16" stroke="#34d399" strokeWidth="3" />
+                  <polygon points="-5,-12 5,-12 0,-21" fill="#34d399" />
                 </>
               ) : (
                 <>
-                  <path d="M-36 16 Q-18 -2 -1 -6" fill="none" stroke="#fef08a" strokeWidth="4.2" strokeLinecap="round" />
-                  <path d="M36 16 Q18 -2 1 -6" fill="none" stroke="#fef08a" strokeWidth="4.2" strokeLinecap="round" />
+                  <path d="M-36 16 Q-18 -2 -2 -6" fill="none" stroke="#facc15" strokeWidth="4.6" strokeLinecap="round" />
+                  <path d="M36 16 Q18 -2 2 -6" fill="none" stroke="#facc15" strokeWidth="4.6" strokeLinecap="round" />
                 </>
               )}
             </g>
 
-            {/* Annotations */}
-            <text x="210" y="13" textAnchor="middle" fill="#93c5fd" fontSize="8.5" fontWeight="700">↑ Richtung rechtes Herz (gegen Schwerkraft)</text>
-            <text x="72" y="106" textAnchor="middle" fill="#fca5a5" fontSize="9" fontWeight="700">Wadenmuskel</text>
-            <text x="72" y="119" textAnchor="middle" fill="var(--text-muted)" fontSize="8">
-              {calfSqueeze > 0.2 ? 'drückt zusammen!' : 'entspannt'}
+            {/* Plain-German side callouts explaining every single element */}
+            <text x="58" y="106" textAnchor="middle" fill="#fca5a5" fontSize="8.6" fontWeight="700">Wadenmuskel</text>
+            <text x="58" y="118" textAnchor="middle" fill="var(--text-secondary)" fontSize="7.4">
+              {veinSqueezing ? 'drückt fest zu!' : 'entspannt sich'}
             </text>
-            <text x="342" y="64" textAnchor="middle" fill={upperValveOpen ? '#34d399' : '#facc15'} fontSize="8.5" fontWeight="700">
-              Obere Klappe: {upperValveOpen ? 'OFFEN' : 'ZU'}
+
+            <text x="342" y="66" textAnchor="middle" fill={upperValveOpen ? '#34d399' : '#facc15'} fontSize="8.2" fontWeight="800">
+              Obere Klappe: {upperValveOpen ? 'OFFEN ↑' : 'ZU (Sperre!)'}
             </text>
-            <text x="342" y="164" textAnchor="middle" fill={lowerValveOpen ? '#34d399' : '#facc15'} fontSize="8.5" fontWeight="700">
-              Untere Klappe: {lowerValveOpen ? 'OFFEN' : 'ZU'}
+            <text x="342" y="79" textAnchor="middle" fill="var(--text-muted)" fontSize="7">
+              {upperValveOpen ? 'Blut steigt zum Herz' : 'hält Blut oben fest!'}
+            </text>
+
+            <text x="342" y="168" textAnchor="middle" fill={lowerValveOpen ? '#34d399' : '#facc15'} fontSize="8.2" fontWeight="800">
+              Untere Klappe: {lowerValveOpen ? 'OFFEN ↑' : 'ZU (Sperre!)'}
+            </text>
+            <text x="342" y="181" textAnchor="middle" fill="var(--text-muted)" fontSize="7">
+              {lowerValveOpen ? 'frisches Blut fließt nach' : 'stoppt Rückfluss ↓'}
+            </text>
+
+            <text x="210" y="232" textAnchor="middle" fill="var(--text-muted)" fontSize="7.8">
+              ↓ Vom Fuß & den Zehen (blau = sauerstoffarmes venöses Blut)
             </text>
           </svg>
         )}
@@ -298,14 +303,11 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
               </linearGradient>
             </defs>
 
-            {/* Interstitial tissue background */}
             <rect x="24" y="16" width="372" height="186" rx="12" fill="rgba(20, 184, 166, 0.08)" stroke="rgba(45, 212, 191, 0.35)" strokeDasharray="4 4" />
             <text x="210" y="34" textAnchor="middle" fill="#5eead4" fontSize="9" fontWeight="700">Interstitium (Zellzwischenraum) · Lymphdrainage nimmt Restflüssigkeit auf</text>
 
-            {/* Capillary endothelial tube */}
             <rect x="24" y="92" width="372" height="44" rx="8" fill="url(#capStarGrad)" fillOpacity="0.82" stroke="#e2e8f0" strokeWidth="1.5" strokeDasharray="10 4" />
 
-            {/* Moving blood plasma + erythrocytes */}
             {[0, 0.16, 0.32, 0.48, 0.64, 0.8].map((off, i) => {
               const p = ((time * 0.42 + off) % 1 + 1) % 1;
               const rx = 34 + p * 352;
@@ -316,16 +318,13 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
               );
             })}
 
-            {/* Albumin protein dots (generate oncotic pressure) */}
             {[80, 150, 215, 285, 340].map((ax, i) => (
               <circle key={i} cx={ax} cy={114} r="3.2" fill="#facc15" opacity="0.9" />
             ))}
 
-            {/* Equilibrium vertical dashed marker */}
             <line x1={24 + eqPos * 372} y1="48" x2={24 + eqPos * 372} y2="184" stroke="#facc15" strokeWidth="1.6" strokeDasharray="4 4" />
             <text x={24 + eqPos * 372} y="196" textAnchor="middle" fill="#fde047" fontSize="8" fontWeight="700">Gleichgewicht ({pOnc} mmHg)</text>
 
-            {/* Filtration arrows (OUT) on arterial side */}
             {netArt > 0 &&
               [0.12, 0.24, 0.36].filter((f) => f < eqPos - 0.04).map((f) => {
                 const x = 24 + f * 372;
@@ -340,7 +339,6 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
                 );
               })}
 
-            {/* Resorption arrows (IN) on venous side */}
             {netVen < 0 &&
               [0.62, 0.75, 0.88].filter((f) => f > eqPos + 0.04).map((f) => {
                 const x = 24 + f * 372;
@@ -362,23 +360,39 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
         )}
       </div>
 
-      <SimPlaybackBar playing={playing} onTogglePlay={() => setPlaying((p) => !p)} speed={speed} onSpeedChange={setSpeed}>
-        <div className="sim-control-group" style={{ minWidth: 210 }}>
-          <span>
-            {mode === 'artery' ? 'Elastizität:' : mode === 'vein' ? 'Muskelkraft:' : 'Albumin / π_k:'}
-          </span>
-          <input
-            type="range"
-            min={10}
-            max={100}
-            value={param}
-            onChange={(e) => setParam(Number(e.target.value))}
+      {mode === 'vein' ? (
+        <>
+          <SimStepBar
+            labels={VEIN_PHASES.map((p) => p.shortLabel)}
+            activeIndex={veinPlayer.step}
+            progress={veinPlayer.progress}
+            auto={veinPlayer.auto}
+            onSelect={veinPlayer.selectStep}
+            onPrev={veinPlayer.prevStep}
+            onNext={veinPlayer.nextStep}
+            onToggleAuto={veinPlayer.toggleAuto}
           />
-          <span style={{ fontFamily: 'var(--font-mono)', minWidth: 42 }}>
-            {mode === 'capillary' ? `${pOnc}` : `${param}%`}
-          </span>
-        </div>
-      </SimPlaybackBar>
+          <div className="sim-note" style={{ borderLeft: '3px solid #3b82f6' }}>
+            <strong>{VEIN_PHASES[veinPlayer.step].title}:</strong> {VEIN_PHASES[veinPlayer.step].explanation[level]}
+          </div>
+        </>
+      ) : (
+        <SimPlaybackBar playing={playing} onTogglePlay={() => setPlaying((p) => !p)} speed={speed} onSpeedChange={setSpeed}>
+          <div className="sim-control-group" style={{ minWidth: 210 }}>
+            <span>{mode === 'artery' ? 'Elastizität:' : 'Albumin / π_k:'}</span>
+            <input
+              type="range"
+              min={10}
+              max={100}
+              value={param}
+              onChange={(e) => setParam(Number(e.target.value))}
+            />
+            <span style={{ fontFamily: 'var(--font-mono)', minWidth: 42 }}>
+              {mode === 'capillary' ? `${pOnc}` : `${param}%`}
+            </span>
+          </div>
+        </SimPlaybackBar>
+      )}
 
       <SimContextBox
         level={level}
@@ -389,30 +403,30 @@ export const BloodVesselsAnimation: React.FC<Props> = ({ level, organId }) => {
               mode === 'artery'
                 ? 'Die Schlagader dehnt sich bei jedem Herzschlag wie ein Gummischlauch und schnellt danach wieder zurück.'
                 : mode === 'vein'
-                ? 'Deine Beinmuskeln drücken die Vene zusammen. Die kleinen Klappen lassen das Blut nur nach oben Richtung Herz durch!'
+                ? 'Beinvenen haben Taschenklappen wie kleine Einbahnstraßen-Türen. Deine Wadenmuskeln wirken beim Gehen wie eine zweite Pumpe für das Blut zurück zum Herzen!'
                 : 'Vorne an der winzigen Ader wird Wasser mit Nährstoffen ins Gewebe gedrückt, hinten saugen Eiweiße den Großteil wieder zurück.',
             matura:
               mode === 'artery'
                 ? 'Beim Windkessel-Effekt speichert die elastische Aortenwand in der Systole Energie und gibt sie in der Diastole ab — so entsteht ein kontinuierlicher Blutstrom.'
                 : mode === 'vein'
-                ? 'Die venöse Muskelpumpe drückt bei Kontraktion das Blut nach proximal. Taschenklappen öffnen sich nach herzwärts und sperren sofort gegen Rückfluss.'
+                ? 'Die venöse Muskelpumpe drückt bei Kontraktion das Blut nach proximal. Taschenklappen öffnen sich herzwärts und sperren sofort gegen Rückfluss durch Schwerkraft.'
                 : 'Am arteriellen Kapillarende überwiegt der hydrostatische Druck (Filtration); am venösen Ende überwiegt der kolloidosmotische Druck der Plasmaproteine (Resorption).',
             uni:
               mode === 'artery'
-                ? 'Hohe Compliance (C = ΔV/ΔP) der Aorta verwandelt den pulsatilen Ventrikelauswurf in eine gleichmäßigere Perfusion; abnehmende Elastizität erhöht den systolischen Druck und die Blutdruckamplitude.'
+                ? 'Hohe Compliance (C = ΔV/ΔP) der Aorta glättet den pulsatilen Auswurf; sinkende Elastizität erhöht den systolischen Druck.'
                 : mode === 'vein'
-                ? 'Venenklappen unterbrechen die hydrostatische Blutsäule (~90 mmHg im Stehen) in Segmente; Muskelkontraktionen senken den peripheren Venendruck und erhöhen den venösen Rückstrom (Preload).'
-                : 'Starling-Gleichung: Jv = Kf · [(Pc − Pi) − σ · (πc − πi)]. Der verbleibende Filtrationsüberschuss (~2–4 L/Tag) wird über Lymphkapillaren drainiert.'
+                ? 'Venenklappen teilen die hydrostatische Säule (~90 mmHg im Stehen) in Segmente; Versagen führt zu chronisch-venöser Insuffizienz und Krampfadern (Varizen).'
+                : 'Starling-Gleichung: Jv = Kf · [(Pc − Pi) − σ · (πc − πi)]. Der verbleibende Filtrationsüberschuss (~2–4 L/Tag) wird über Lymphkapillaren abgeleitet.'
           },
           why: {
-            grundschule: 'Ohne elastische Adern, Venenklappen und feine Austausch-Adern bekämen deine Zellen nicht ständig frischen Nachschub.',
+            grundschule: 'Deshalb schwellen deine Füße bei langem Sitzen schneller an — kurzes Aufstehen und Wippen aktiviert sofort deine Waden-Pumpe!',
             matura: 'Arterien glätten den Druck, Venen überwinden die Schwerkraft zurück zum Herzen und Kapillaren versorgen jede einzelne Körperzelle.',
-            uni: 'Störungen führen zu isolierter systolischer Hypertonie (Arteriensteifigkeit), chronisch-venöser Insuffizienz (Klappeninsuffizienz) oder Ödemen (Albuminmangel/Hypervolämie).'
+            uni: 'Störungen führen zu isolierter systolischer Hypertonie, Varizen/Thromboserisiko oder Ödemen.'
           },
           controls: {
-            grundschule: 'Wechsle oben zwischen Arterie, Vene und Kapillare und schiebe den Regler hin und her, um den Unterschied live zu sehen!',
-            matura: 'Nutze Tempo & Regler: Niedrige Elastizität erhöht den systolischen Spitzendruck; niedriges Albumin verschiebt das Starling-Gleichgewicht Richtung Ödem (Filtration↑).',
-            uni: 'Vergleiche den Einfluss von Compliance, Muskelpumpen-Druckwelle und onkotischem Druck (π_k) auf Blutdruckamplitude, Klappendynamik und Nettofiltrationsdruck.'
+            grundschule: 'Klicke bei „Vene & Klappen“ ruhig zwischen Pumpphase und Saugphase hin und her — die Beschriftungen an jeder Klappe zeigen sofort, was offen oder zu ist!',
+            matura: 'Nutze Tempo & Regler in Arterie/Kapillare sowie die pausierbaren Schritt-Buttons in der Venen-Muskelpumpe.',
+            uni: 'Vergleiche den Effekt von Elastizität, Muskelpumpen-Klappenspiel und onkotischem Druck (π_k) auf Hämodynamik und Flüssigkeitshaushalt.'
           }
         }}
       />
